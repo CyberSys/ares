@@ -2204,7 +2204,7 @@ class NgChatController extends ChangeNotifier {
         _finishTurn(failed: true);
         unawaited(_adoptPersistedIds());
       case 'request.cancel':
-        final id = s('id') ?? s('request_id');
+        final id = s('id') ?? s('request_id') ?? s('prompt_id');
         if (id != null) {
           gateway.forgetRequest(id);
           if (request?.request.id == id) request = null;
