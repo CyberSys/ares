@@ -260,6 +260,24 @@ class GatewayServerRequest {
     required this._fail,
   });
 
+  /// A request surfaced from a canonical `clarify.request` event instead of a
+  /// JSON-RPC server request: [respond] receives the answer and must dispatch
+  /// it through the gateway (e.g. a `clarify.respond` RPC); returning false
+  /// means the answer could not be sent.
+  factory GatewayServerRequest.synthetic({
+    required String id,
+    required String method,
+    Map<String, dynamic> params = const {},
+    required bool Function(Map<String, dynamic> result) respond,
+  }) => GatewayServerRequest._(
+    id: id,
+    method: method,
+    params: params,
+    replayed: false,
+    respond: respond,
+    fail: (_, _) => true,
+  );
+
   /// A request whose answers go to [respond]; for tests of the UI layers.
   @visibleForTesting
   factory GatewayServerRequest.forTesting({

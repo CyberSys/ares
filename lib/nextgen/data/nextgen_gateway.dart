@@ -394,12 +394,65 @@ class NextGenGateway extends ChangeNotifier {
   /// on: someone answered elsewhere) re-reads that session's open requests.
   void _onSocketEvent(StreamEvent event) {
     if (event.type == 'request.cancel') {
-      final id = (event.data['id'] ?? event.data['request_id'])?.toString();
+      final id =
+          (event.data['id'] ??
+                  event.data['request_id'] ??
+                  event.data['prompt_id'])
+              ?.toString();
       if (id != null && id.isNotEmpty) resolveRequest(id);
+    } else if (event.type == 'clarify.request') {
+      // A session-authority gateway publishes one `clarify.request` event per
+      // question (prompt_id, execution_generation, question, choices,
+      // multi_select) when the submitter didn't declare `clarify_batch`.
+      // Surface it through the same request path the JSON-RPC shape uses.
+      _surfaceCanonicalClarify(event);
+      if (!_events.isClosed) _events.add(event);
+      return;
     } else {
       _scheduleActivityProbe(event.sessionId);
     }
     if (!_events.isClosed) _events.add(event);
+  }
+
+  /// Builds and delivers a [NgServerRequest] for a canonical `clarify.request`
+  /// event; false when the event carries no usable identity.
+  bool _surfaceCanonicalClarify(StreamEvent event) {
+    if (_disposed) return false;
+    final p = event.data;
+    final id =
+        p['prompt_id']?.toString().trim() ??
+        p['request_id']?.toString().trim() ??
+        p['id']?.toString().trim() ??
+        '';
+    if (id.isEmpty) return false;
+    if (openRequests.containsKey(id) || _dropped.containsKey(id)) return false;
+    if (_events.isClosed) return false;
+    final request = GatewayServerRequest.synthetic(
+      id: id,
+      method: 'clarify',
+      params: Map<String, dynamic>.from(p),
+      respond: (result) => _respondCanonicalClarify(id, result),
+    );
+    final wrapped = NgServerRequest(request);
+    openRequests[id] = wrapped;
+    if (!_requests.isClosed) _requests.add(wrapped);
+    if (!_disposed) notifyListeners();
+    return true;
+  }
+
+  /// Sends a canonical clarify answer through the socket. The legacy peer-request
+  /// path responds via a JSON-RPC server response; a canonical event is answered
+  /// via the `clarify.respond` RPC (one prompt per event, flat question shape).
+  bool _respondCanonicalClarify(String id, Map<String, dynamic> result) {
+    final socket = _ws;
+    if (socket == null || !socket.isConnected) return false;
+    final answer = result['answer']?.toString() ?? '';
+    unawaited(
+      socket
+          .respondToClarify(requestId: id, answer: answer)
+          .then<void>((_) {}, onError: (_, _) {}),
+    );
+    return true;
   }
 
   void _scheduleActivityProbe(String? sessionId) {
