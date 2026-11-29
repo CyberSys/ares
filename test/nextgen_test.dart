@@ -499,8 +499,12 @@ void main() {
     expect(nextGenEnabled.value, isTrue);
     expect(prefs.getBool(NextGenPreferences.enabledKey), isTrue);
     expect(find.text('Welcome to Ares'), findsOneWidget);
-    expect(find.text('Dashboard address'), findsOneWidget);
-    expect(find.text('Find on my network'), findsOneWidget);
+    // The setup brand header can push the address form below the fold.
+    expect(find.text('Dashboard address', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('Find on my network', skipOffstage: false),
+      findsOneWidget,
+    );
     expect(
       find.textContaining(
         'A newer look with one dashboard sign-in, live plans, subagents and notifications.',
@@ -521,11 +525,18 @@ void main() {
     addTearDown(() => nextGenEnabled.value = false);
     await tester.pumpWidget(HermesApp(connManager: ConnectionManager(prefs)));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'ftp://nope');
+    // The setup brand header can push the address form below the fold.
+    final field = find.byType(TextField, skipOffstage: false).first;
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'ftp://nope');
     await tester.tap(find.text('Test'));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('must start with http:// or https://'),
+      find.textContaining(
+        'must start with http:// or https://',
+        skipOffstage: false,
+      ),
       findsOneWidget,
     );
     unawaited(NextGenPreferences.setEnabled(prefs, false));

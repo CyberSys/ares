@@ -584,6 +584,12 @@ void main() {
       await settleIo();
       expect(find.textContaining('is reachable'), findsOneWidget);
 
+      // The first-run brand header can push the button below the fold.
+      await tester.scrollUntilVisible(
+        find.text('Continue to sign in'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Continue to sign in'));
       await tester.pumpAndSettle();
 

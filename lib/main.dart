@@ -66,6 +66,7 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/l10n/service_strings.dart';
 
 import 'nextgen/nextgen_home.dart';
+import 'nextgen/ui/brand.dart' show NgSetupBrandHeader;
 import 'nextgen/ui/connect_screen.dart';
 import 'nextgen/nextgen_l10n.dart';
 import 'nextgen/nextgen_preferences.dart';
@@ -137,6 +138,12 @@ class _StartupAppState extends State<StartupApp> {
       () async {
         prefs = await SharedPreferences.getInstance();
         NextGenPreferences.load(prefs);
+        // Fresh installs start in NextGen; keep that (or an upgraded
+        // install's Classic) once connections are saved. A failed write
+        // only defers this to the next launch.
+        await NextGenPreferences.pinInstallDefault(
+          prefs,
+        ).catchError((Object _) {});
         if (defaultTargetPlatform == TargetPlatform.windows) {
           await NotificationPrefsStore.load();
         }
@@ -2462,15 +2469,18 @@ class HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'ARES',
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontWeight: FontWeight.w700,
-            letterSpacing: 6,
-            fontSize: 22,
-          ),
-        ),
+        // First-run setup shows the large brand in the body instead.
+        title: _connections.isEmpty
+            ? null
+            : Text(
+                'ARES',
+                style: TextStyle(
+                  fontFamily: 'Cinzel',
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 6,
+                  fontSize: 22,
+                ),
+              ),
         centerTitle: true,
         actions: [
           IconButton(
@@ -2500,6 +2510,8 @@ class HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      const NgSetupBrandHeader(key: Key('setup-brand-header')),
+                      const SizedBox(height: 20),
                       SetupInterfaceChoice(
                         nextGen: false,
                         onSelected: (nextGen) {
