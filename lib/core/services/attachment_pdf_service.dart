@@ -1,11 +1,30 @@
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:pdfx/pdfx.dart';
 
 import 'remote_files_client.dart' show maxAttachmentDownloadBytes;
+
+/// Whether this build has a PDF page renderer.
+///
+/// Android (`attachment_pdf_preview.kt`, installed in `MainActivity`) and
+/// iOS/macOS (`apple/AresApple.swift`, installed by the iOS `SceneDelegate`
+/// and the macOS `AppDelegate`) answer the native channel. Windows renders
+/// in-process with pdfx, whose plugin is in the generated Windows registrant.
+/// Linux has neither (pdfx has no Linux implementation) and web has no
+/// channel, so those keep the honest "save or share instead" message.
+bool attachmentPdfPreviewSupported({TargetPlatform? platform, bool? isWeb}) {
+  if (isWeb ?? kIsWeb) return false;
+  return switch (platform ?? defaultTargetPlatform) {
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+    TargetPlatform.linux || TargetPlatform.fuchsia => false,
+  };
+}
 
 /// A native renderer handle, not a filesystem path. Android owns its cache
 /// file and descriptor, and serialises open/render/close off the UI thread.
@@ -95,10 +114,15 @@ class AttachmentPdfDocument {
     await channel.invokeMethod<void>('close', {'id': id});
   }
 
+  /// Replaces pdfx's in-process open on Windows in tests, whose hosts have
+  /// no PDFium.
+  @visibleForTesting
+  static Future<PdfDocument> Function(Uint8List bytes)? debugOpenWindowsData;
+
   static Future<AttachmentPdfDocument> _openWindows(Uint8List bytes) async {
     final PdfDocument document;
     try {
-      document = await PdfDocument.openData(bytes);
+      document = await (debugOpenWindowsData ?? PdfDocument.openData)(bytes);
     } catch (_) {
       throw const FormatException('Invalid PDF preview handle');
     }
