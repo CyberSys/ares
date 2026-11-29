@@ -11716,7 +11716,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle =>
+      'Abre un terminal y ejecuta hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Requiere una conexión al Gateway por HTTPS o en este mismo dispositivo. Un Gateway de red con HTTP simple no puede abrir un terminal del host.';
 
   @override
   String get release_chat_unknown_model => 'desconocido';
@@ -14329,6 +14334,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get rel_ops_term_empty =>
       'Selecciona + para abrir un terminal. No se inicia ningún intérprete de comandos automáticamente.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Inicia un intérprete de comandos en $host, en la carpeta predeterminada del Gateway, y luego ejecuta $command. No es un intérprete de comandos del dispositivo.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI no se ha iniciado. Selecciona + para abrir un terminal.';
 
   @override
   String get rel_ops_term_reason_stale => 'obsoleto';

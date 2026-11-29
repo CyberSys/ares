@@ -121,7 +121,30 @@ final class RemoteWorkspaceOwner {
     profile: profile,
     storedSessionId: storedSessionId,
   );
-  void close() {
+
+  /// Retained host shells still to close when this owner closes. Each entry
+  /// closes one shell through the dashboard alone, without a pane or socket.
+  final _shellReleases = <Future<void> Function()>{};
+
+  /// Whether this owner's dashboard origin may carry a gateway host terminal.
+  /// The same rule [WorkspacePane.bind] and the terminal upgrade enforce.
+  bool get canOpenHostTerminal =>
+      expectedBaseUrl == _dashboard.baseUrl &&
+      secureHostTerminalOrigin(_dashboard.baseUrl);
+
+  /// Closes the owner. Returns null when no retained shell needed closing;
+  /// otherwise a future that settles once every close request has finished
+  /// or timed out. Keep the dashboard client open until it settles.
+  Future<void>? close() {
+    final releases = _closed
+        ? const <Future<void> Function()>[]
+        : [..._shellReleases];
+    _shellReleases.clear();
+    // Start each release before the owner is marked closed.
+    final pending = [
+      for (final release in releases)
+        Future.sync(release).then<void>((_) {}, onError: (Object _) {}),
+    ];
     _closed = true;
     for (final changed in List.of(_targetObservers)) {
       try {
@@ -131,6 +154,10 @@ final class RemoteWorkspaceOwner {
       }
     }
     WorkspaceKanban._cancelNudge(this);
+    if (pending.isEmpty) return null;
+    return Future.wait(
+      pending,
+    ).timeout(const Duration(seconds: 15), onTimeout: () => const []);
   }
 
   void _check() {
@@ -215,16 +242,7 @@ final class WorkspacePane {
           _owner.expectedBaseUrl != _owner._dashboard.baseUrl) {
         _fail(WorkspaceFailure.mismatch);
       }
-      final base = Uri.parse(_owner._dashboard.baseUrl);
-      final loopback = const {
-        '127.0.0.1',
-        '::1',
-        'localhost',
-      }.contains(base.host);
-      if (base.userInfo.isNotEmpty ||
-          base.hasQuery ||
-          base.hasFragment ||
-          !(base.scheme == 'https' || (base.scheme == 'http' && loopback))) {
+      if (!secureHostTerminalOrigin(_owner._dashboard.baseUrl)) {
         _fail(WorkspaceFailure.insecure);
       }
       final id = route.storedSessionId;
@@ -359,7 +377,6 @@ final class WorkspaceTarget {
   /// Refresh the authenticated session owner before an independently confirmed
   /// operation. Not a server-side CAS or authority to mutate anything.
   Future<void> verifySession() => _guard(checkCurrent, () async {
-    if (route.storedSessionId == null) return; // CLI: connection-scoped, no row.
     if (_row == null) _fail(WorkspaceFailure.unbound);
     if (await _readRow() != _row) _fail(WorkspaceFailure.mismatch);
   });

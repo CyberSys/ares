@@ -7528,6 +7528,11 @@
     "description": "NextGen More menu subtitle for the Hermes CLI terminal.",
     "placeholders": {}
   },
+  "ng_release_more_cli_insecure": "Needs an HTTPS or same-device gateway connection. A plain-HTTP network gateway cannot open a host terminal.",
+  "@ng_release_more_cli_insecure": {
+    "description": "NextGen More menu: why the Hermes CLI row is unavailable on a plain-HTTP, non-loopback gateway connection. Keep 'HTTPS' and 'HTTP' untranslated.",
+    "placeholders": {}
+  },
   "release_chat_unknown_model": "unknown",
   "@release_chat_unknown_model": {
     "description": "Fallback model name in the chat model picker's profile-default summary.",
@@ -10995,6 +11000,23 @@
   "rel_ops_term_empty": "Choose + to open a terminal. No shell starts automatically.",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "Start a shell on {host} in the gateway's default folder, then run {command}. This is not a device shell.",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "rel_ops_term_cli_empty": "Hermes CLI has not started. Choose + to open a terminal.",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start.",
+    "placeholders": {}
   },
   "rel_ops_term_reason_stale": "stale",
   "@rel_ops_term_reason_stale": {

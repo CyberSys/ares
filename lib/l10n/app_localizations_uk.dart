@@ -11697,7 +11697,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle =>
+      'Відкрити термінал і запустити hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Потрібне підключення до шлюзу через HTTPS або на цьому ж пристрої. Мережевий шлюз через звичайний HTTP не може відкрити термінал хоста.';
 
   @override
   String get release_chat_unknown_model => 'невідомо';
@@ -14294,6 +14299,15 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get rel_ops_term_empty =>
       'Натисніть +, щоб відкрити термінал. Жодна оболонка не запускається автоматично.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Запустіть оболонку на $host у типовій теці шлюзу, потім виконайте $command. Це не оболонка пристрою.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI не запущено. Натисніть +, щоб відкрити термінал.';
 
   @override
   String get rel_ops_term_reason_stale => 'застаріле';

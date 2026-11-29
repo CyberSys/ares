@@ -10,10 +10,18 @@ import 'package:http/testing.dart';
 /// Physical HTTP boundary with the real profile-aware REST adapters; no socket,
 /// saved account or production endpoint is involved.
 class ParallelFixture {
-  ParallelFixture({this.profile, this.dashboard = false, this.emptyRoster = false});
+  ParallelFixture({
+    this.profile,
+    this.dashboard = false,
+    this.emptyRoster = false,
+    this.secure = false,
+  });
   final String? profile;
   final bool dashboard;
   final bool emptyRoster;
+
+  /// HTTPS origin, so the workspace may offer a gateway host terminal.
+  final bool secure;
   final requests = <Uri>[];
   Completer<void>? rosterGate;
   late final connection = SavedConnection(
@@ -24,7 +32,10 @@ class ParallelFixture {
     apiKey: '',
     gatewayProfile: profile,
     singleLogin: dashboard,
-    desktopGatewayUrl: dashboard ? 'http://parallel.invalid:9119' : null,
+    useHttps: secure,
+    desktopGatewayUrl: dashboard
+        ? '${secure ? 'https' : 'http'}://parallel.invalid:9119'
+        : null,
     dashboardProxied: dashboard,
   );
 

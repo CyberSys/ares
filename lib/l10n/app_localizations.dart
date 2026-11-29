@@ -18986,6 +18986,12 @@ abstract class AppLocalizations {
   /// **'Open a terminal and run hermes'**
   String get ng_release_more_cli_subtitle;
 
+  /// NextGen More menu: why the Hermes CLI row is unavailable on a plain-HTTP, non-loopback gateway connection. Keep 'HTTPS' and 'HTTP' untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs an HTTPS or same-device gateway connection. A plain-HTTP network gateway cannot open a host terminal.'**
+  String get ng_release_more_cli_insecure;
+
   /// Fallback model name in the chat model picker's profile-default summary.
   ///
   /// In en, this message translates to:
@@ -23231,6 +23237,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose + to open a terminal. No shell starts automatically.'**
   String get rel_ops_term_empty;
+
+  /// Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a shell on {host} in the gateway\'s default folder, then run {command}. This is not a device shell.'**
+  String rel_ops_term_open_cli_body(String host, String command);
+
+  /// Hermes CLI page: empty state after the CLI shell was cancelled or could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes CLI has not started. Choose + to open a terminal.'**
+  String get rel_ops_term_cli_empty;
 
   /// Terminal failure reason; English preserves the existing enum-name wording.
   ///

@@ -8,10 +8,7 @@ import '../data/nextgen_gateway.dart';
 import 'parallel_chat_pane.dart';
 
 class NgParallelWorkspacePage extends StatefulWidget {
-  const NgParallelWorkspacePage({
-    required this.gateway,
-    super.key,
-  });
+  const NgParallelWorkspacePage({required this.gateway, super.key});
   final NextGenGateway gateway;
 
   @override

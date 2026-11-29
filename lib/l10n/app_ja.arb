@@ -3198,6 +3198,9 @@
   "ng_release_notification_stopped": "ターンが停止されました",
   "ng_release_more_parallel_workspace": "並列ワークスペース",
   "ng_release_more_parallel_workspace_subtitle": "複数のチャットをタブや横並びで開きます。",
+  "ng_release_more_cli": "Hermes CLI",
+  "ng_release_more_cli_subtitle": "ターミナルを開いて hermes を実行します",
+  "ng_release_more_cli_insecure": "HTTPS または同じデバイス上のゲートウェイ接続が必要です。通常の HTTP を使うネットワーク上のゲートウェイではホストのターミナルを開けません。",
   "release_chat_unknown_model": "不明",
   "release_chat_profile_default": "プロファイルのデフォルト: {model}",
   "release_chat_profile_default_provider": "プロファイルのデフォルト: {model} • {provider}",
@@ -6197,6 +6200,14 @@
   "rel_ops_term_empty": "+ を選択してターミナルを開いてください。シェルが自動的に起動することはありません。",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "{host} 上のゲートウェイの既定フォルダーでシェルを起動し、{command} を実行します。これはデバイスのシェルではありません。",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal."
+  },
+  "rel_ops_term_cli_empty": "Hermes CLI は起動していません。+ を選択してターミナルを開いてください。",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start."
   },
   "rel_ops_term_reason_stale": "古い状態",
   "@rel_ops_term_reason_stale": {

@@ -11299,7 +11299,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle => '터미널을 열고 hermes를 실행합니다';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'HTTPS 또는 같은 기기의 게이트웨이 연결이 필요합니다. 일반 HTTP 네트워크 게이트웨이에서는 호스트 터미널을 열 수 없습니다.';
 
   @override
   String get release_chat_unknown_model => '알 수 없음';
@@ -13772,6 +13776,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get rel_ops_term_empty => '+를 선택하여 터미널을 여세요. 셸은 자동으로 시작되지 않습니다.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '$host에서 게이트웨이의 기본 폴더에 셸을 시작한 다음 $command을(를) 실행합니다. 기기 셸이 아닙니다.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI가 시작되지 않았습니다. +를 선택하여 터미널을 여세요.';
 
   @override
   String get rel_ops_term_reason_stale => '오래된 상태';
