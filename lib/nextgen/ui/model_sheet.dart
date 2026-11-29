@@ -2,6 +2,8 @@
 // search, starred and recent models, then every configured provider.
 import 'package:flutter/material.dart';
 
+import '../../core/services/model_admin.dart';
+import '../../core/services/model_picker_visibility.dart';
 import '../data/chat_controller.dart';
 import '../nextgen_preferences.dart';
 import '../theme/nextgen_theme.dart';
@@ -24,6 +26,16 @@ List<(String, String)> get ngEfforts => [
 
 String ngEffortLabel(String? wire) =>
     ngEfforts.where((e) => e.$1 == wire).firstOrNull?.$2 ?? ngL.ng_default;
+
+/// `Ultra→Max` when the gateway stamps a different wire effort, otherwise the
+/// picked level. Nothing is inferred when the wire value is still unknown.
+String ngRouteEffortLabel(String? effort, String? wire) {
+  final clamp = reasoningEffortClamp(effort, wire);
+  if (clamp == null) return ngEffortLabel(effort);
+  final picked = ngEfforts.where((e) => e.$1 == clamp.picked).firstOrNull?.$2;
+  final sent = ngEfforts.where((e) => e.$1 == clamp.wire).firstOrNull?.$2;
+  return '${picked ?? clamp.picked}→${sent ?? clamp.wire}';
+}
 
 class NgModelChoice {
   final String provider;
@@ -99,6 +111,8 @@ class _ModelSheet extends StatefulWidget {
 
 class _ModelSheetState extends State<_ModelSheet> {
   List<NgProviderModels>? _providers;
+  Set<String> _configuredSlugs = const {};
+  ModelPickerVisibility _visibility = ModelPickerVisibility.empty;
   String? _error;
   String _query = '';
   String? _providerFilter;
@@ -112,10 +126,25 @@ class _ModelSheetState extends State<_ModelSheet> {
 
   Future<void> _load() async {
     try {
-      final data = await NgScope.of(
-        context,
-      ).gateway.dashboard.getModelOptions();
-      if (mounted) setState(() => _providers = parseModelOptions(data));
+      final scope = NgScope.of(context);
+      // Automatic (the gateway's configured signal, trusted only when the
+      // dashboard confirms explicit_only) plus this connection and profile's
+      // Model picker settings decide which providers are offered.
+      final visibility = ModelPickerVisibilityStore.read(
+        scope.prefs,
+        ModelPickerVisibilityStore.identityOf(scope.connection),
+      );
+      final inventory = await loadModelPickerInventory(
+        ModelPickerSource.dashboard(scope.gateway.dashboard),
+        visibility: visibility,
+      );
+      if (mounted) {
+        setState(() {
+          _providers = parseModelOptions(inventory.options);
+          _configuredSlugs = inventory.automaticallyConfiguredSlugs;
+          _visibility = visibility;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -195,8 +224,40 @@ class _ModelSheetState extends State<_ModelSheet> {
     final prefs = NgScope.of(context).prefs;
     final chat = widget.chat;
     final providers = _providers;
+    // Automatic offers the providers the gateway reports as configured, and
+    // the user's Model picker settings adjust that (filterModelPickerChoices,
+    // shared with the Classic picker). The provider+model pair the session is
+    // pinned to always stays visible, but only that exact pair and only when
+    // it really exists in the inventory.
+    List<NgProviderModels>? shownProviders;
+    var hiddenByUser = false;
+    if (providers != null) {
+      final pinnedProvider = chat.provider;
+      final pinnedModel = chat.model;
+      final result = filterModelPickerChoices(
+        [
+          for (final p in providers)
+            for (final m in p.models) (provider: p.slug, model: m),
+        ],
+        automaticallyConfigured: _configuredSlugs,
+        visibility: _visibility,
+        pinned: pinnedProvider == null || pinnedModel == null
+            ? null
+            : (provider: pinnedProvider, model: pinnedModel),
+      );
+      final byProvider = <String, List<String>>{};
+      for (final pair in result.visible) {
+        byProvider.putIfAbsent(pair.provider, () => []).add(pair.model);
+      }
+      shownProviders = [
+        for (final p in providers)
+          if (byProvider[p.slug] case final models?)
+            NgProviderModels(p.slug, p.name, models),
+      ];
+      hiddenByUser = result.hiddenByUser;
+    }
     final visibleProviders = [
-      for (final p in providers ?? const <NgProviderModels>[])
+      for (final p in shownProviders ?? const <NgProviderModels>[])
         if (_providerFilter == null || p.slug == _providerFilter) p,
     ];
     final all = <String, NgModelChoice>{
@@ -324,7 +385,7 @@ class _ModelSheetState extends State<_ModelSheet> {
               ),
             ),
           ),
-          if (providers != null && providers.length > 1)
+          if (shownProviders != null && shownProviders.length > 1)
             SizedBox(
               height: 44,
               child: ListView(
@@ -342,7 +403,7 @@ class _ModelSheetState extends State<_ModelSheet> {
                       onSelected: (_) => setState(() => _providerFilter = null),
                     ),
                   ),
-                  for (final p in providers)
+                  for (final p in shownProviders)
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
@@ -369,16 +430,18 @@ class _ModelSheetState extends State<_ModelSheet> {
                 style: NgType.bodySmall.copyWith(color: c.danger),
               ),
             )
-          else if (providers == null)
+          else if (shownProviders == null)
             const Padding(
               padding: EdgeInsets.all(32),
               child: Center(child: CircularProgressIndicator()),
             )
-          else if (providers.isEmpty)
+          else if (shownProviders.isEmpty)
             Padding(
               padding: const EdgeInsets.all(20),
               child: Text(
-                ngL.ng_no_providers_are_set_up_on,
+                hiddenByUser
+                    ? ngL.model_picker_all_hidden
+                    : ngL.ng_no_providers_are_set_up_on,
                 style: NgType.bodySmall.copyWith(color: c.text3),
               ),
             )

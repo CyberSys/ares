@@ -187,18 +187,7 @@ void main() {
   group('NextGen wide docked sidebar', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    late NextGenGateway gateway;
-
-    // NgMainPage starts project discovery, which waits on the gateway
-    // connection with a timeout. Unmount, dispose and let those timers run
-    // out before the test ends, as the other NgMainPage tests do.
-    Future<void> unmount(WidgetTester tester) async {
-      await tester.pumpWidget(const SizedBox());
-      gateway.dispose();
-      await tester.pump(const Duration(seconds: 30));
-    }
-
-    Future<void> pumpNextGen(
+    Future<NextGenGateway> pumpNextGen(
       WidgetTester tester,
       Size size, {
       FakeViewPadding padding = FakeViewPadding.zero,
@@ -219,7 +208,7 @@ void main() {
         singleLogin: true,
         signInMethod: 'none',
       );
-      gateway = NextGenGateway(conn);
+      final gateway = NextGenGateway(conn);
       await tester.pumpWidget(
         MaterialApp(
           theme: nextGenTheme(Brightness.light, NextGenLook.instance),
@@ -239,10 +228,20 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 300));
+      return gateway;
+    }
+
+    // The new-chat greeting loads Projects through gateway.connected(), which
+    // starts the reconnect loop and waits up to 20 s. Unmount, dispose and let
+    // those timers run out inside the test, as the other NgMainPage tests do.
+    Future<void> unmount(WidgetTester tester, NextGenGateway gateway) async {
+      await tester.pumpWidget(const SizedBox());
+      gateway.dispose();
+      await tester.pump(const Duration(seconds: 30));
     }
 
     testWidgets('compact window uses a drawer', (tester) async {
-      await pumpNextGen(tester, const Size(800, 600));
+      final gateway = await pumpNextGen(tester, const Size(800, 600));
       final scaffold = tester.state<ScaffoldState>(find.byType(Scaffold).first);
       expect(scaffold.isDrawerOpen, isFalse);
       // The sidebar is not inline on a phone-width window.
@@ -251,16 +250,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(scaffold.isDrawerOpen, isTrue);
       expect(find.byKey(const Key('ng-session-search')), findsOneWidget);
-      await unmount(tester);
+      await unmount(tester, gateway);
     });
 
     testWidgets('unfolded/wide window docks the sessions pane', (tester) async {
-      await pumpNextGen(tester, const Size(1024, 800));
+      final gateway = await pumpNextGen(tester, const Size(1024, 800));
       // No modal drawer at the expanded breakpoint; the sidebar is inline.
       expect(find.byType(Drawer), findsNothing);
       expect(find.byKey(const Key('ng-session-search')), findsOneWidget);
+      // Cold launch is the brand landing; opening a new chat exposes the
+      // chat header's sidebar toggle without changing the docked layout.
+      expect(find.byKey(const Key('ng-brand-new-chat')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('ng-brand-new-chat')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('ng-session-search')), findsOneWidget);
       expect(find.byKey(const ValueKey('ng-sidebar-button')), findsOneWidget);
-      await unmount(tester);
+      await unmount(tester, gateway);
     });
 
     // An unfolded iPhone Duo is 951 x 669 pt and reports its status cluster
@@ -271,19 +276,19 @@ void main() {
     testWidgets('unfolded Duo keeps the docked sidebar at full width', (
       tester,
     ) async {
-      await pumpNextGen(tester, duo, padding: duoInsets);
+      final gateway = await pumpNextGen(tester, duo, padding: duoInsets);
       // The sidebar touches the left edge, so the right inset is not its to
       // give up: its search field spans the 330 pt pane, less 14 pt margins.
       final search = tester.getRect(find.byKey(const Key('ng-session-search')));
       expect(search.left, 14);
       expect(search.width, 330 - 28);
-      await unmount(tester);
+      await unmount(tester, gateway);
     });
 
     testWidgets('unfolded Duo keeps the chat clear of the status cluster', (
       tester,
     ) async {
-      await pumpNextGen(tester, duo, padding: duoInsets);
+      final gateway = await pumpNextGen(tester, duo, padding: duoInsets);
       final page = tester.getRect(find.byType(NgMainPage));
       expect(page.left, 0);
       expect(page.right, duo.width - 84);
@@ -291,7 +296,7 @@ void main() {
       final media = MediaQuery.of(tester.element(find.byType(NgMainPage)));
       expect(media.padding.right, 0);
       expect(media.padding.bottom, 34);
-      await unmount(tester);
+      await unmount(tester, gateway);
     });
   });
 
