@@ -24,3 +24,21 @@ plugins {
 }
 
 include(":app")
+
+
+// file_picker 11's AGP >= 9 branch skips the Kotlin plugin, leaving its
+// src/main/kotlin sources uncompiled; apply KGP to that module instead.
+gradle.projectsLoaded {
+    rootProject.allprojects {
+        if (name == "file_picker") {
+            apply(plugin = "org.jetbrains.kotlin.android")
+            afterEvaluate {
+                extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension> {
+                    compilerOptions {
+                        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                    }
+                }
+            }
+        }
+    }
+}
