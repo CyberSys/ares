@@ -7281,5 +7281,9 @@
   "settings_category_about": "정보 및 도움말",
   "settings_reopen_chat": "게이트웨이로 돌아갈 때 마지막 채팅 복원",
   "settings_reopen_chat_hint": "앱을 새로 시작하면 환영 화면이 열립니다. 링크와 알림은 요청된 채팅을 엽니다.",
-  "settings_danger": "위험 구역"
+  "settings_danger": "위험 구역",
+  "release_chat_queued_prompt_delivery_uncertain": "대기 중인 프롬프트를 보내는 동안 연결이 끊어졌습니다. Ares가 Hermes의 수신 여부를 확인하고 있으며, 확인될 때까지 다시 보내지 않습니다.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "이 프롬프트가 수신되었는지 확인하는 중",
+  "release_chat_queued_prompt_resend_uncertain": "이 프롬프트는 이미 Hermes에 도달했을 수 있습니다. 다시 보내면 두 번 실행될 수 있습니다.",
+  "release_chat_queued_prompt_send_again": "다시 보내기"
 }

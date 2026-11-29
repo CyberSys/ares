@@ -7281,5 +7281,9 @@
   "settings_category_about": "关于与帮助",
   "settings_reopen_chat": "返回网关时恢复上次聊天",
   "settings_reopen_chat_hint": "冷启动时打开欢迎页面。链接和通知会打开指定的聊天。",
-  "settings_danger": "危险操作"
+  "settings_danger": "危险操作",
+  "release_chat_queued_prompt_delivery_uncertain": "发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。",
+  "release_core_client_held_queue_bar_delivery_uncertain": "正在确认此提示是否已送达",
+  "release_chat_queued_prompt_resend_uncertain": "此提示可能已送达 Hermes。再次发送可能会使其运行两次。",
+  "release_chat_queued_prompt_send_again": "再次发送"
 }

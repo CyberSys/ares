@@ -15116,4 +15116,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_danger => '重要な操作';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'キューに入れたプロンプトの送信中に接続が切れました。AresはHermesが受け取ったかどうかを確認しており、確認できるまで再送信しません。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'このプロンプトが受信されたか確認しています';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'このプロンプトはすでにHermesに届いている可能性があります。再送信すると2回実行されるおそれがあります。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再送信';
 }

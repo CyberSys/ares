@@ -14825,6 +14825,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在确认此提示是否已送达';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送达 Hermes。再次发送可能会使其运行两次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次发送';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29642,6 +29657,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在确认此提示是否已送达';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送达 Hermes。再次发送可能会使其运行两次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次发送';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -44467,4 +44497,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危險操作';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '傳送排隊中的提示時連線中斷。Ares 正在確認 Hermes 是否已收到，在確認之前不會再次傳送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在確認此提示是否已送達';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送達 Hermes。再次傳送可能會使其執行兩次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次傳送';
 }

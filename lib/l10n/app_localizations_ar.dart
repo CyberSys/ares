@@ -15532,4 +15532,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_danger => 'إجراءات حساسة';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'انقطع الاتصال أثناء إرسال طلب في قائمة الانتظار. يتحقق Ares مما إذا كان Hermes قد استلمه، ولن يرسله مرة أخرى حتى يتأكد من ذلك.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'جارٍ التحقق مما إذا كان هذا الطلب قد استُلم';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'ربما وصل هذا الطلب إلى Hermes بالفعل. قد يؤدي إرساله مرة أخرى إلى تنفيذه مرتين.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'إرسال مرة أخرى';
 }

@@ -7281,5 +7281,9 @@
   "settings_category_about": "Sobre e ajuda",
   "settings_reopen_chat": "Restaurar a última conversa ao voltar a um gateway",
   "settings_reopen_chat_hint": "Uma inicialização a frio abre a tela de boas-vindas. Links e notificações abrem a conversa solicitada.",
-  "settings_danger": "Zona de perigo"
+  "settings_danger": "Zona de perigo",
+  "release_chat_queued_prompt_delivery_uncertain": "A conexão caiu enquanto um prompt na fila estava sendo enviado. O Ares está verificando se o Hermes o recebeu e não o enviará novamente até saber.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Verificando se este prompt foi recebido",
+  "release_chat_queued_prompt_resend_uncertain": "Este prompt pode já ter chegado ao Hermes. Enviá-lo novamente pode executá-lo duas vezes.",
+  "release_chat_queued_prompt_send_again": "Enviar novamente"
 }

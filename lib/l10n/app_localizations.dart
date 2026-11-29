@@ -25433,6 +25433,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Danger zone'**
   String get settings_danger;
+
+  /// Classic chat notice when a queued prompt was sent but the connection dropped before Hermes acknowledged it; the prompt is held, not resent, until recovery shows whether it ran.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped while a queued prompt was being sent. Ares is checking whether Hermes received it and will not send it again until that is known.'**
+  String get release_chat_queued_prompt_delivery_uncertain;
+
+  /// Queued-prompt row status and disabled send tooltip while Ares checks whether an interrupted send reached Hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether this prompt was received'**
+  String get release_core_client_held_queue_bar_delivery_uncertain;
+
+  /// Confirmation before re-sending a queued prompt whose earlier send lost its acknowledgement.
+  ///
+  /// In en, this message translates to:
+  /// **'This prompt may already have reached Hermes. Sending it again could run it twice.'**
+  String get release_chat_queued_prompt_resend_uncertain;
+
+  /// Confirm button that re-sends a queued prompt whose delivery is uncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get release_chat_queued_prompt_send_again;
 }
 
 class _AppLocalizationsDelegate

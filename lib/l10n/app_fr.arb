@@ -7281,5 +7281,9 @@
   "settings_category_about": "À propos et aide",
   "settings_reopen_chat": "Restaurer la dernière discussion au retour vers une passerelle",
   "settings_reopen_chat_hint": "Un démarrage à froid ouvre l’accueil. Les liens et notifications ouvrent la discussion demandée.",
-  "settings_danger": "Zone de danger"
+  "settings_danger": "Zone de danger",
+  "release_chat_queued_prompt_delivery_uncertain": "La connexion a été coupée pendant l'envoi d'un message en file d'attente. Ares vérifie si Hermes l'a reçu et ne le renverra pas tant que ce n'est pas établi.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Vérification de la réception de ce message",
+  "release_chat_queued_prompt_resend_uncertain": "Ce message est peut-être déjà parvenu à Hermes. Le renvoyer pourrait l'exécuter deux fois.",
+  "release_chat_queued_prompt_send_again": "Renvoyer"
 }

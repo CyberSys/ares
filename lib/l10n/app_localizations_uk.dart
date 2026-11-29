@@ -15722,4 +15722,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settings_danger => 'Небезпечні дії';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'З\'єднання обірвалося під час надсилання запиту з черги. Ares перевіряє, чи отримав його Hermes, і не надсилатиме його повторно, доки це не з\'ясується.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Перевіряємо, чи отримано цей запит';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Можливо, цей запит уже дійшов до Hermes. Повторне надсилання може виконати його двічі.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Надіслати знову';
 }

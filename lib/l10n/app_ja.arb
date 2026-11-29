@@ -7281,5 +7281,9 @@
   "settings_category_about": "アプリ情報とヘルプ",
   "settings_reopen_chat": "ゲートウェイに戻るときに最後のチャットを復元",
   "settings_reopen_chat_hint": "新規起動時はようこそ画面が開きます。リンクや通知からは指定されたチャットが開きます。",
-  "settings_danger": "重要な操作"
+  "settings_danger": "重要な操作",
+  "release_chat_queued_prompt_delivery_uncertain": "キューに入れたプロンプトの送信中に接続が切れました。AresはHermesが受け取ったかどうかを確認しており、確認できるまで再送信しません。",
+  "release_core_client_held_queue_bar_delivery_uncertain": "このプロンプトが受信されたか確認しています",
+  "release_chat_queued_prompt_resend_uncertain": "このプロンプトはすでにHermesに届いている可能性があります。再送信すると2回実行されるおそれがあります。",
+  "release_chat_queued_prompt_send_again": "再送信"
 }

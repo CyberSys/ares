@@ -15545,4 +15545,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_danger => 'Danger zone';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'The connection dropped while a queued prompt was being sent. Ares is checking whether Hermes received it and will not send it again until that is known.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Checking whether this prompt was received';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'This prompt may already have reached Hermes. Sending it again could run it twice.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Send again';
 }

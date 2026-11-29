@@ -7281,5 +7281,9 @@
   "settings_category_about": "Acerca de y ayuda",
   "settings_reopen_chat": "Restaurar el último chat al volver a una puerta de enlace",
   "settings_reopen_chat_hint": "Al iniciar desde cero se abre la bienvenida. Los enlaces y las notificaciones abren el chat solicitado.",
-  "settings_danger": "Zona de peligro"
+  "settings_danger": "Zona de peligro",
+  "release_chat_queued_prompt_delivery_uncertain": "La conexión se cortó mientras se enviaba un mensaje en cola. Ares está comprobando si Hermes lo recibió y no lo volverá a enviar hasta saberlo.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Comprobando si este mensaje se recibió",
+  "release_chat_queued_prompt_resend_uncertain": "Es posible que este mensaje ya haya llegado a Hermes. Enviarlo de nuevo podría ejecutarlo dos veces.",
+  "release_chat_queued_prompt_send_again": "Enviar de nuevo"
 }

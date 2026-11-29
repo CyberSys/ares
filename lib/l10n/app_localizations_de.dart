@@ -15753,4 +15753,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_danger => 'Gefahrenbereich';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'Die Verbindung brach ab, während ein eingereihter Prompt gesendet wurde. Ares prüft, ob Hermes ihn erhalten hat, und sendet ihn erst wieder, wenn das feststeht.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Es wird geprüft, ob dieser Prompt angekommen ist';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Dieser Prompt ist möglicherweise schon bei Hermes angekommen. Erneutes Senden könnte ihn zweimal ausführen.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Erneut senden';
 }

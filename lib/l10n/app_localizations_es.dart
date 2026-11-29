@@ -15772,4 +15772,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zona de peligro';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'La conexión se cortó mientras se enviaba un mensaje en cola. Ares está comprobando si Hermes lo recibió y no lo volverá a enviar hasta saberlo.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Comprobando si este mensaje se recibió';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Es posible que este mensaje ya haya llegado a Hermes. Enviarlo de nuevo podría ejecutarlo dos veces.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Enviar de nuevo';
 }

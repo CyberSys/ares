@@ -7281,5 +7281,9 @@
   "settings_category_about": "Info & Hilfe",
   "settings_reopen_chat": "Letzten Chat bei Rückkehr zu einem Gateway wiederherstellen",
   "settings_reopen_chat_hint": "Beim Kaltstart erscheint die Begrüßungsseite. Links und Benachrichtigungen öffnen den angeforderten Chat.",
-  "settings_danger": "Gefahrenbereich"
+  "settings_danger": "Gefahrenbereich",
+  "release_chat_queued_prompt_delivery_uncertain": "Die Verbindung brach ab, während ein eingereihter Prompt gesendet wurde. Ares prüft, ob Hermes ihn erhalten hat, und sendet ihn erst wieder, wenn das feststeht.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Es wird geprüft, ob dieser Prompt angekommen ist",
+  "release_chat_queued_prompt_resend_uncertain": "Dieser Prompt ist möglicherweise schon bei Hermes angekommen. Erneutes Senden könnte ihn zweimal ausführen.",
+  "release_chat_queued_prompt_send_again": "Erneut senden"
 }

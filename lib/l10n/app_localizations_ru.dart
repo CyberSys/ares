@@ -15730,4 +15730,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settings_danger => 'Опасные действия';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'Соединение прервалось во время отправки запроса из очереди. Ares проверяет, получил ли его Hermes, и не отправит его повторно, пока это не выяснится.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Проверяем, был ли получен этот запрос';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Возможно, этот запрос уже дошёл до Hermes. Повторная отправка может выполнить его дважды.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Отправить снова';
 }

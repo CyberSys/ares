@@ -15771,6 +15771,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zona de perigo';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'A ligação caiu enquanto um pedido em fila estava a ser enviado. O Ares está a verificar se o Hermes o recebeu e não o voltará a enviar até o saber.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'A verificar se este pedido foi recebido';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Este pedido pode já ter chegado ao Hermes. Enviá-lo novamente pode executá-lo duas vezes.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Enviar novamente';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31507,4 +31522,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settings_danger => 'Zona de perigo';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'A conexão caiu enquanto um prompt na fila estava sendo enviado. O Ares está verificando se o Hermes o recebeu e não o enviará novamente até saber.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Verificando se este prompt foi recebido';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Este prompt pode já ter chegado ao Hermes. Enviá-lo novamente pode executá-lo duas vezes.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Enviar novamente';
 }
