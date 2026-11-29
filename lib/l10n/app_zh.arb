@@ -110,7 +110,7 @@
   "attachment_text_truncated": "预览内容已截短。请保存或分享文件以阅读完整内容。",
   "attachment_text_unavailable": "无法将此文件显示为文本。请保存或分享原始文件。",
   "attachment_pdf_failed": "无法预览此 PDF。请保存或分享原始文件。",
-  "attachment_pdf_unavailable": "PDF 预览仅在 Android 上可用。您仍可保存或分享此文件。",
+  "attachment_pdf_unavailable": "此平台不支持 PDF 预览。您仍可保存或分享此文件。",
   "attachment_pdf_page": "第 {page} 页，共 {total} 页",
   "attachment_previous_page": "上一页",
   "attachment_next_page": "下一页",
@@ -7299,5 +7299,9 @@
   "git_review_discard_listed_body": "只会放弃此处列出的文件：已跟踪的文件恢复到 HEAD，列出的未跟踪文件将被删除。加载此列表后出现的文件会保留。",
   "git_review_scope_changed": "已更改的文件与您审阅的列表不再一致。列表已刷新，请审阅后重试。",
   "git_review_scope_folder": "此列表包含一个完整的未跟踪文件夹，其中的文件未逐一列出。请先单独暂存或放弃该文件夹。",
-  "git_review_scope_incomplete": "部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。"
+  "git_review_scope_incomplete": "部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。",
+  "release_chat_queued_prompt_delivery_uncertain": "发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。",
+  "release_core_client_held_queue_bar_delivery_uncertain": "正在确认此提示是否已送达",
+  "release_chat_queued_prompt_resend_uncertain": "此提示可能已送达 Hermes。再次发送可能会使其运行两次。",
+  "release_chat_queued_prompt_send_again": "再次发送"
 }

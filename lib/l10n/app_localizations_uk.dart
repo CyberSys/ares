@@ -402,7 +402,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'Попередній перегляд PDF доступний на Android. Ви можете зберегти цей файл або поділитися ним.';
+      'Попередній перегляд PDF недоступний на цій платформі. Ви можете зберегти цей файл або поділитися ним.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -15763,4 +15763,19 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       'Деякі змінені файли не вдалося показати, тому дії з усім списком недоступні. Обробляйте файли по одному.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'З\'єднання обірвалося під час надсилання запиту з черги. Ares перевіряє, чи отримав його Hermes, і не надсилатиме його повторно, доки це не з\'ясується.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Перевіряємо, чи отримано цей запит';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Можливо, цей запит уже дійшов до Hermes. Повторне надсилання може виконати його двічі.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Надіслати знову';
 }

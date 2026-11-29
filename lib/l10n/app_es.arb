@@ -110,7 +110,7 @@
   "attachment_text_truncated": "Vista previa recortada. Guarda o comparte el archivo para leerlo completo.",
   "attachment_text_unavailable": "No se pudo mostrar este archivo como texto. Guarda o comparte el archivo original.",
   "attachment_pdf_failed": "No se pudo mostrar la vista previa de este PDF. Guarda o comparte el archivo original.",
-  "attachment_pdf_unavailable": "Las vistas previas de PDF están disponibles en Android. Aún puedes guardar o compartir este archivo.",
+  "attachment_pdf_unavailable": "Las vistas previas de PDF no están disponibles en esta plataforma. Aún puedes guardar o compartir este archivo.",
   "attachment_pdf_page": "Página {page} de {total}",
   "attachment_previous_page": "Página anterior",
   "attachment_next_page": "Página siguiente",
@@ -7299,5 +7299,9 @@
   "git_review_discard_listed_body": "Solo se descartan los archivos de esta lista: los archivos con seguimiento vuelven a HEAD y se eliminan los archivos sin seguimiento de la lista. Los archivos que aparezcan después de cargar esta lista se conservan.",
   "git_review_scope_changed": "Los archivos modificados ya no coinciden con la lista que revisaste. La lista se ha actualizado; revísala e inténtalo de nuevo.",
   "git_review_scope_folder": "Esta lista incluye una carpeta entera sin seguimiento cuyos archivos no se muestran uno a uno. Prepara o descarta esa carpeta por separado primero.",
-  "git_review_scope_incomplete": "No se pudieron mostrar algunos archivos modificados, así que las acciones sobre toda la lista no están disponibles. Actúa sobre los archivos uno a uno."
+  "git_review_scope_incomplete": "No se pudieron mostrar algunos archivos modificados, así que las acciones sobre toda la lista no están disponibles. Actúa sobre los archivos uno a uno.",
+  "release_chat_queued_prompt_delivery_uncertain": "La conexión se cortó mientras se enviaba un mensaje en cola. Ares está comprobando si Hermes lo recibió y no lo volverá a enviar hasta saberlo.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Comprobando si este mensaje se recibió",
+  "release_chat_queued_prompt_resend_uncertain": "Es posible que este mensaje ya haya llegado a Hermes. Enviarlo de nuevo podría ejecutarlo dos veces.",
+  "release_chat_queued_prompt_send_again": "Enviar de nuevo"
 }

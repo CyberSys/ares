@@ -401,7 +401,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDF previews are available on Android. You can still save or share this file.';
+      'PDF previews aren\'t available on this platform. You can still save or share this file.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -15585,4 +15585,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       'Some changed files could not be shown, so actions on the whole list are unavailable. Act on files one at a time.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'The connection dropped while a queued prompt was being sent. Ares is checking whether Hermes received it and will not send it again until that is known.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Checking whether this prompt was received';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'This prompt may already have reached Hermes. Sending it again could run it twice.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Send again';
 }

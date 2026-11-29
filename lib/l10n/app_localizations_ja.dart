@@ -391,7 +391,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDFのプレビューはAndroidで利用できます。このファイルは保存または共有できます。';
+      'このプラットフォームではPDFのプレビューを利用できません。このファイルは保存または共有できます。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -15156,4 +15156,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       '一部の変更ファイルを表示できなかったため、一覧全体への操作は使用できません。ファイルを 1 つずつ操作してください。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'キューに入れたプロンプトの送信中に接続が切れました。AresはHermesが受け取ったかどうかを確認しており、確認できるまで再送信しません。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'このプロンプトが受信されたか確認しています';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'このプロンプトはすでにHermesに届いている可能性があります。再送信すると2回実行されるおそれがあります。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再送信';
 }

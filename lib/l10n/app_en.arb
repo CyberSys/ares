@@ -173,7 +173,7 @@
   "attachment_text_truncated": "Preview shortened. Save or share the file to read all of it.",
   "attachment_text_unavailable": "This file could not be displayed as text. Save or share the original file.",
   "attachment_pdf_failed": "This PDF could not be previewed. Save or share the original file.",
-  "attachment_pdf_unavailable": "PDF previews are available on Android. You can still save or share this file.",
+  "attachment_pdf_unavailable": "PDF previews aren't available on this platform. You can still save or share this file.",
   "attachment_pdf_page": "Page {page} of {total}",
   "attachment_previous_page": "Previous page",
   "attachment_next_page": "Next page",
@@ -12899,5 +12899,21 @@
   "git_review_scope_incomplete": "Some changed files could not be shown, so actions on the whole list are unavailable. Act on files one at a time.",
   "@git_review_scope_incomplete": {
     "description": "Git review: a whole-list action was refused because some rows could not be shown."
+  },
+  "release_chat_queued_prompt_delivery_uncertain": "The connection dropped while a queued prompt was being sent. Ares is checking whether Hermes received it and will not send it again until that is known.",
+  "@release_chat_queued_prompt_delivery_uncertain": {
+    "description": "Classic chat notice when a queued prompt was sent but the connection dropped before Hermes acknowledged it; the prompt is held, not resent, until recovery shows whether it ran."
+  },
+  "release_core_client_held_queue_bar_delivery_uncertain": "Checking whether this prompt was received",
+  "@release_core_client_held_queue_bar_delivery_uncertain": {
+    "description": "Queued-prompt row status and disabled send tooltip while Ares checks whether an interrupted send reached Hermes."
+  },
+  "release_chat_queued_prompt_resend_uncertain": "This prompt may already have reached Hermes. Sending it again could run it twice.",
+  "@release_chat_queued_prompt_resend_uncertain": {
+    "description": "Confirmation before re-sending a queued prompt whose earlier send lost its acknowledgement."
+  },
+  "release_chat_queued_prompt_send_again": "Send again",
+  "@release_chat_queued_prompt_send_again": {
+    "description": "Confirm button that re-sends a queued prompt whose delivery is uncertain."
   }
 }

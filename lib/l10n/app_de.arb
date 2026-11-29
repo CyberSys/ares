@@ -110,7 +110,7 @@
   "attachment_text_truncated": "Vorschau gekürzt. Die Datei speichern oder teilen, um sie vollständig zu lesen.",
   "attachment_text_unavailable": "Diese Datei konnte nicht als Text angezeigt werden. Die Originaldatei speichern oder teilen.",
   "attachment_pdf_failed": "Für diese PDF-Datei konnte keine Vorschau erstellt werden. Die Originaldatei speichern oder teilen.",
-  "attachment_pdf_unavailable": "PDF-Vorschauen sind unter Android verfügbar. Diese Datei kann weiterhin gespeichert oder geteilt werden.",
+  "attachment_pdf_unavailable": "PDF-Vorschauen sind auf dieser Plattform nicht verfügbar. Diese Datei kann weiterhin gespeichert oder geteilt werden.",
   "attachment_pdf_page": "Seite {page} von {total}",
   "attachment_previous_page": "Vorherige Seite",
   "attachment_next_page": "Nächste Seite",
@@ -7299,5 +7299,9 @@
   "git_review_discard_listed_body": "Nur die hier aufgelisteten Dateien werden verworfen: Versionierte Dateien kehren zu HEAD zurück und aufgelistete unversionierte Dateien werden entfernt. Dateien, die nach dem Laden dieser Liste erscheinen, bleiben erhalten.",
   "git_review_scope_changed": "Die geänderten Dateien stimmen nicht mehr mit der geprüften Liste überein. Die Liste wurde aktualisiert; prüfe sie und versuche es erneut.",
   "git_review_scope_folder": "Diese Liste enthält einen ganzen unversionierten Ordner, dessen Dateien nicht einzeln aufgeführt sind. Stage oder verwirf diesen Ordner zuerst einzeln.",
-  "git_review_scope_incomplete": "Einige geänderte Dateien konnten nicht angezeigt werden, daher sind Aktionen für die ganze Liste nicht verfügbar. Bearbeite die Dateien einzeln."
+  "git_review_scope_incomplete": "Einige geänderte Dateien konnten nicht angezeigt werden, daher sind Aktionen für die ganze Liste nicht verfügbar. Bearbeite die Dateien einzeln.",
+  "release_chat_queued_prompt_delivery_uncertain": "Die Verbindung brach ab, während ein eingereihter Prompt gesendet wurde. Ares prüft, ob Hermes ihn erhalten hat, und sendet ihn erst wieder, wenn das feststeht.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Es wird geprüft, ob dieser Prompt angekommen ist",
+  "release_chat_queued_prompt_resend_uncertain": "Dieser Prompt ist möglicherweise schon bei Hermes angekommen. Erneutes Senden könnte ihn zweimal ausführen.",
+  "release_chat_queued_prompt_send_again": "Erneut senden"
 }

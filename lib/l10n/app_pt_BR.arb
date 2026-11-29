@@ -110,7 +110,7 @@
   "attachment_text_truncated": "Prévia abreviada. Salve ou compartilhe o arquivo para ler todo o conteúdo.",
   "attachment_text_unavailable": "Não foi possível exibir este arquivo como texto. Salve ou compartilhe o arquivo original.",
   "attachment_pdf_failed": "Não foi possível visualizar este PDF. Salve ou compartilhe o arquivo original.",
-  "attachment_pdf_unavailable": "A prévia de PDF está disponível no Android. Você ainda pode salvar ou compartilhar este arquivo.",
+  "attachment_pdf_unavailable": "A prévia de PDF não está disponível nesta plataforma. Você ainda pode salvar ou compartilhar este arquivo.",
   "attachment_pdf_page": "Página {page} de {total}",
   "attachment_previous_page": "Página anterior",
   "attachment_next_page": "Próxima página",
@@ -7299,5 +7299,9 @@
   "git_review_discard_listed_body": "Apenas os arquivos listados aqui são descartados: os arquivos rastreados voltam ao HEAD e os arquivos não rastreados listados são removidos. Arquivos que aparecerem depois que esta lista foi carregada são mantidos.",
   "git_review_scope_changed": "Os arquivos alterados não correspondem mais à lista que você revisou. A lista foi atualizada; revise-a e tente novamente.",
   "git_review_scope_folder": "Esta lista inclui uma pasta inteira não rastreada cujos arquivos não são listados um a um. Prepare ou descarte essa pasta separadamente primeiro.",
-  "git_review_scope_incomplete": "Não foi possível mostrar alguns arquivos alterados, então as ações na lista inteira estão indisponíveis. Aja sobre os arquivos um de cada vez."
+  "git_review_scope_incomplete": "Não foi possível mostrar alguns arquivos alterados, então as ações na lista inteira estão indisponíveis. Aja sobre os arquivos um de cada vez.",
+  "release_chat_queued_prompt_delivery_uncertain": "A conexão caiu enquanto um prompt na fila estava sendo enviado. O Ares está verificando se o Hermes o recebeu e não o enviará novamente até saber.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "Verificando se este prompt foi recebido",
+  "release_chat_queued_prompt_resend_uncertain": "Este prompt pode já ter chegado ao Hermes. Enviá-lo novamente pode executá-lo duas vezes.",
+  "release_chat_queued_prompt_send_again": "Enviar novamente"
 }

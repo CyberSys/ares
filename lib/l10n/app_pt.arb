@@ -110,7 +110,7 @@
   "attachment_text_truncated": "Pré-visualização abreviada. Guarde ou partilhe o ficheiro para o ler na íntegra.",
   "attachment_text_unavailable": "Não foi possível apresentar este ficheiro como texto. Guarde ou partilhe o ficheiro original.",
   "attachment_pdf_failed": "Não foi possível pré-visualizar este PDF. Guarde ou partilhe o ficheiro original.",
-  "attachment_pdf_unavailable": "A pré-visualização de PDF está disponível no Android. Pode guardar ou partilhar este ficheiro.",
+  "attachment_pdf_unavailable": "A pré-visualização de PDF não está disponível nesta plataforma. Pode guardar ou partilhar este ficheiro.",
   "attachment_pdf_page": "Página {page} de {total}",
   "attachment_previous_page": "Página anterior",
   "attachment_next_page": "Página seguinte",
@@ -7299,5 +7299,9 @@
   "git_review_discard_listed_body": "Apenas os ficheiros listados aqui são descartados: os ficheiros controlados voltam a HEAD e os ficheiros não controlados listados são removidos. Os ficheiros que surgirem depois de esta lista ser carregada são mantidos.",
   "git_review_scope_changed": "Os ficheiros alterados já não correspondem à lista que reviu. A lista foi atualizada; reveja-a e tente novamente.",
   "git_review_scope_folder": "Esta lista inclui uma pasta inteira não controlada cujos ficheiros não são listados um a um. Prepare ou descarte essa pasta separadamente primeiro.",
-  "git_review_scope_incomplete": "Não foi possível mostrar alguns ficheiros alterados, por isso as ações sobre a lista inteira estão indisponíveis. Atue sobre os ficheiros um a um."
+  "git_review_scope_incomplete": "Não foi possível mostrar alguns ficheiros alterados, por isso as ações sobre a lista inteira estão indisponíveis. Atue sobre os ficheiros um a um.",
+  "release_chat_queued_prompt_delivery_uncertain": "A ligação caiu enquanto um pedido em fila estava a ser enviado. O Ares está a verificar se o Hermes o recebeu e não o voltará a enviar até o saber.",
+  "release_core_client_held_queue_bar_delivery_uncertain": "A verificar se este pedido foi recebido",
+  "release_chat_queued_prompt_resend_uncertain": "Este pedido pode já ter chegado ao Hermes. Enviá-lo novamente pode executá-lo duas vezes.",
+  "release_chat_queued_prompt_send_again": "Enviar novamente"
 }

@@ -403,7 +403,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDF-Vorschauen sind unter Android verfügbar. Diese Datei kann weiterhin gespeichert oder geteilt werden.';
+      'PDF-Vorschauen sind auf dieser Plattform nicht verfügbar. Diese Datei kann weiterhin gespeichert oder geteilt werden.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -15795,4 +15795,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       'Einige geänderte Dateien konnten nicht angezeigt werden, daher sind Aktionen für die ganze Liste nicht verfügbar. Bearbeite die Dateien einzeln.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'Die Verbindung brach ab, während ein eingereihter Prompt gesendet wurde. Ares prüft, ob Hermes ihn erhalten hat, und sendet ihn erst wieder, wenn das feststeht.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Es wird geprüft, ob dieser Prompt angekommen ist';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Dieser Prompt ist möglicherweise schon bei Hermes angekommen. Erneutes Senden könnte ihn zweimal ausführen.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Erneut senden';
 }

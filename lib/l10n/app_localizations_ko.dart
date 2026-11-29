@@ -391,7 +391,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDF 미리 보기는 Android에서 사용할 수 있습니다. 이 파일은 저장하거나 공유할 수 있습니다.';
+      '이 플랫폼에서는 PDF 미리 보기를 사용할 수 없습니다. 이 파일은 저장하거나 공유할 수 있습니다.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -15162,4 +15162,19 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       '일부 변경된 파일을 표시할 수 없어 전체 목록에 대한 작업을 사용할 수 없습니다. 파일을 하나씩 처리하세요.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '대기 중인 프롬프트를 보내는 동안 연결이 끊어졌습니다. Ares가 Hermes의 수신 여부를 확인하고 있으며, 확인될 때까지 다시 보내지 않습니다.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '이 프롬프트가 수신되었는지 확인하는 중';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '이 프롬프트는 이미 Hermes에 도달했을 수 있습니다. 다시 보내면 두 번 실행될 수 있습니다.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '다시 보내기';
 }

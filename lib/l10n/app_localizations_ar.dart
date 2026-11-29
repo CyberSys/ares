@@ -402,7 +402,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'تتوفر معاينة ملفات PDF على Android. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.';
+      'معاينة ملفات PDF غير متاحة على هذا النظام. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -15572,4 +15572,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       'تعذّر عرض بعض الملفات المتغيرة، لذا لا تتوفر الإجراءات على القائمة بأكملها. نفّذ الإجراءات على الملفات واحدًا تلو الآخر.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'انقطع الاتصال أثناء إرسال طلب في قائمة الانتظار. يتحقق Ares مما إذا كان Hermes قد استلمه، ولن يرسله مرة أخرى حتى يتأكد من ذلك.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'جارٍ التحقق مما إذا كان هذا الطلب قد استُلم';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'ربما وصل هذا الطلب إلى Hermes بالفعل. قد يؤدي إرساله مرة أخرى إلى تنفيذه مرتين.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'إرسال مرة أخرى';
 }

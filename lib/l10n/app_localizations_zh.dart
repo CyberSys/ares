@@ -375,7 +375,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attachment_pdf_failed => '无法预览此 PDF。请保存或分享原始文件。';
 
   @override
-  String get attachment_pdf_unavailable => 'PDF 预览仅在 Android 上可用。您仍可保存或分享此文件。';
+  String get attachment_pdf_unavailable => '此平台不支持 PDF 预览。您仍可保存或分享此文件。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -14863,6 +14863,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get git_review_scope_incomplete =>
       '部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在确认此提示是否已送达';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送达 Hermes。再次发送可能会使其运行两次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次发送';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -15236,7 +15251,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get attachment_pdf_failed => '无法预览此 PDF。请保存或分享原始文件。';
 
   @override
-  String get attachment_pdf_unavailable => 'PDF 预览仅在 Android 上可用。您仍可保存或分享此文件。';
+  String get attachment_pdf_unavailable => '此平台不支持 PDF 预览。您仍可保存或分享此文件。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -29724,6 +29739,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get git_review_scope_incomplete =>
       '部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在确认此提示是否已送达';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送达 Hermes。再次发送可能会使其运行两次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次发送';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -30097,7 +30127,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get attachment_pdf_failed => '無法預覽此 PDF。請儲存或分享原始檔案。';
 
   @override
-  String get attachment_pdf_unavailable => 'PDF 預覽只在 Android 上可用。你仍可儲存或分享這個檔案。';
+  String get attachment_pdf_unavailable => '此平台不支援 PDF 預覽。你仍可儲存或分享這個檔案。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -44593,4 +44623,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get git_review_scope_incomplete =>
       '部分已變更的檔案無法顯示，因此無法對整個清單執行操作。請逐一處理檔案。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '傳送排隊中的提示時連線中斷。Ares 正在確認 Hermes 是否已收到，在確認之前不會再次傳送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在確認此提示是否已送達';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送達 Hermes。再次傳送可能會使其執行兩次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次傳送';
 }

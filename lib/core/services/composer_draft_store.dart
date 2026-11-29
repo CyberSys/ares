@@ -452,6 +452,21 @@ abstract final class ComposerDraftStore {
   static Future<List<String>> readHeldPrompts({
     required String connectionId,
     required String sessionId,
+  }) async => [
+    for (final entry in await readHeldPromptEntries(
+      connectionId: connectionId,
+      sessionId: sessionId,
+    ))
+      entry.text,
+  ];
+
+  /// Prompt texts plus, per row, the recovery-v2 `client_turn_id` of a send
+  /// whose acknowledgement was lost. A plain string row is an ordinary
+  /// prompt; an object row is `{text, uncertain_client_turn_id}`.
+  static Future<List<({String text, String? uncertainTurnId})>>
+  readHeldPromptEntries({
+    required String connectionId,
+    required String sessionId,
   }) async {
     try {
       return await _serialized((prefs) async {
@@ -459,31 +474,59 @@ abstract final class ComposerDraftStore {
         final raw = prefs.getString(
           _heldStorageKey(_resolve(prefs, connectionId, sessionId)),
         );
-        if (raw == null || raw.isEmpty) return const <String>[];
+        if (raw == null || raw.isEmpty) {
+          return const <({String text, String? uncertainTurnId})>[];
+        }
         final decoded = jsonDecode(raw);
-        if (decoded is! List) return const <String>[];
-        return [
-          for (final item in decoded)
-            if (item is String && item.trim().isNotEmpty) item,
-        ];
+        if (decoded is! List) {
+          return const <({String text, String? uncertainTurnId})>[];
+        }
+        final entries = <({String text, String? uncertainTurnId})>[];
+        for (final item in decoded) {
+          if (item is String && item.trim().isNotEmpty) {
+            entries.add((text: item, uncertainTurnId: null));
+          } else if (item is Map) {
+            final text = item['text'];
+            final turnId = item[_heldUncertainKey];
+            if (text is! String || text.trim().isEmpty) continue;
+            entries.add((
+              text: text,
+              uncertainTurnId: turnId is String && turnId.isNotEmpty
+                  ? turnId
+                  : null,
+            ));
+          }
+        }
+        return entries;
       });
     } catch (_) {
-      return const <String>[];
+      return const <({String text, String? uncertainTurnId})>[];
     }
   }
 
+  /// [uncertainTurnIds] is index-aligned with [texts].
   static Future<void> saveHeldPrompts({
     required String connectionId,
     required String sessionId,
     required List<String> texts,
+    List<String?> uncertainTurnIds = const [],
   }) async {
     try {
       await _serialized((prefs) async {
         final key = _heldStorageKey(_resolve(prefs, connectionId, sessionId));
-        final body = [
-          for (final text in texts)
-            if (text.trim().isNotEmpty) text,
-        ];
+        final body = <Object>[];
+        for (var index = 0; index < texts.length; index++) {
+          final text = texts[index];
+          if (text.trim().isEmpty) continue;
+          final turnId = index < uncertainTurnIds.length
+              ? uncertainTurnIds[index]
+              : null;
+          body.add(
+            turnId == null || turnId.isEmpty
+                ? text
+                : <String, String>{'text': text, _heldUncertainKey: turnId},
+          );
+        }
         if (body.isEmpty) {
           if (prefs.containsKey(key)) await prefs.remove(key);
           return;
@@ -497,6 +540,8 @@ abstract final class ComposerDraftStore {
       // Best-effort, same as a draft save.
     }
   }
+
+  static const _heldUncertainKey = 'uncertain_client_turn_id';
 
   static String _heldStorageKey(String resolvedDraftKey) =>
       '$_heldPrefix.${resolvedDraftKey.substring(_prefix.length + 1)}';

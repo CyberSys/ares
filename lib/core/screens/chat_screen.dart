@@ -1137,6 +1137,12 @@ class _ChatScreenState extends State<ChatScreen>
   final _held = ClientHeldQueue();
   bool _heldDrainBusy = false;
   bool _heldTouched = false;
+
+  /// Recent recovery verdicts by `client_turn_id` (true: the gateway knows
+  /// the turn, so it ran). A held queue restored after recovery already
+  /// reported can still settle its uncertain rows. Bounded; metadata only.
+  final _heldDeliveryVerdicts = <String, bool>{};
+  String? _heldUncertainNotice;
   String? _editingHeldId;
   bool _parkHeldOnStop = true;
   bool _preparingSend = false;
@@ -5135,7 +5141,16 @@ class _ChatScreenState extends State<ChatScreen>
     }
   }
 
+  static bool _gatewayTurnUnknown(Object error) =>
+      error is GatewayTurnCoordinatorException &&
+      error.failure == GatewayTurnCoordinatorFailure.turnUnknown;
+
   void _applyGatewayTurnState(GatewayTurnRecoveryState state) {
+    _applyGatewayTurnProjection(state);
+    _resolveUncertainHeldDelivery(state);
+  }
+
+  void _applyGatewayTurnProjection(GatewayTurnRecoveryState state) {
     if (!mounted) return;
     final projection = GatewayTurnUiProjection.fromState(state);
     final voiceBinding = _voiceTurn;
@@ -6697,8 +6712,14 @@ class _ChatScreenState extends State<ChatScreen>
           !_usesNormalInputOwner &&
           _held.entries.isNotEmpty) {
         // Empty Enter while busy is Desktop's double-send. The head is
-        // admitted once after the interrupt. Nothing queued does not stop.
-        await _sendHeldNow(_held.entries.first.id);
+        // admitted once after the interrupt. Nothing queued does not stop,
+        // and neither does a prompt whose earlier send may already have run.
+        final sendable = _held.firstSendable;
+        if (sendable == null) {
+          _showHeldDeliveryUncertain();
+        } else {
+          await _sendHeldNow(sendable.id);
+        }
       } else if (_attachmentDrafts.isNotEmpty) {
         // Active-turn guidance is text-only. Do not silently drop an explicit
         // attachments-only Send, interrupt work, or consume the staged files.
@@ -6713,6 +6734,10 @@ class _ChatScreenState extends State<ChatScreen>
         : <AttachmentDraft>[];
     if (text.isEmpty && attachments.isEmpty) {
       if (!_usesNormalInputOwner && _held.entries.isNotEmpty) {
+        if (!_held.hasSendable) {
+          _showHeldDeliveryUncertain();
+          return;
+        }
         _held.unpark();
         if (mounted) setState(() {});
         await _drainHeldIfIdle();
@@ -7654,6 +7679,7 @@ class _ChatScreenState extends State<ChatScreen>
     VoidCallback? onAccepted,
     bool hiddenIntent = false,
     bool heldUntilAccepted = false,
+    ValueChanged<String>? onDeliveryUncertain,
     Map<String, Object?> promptParams = const {},
   }) async {
     final keepComposer = preserveComposer || voiceBinding != null;
@@ -7673,6 +7699,7 @@ class _ChatScreenState extends State<ChatScreen>
         onAccepted: onAccepted,
         hiddenIntent: hiddenIntent,
         heldUntilAccepted: heldUntilAccepted,
+        onDeliveryUncertain: onDeliveryUncertain,
       );
       return;
     }
@@ -8300,6 +8327,7 @@ class _ChatScreenState extends State<ChatScreen>
     VoidCallback? onAccepted,
     bool hiddenIntent = false,
     bool heldUntilAccepted = false,
+    ValueChanged<String>? onDeliveryUncertain,
   }) async {
     final keepComposer = preserveComposer || voiceBinding != null;
     final turnSession = _turnApplicationSession;
@@ -8310,6 +8338,9 @@ class _ChatScreenState extends State<ChatScreen>
     _activeResponseTransport = _ResponseTransport.desktop;
     final staged = <GatewayTurnAttachmentReceipt>[];
     var attachmentCacheReleased = false;
+    // The coordinator reports a state only once prompt.submit may have been
+    // written, so a null id means the prompt never left this device.
+    String? submittedClientTurnId;
 
     void releaseAcceptedAttachmentCache(GatewayTurnRecoveryState state) {
       if (attachmentCacheReleased ||
@@ -8323,6 +8354,7 @@ class _ChatScreenState extends State<ChatScreen>
     }
 
     void onState(GatewayTurnRecoveryState state) {
+      submittedClientTurnId ??= state.clientTurnId;
       if (voiceBinding != null) _bindRecoveryVoiceTurn(voiceBinding, state);
       releaseAcceptedAttachmentCache(state);
       if (!mounted || responseGeneration != _responseGeneration) return;
@@ -8495,6 +8527,15 @@ class _ChatScreenState extends State<ChatScreen>
           text: context.l10n.delivery_is_uncertain_recovering_without_resending,
         );
       });
+      // A held prompt must learn which turn to reconcile before recovery
+      // can report it. A gateway that answered turn_unknown on the live
+      // socket has already said the prompt never arrived.
+      final uncertainTurnId = submittedClientTurnId;
+      if (uncertainTurnId != null &&
+          !attachmentCacheReleased &&
+          !_gatewayTurnUnknown(error)) {
+        onDeliveryUncertain?.call(uncertainTurnId);
+      }
       await _recoverPendingTurn();
     } finally {
       // Definite rejection or failed recovery may produce no callback. Release
@@ -9879,20 +9920,138 @@ class _ChatScreenState extends State<ChatScreen>
       connectionId: handle.connectionId,
       sessionId: handle.sessionId,
       texts: [for (final entry in _held.entries) entry.text],
+      uncertainTurnIds: [
+        for (final entry in _held.entries) entry.uncertainTurnId,
+      ],
     );
   }
 
   Future<void> _restoreHeldQueue() async {
     if (_usesNormalInputOwner) return;
     final handle = _draftWriter.draftHandle;
-    final texts = await ComposerDraftStore.readHeldPrompts(
+    final stored = await ComposerDraftStore.readHeldPromptEntries(
       connectionId: handle.connectionId,
       sessionId: handle.sessionId,
     );
-    if (!mounted || _heldTouched || texts.isEmpty || _held.entries.isNotEmpty) {
+    if (!mounted ||
+        _heldTouched ||
+        stored.isEmpty ||
+        _held.entries.isNotEmpty) {
       return;
     }
-    setState(() => _held.restoreParked(texts));
+    setState(
+      () => _held.restoreParked(
+        [for (final entry in stored) entry.text],
+        uncertainTurnIds: [for (final entry in stored) entry.uncertainTurnId],
+      ),
+    );
+    // Opening recovery (`_initializeChat`, and every app resume) reports the
+    // journal's turns. If it already did so before this read finished, use
+    // the cached verdicts; otherwise its later states settle the rows. This
+    // never starts its own recovery: the opening pass owns the legacy
+    // fallback decision.
+    for (final entry in List.of(_held.entries)) {
+      final turnId = entry.uncertainTurnId;
+      final verdict = turnId == null ? null : _heldDeliveryVerdicts[turnId];
+      if (turnId != null && verdict != null) {
+        _settleUncertainHeld(turnId, accepted: verdict);
+      }
+    }
+  }
+
+  /// Matches recovery's verdict to a held row whose send lost its
+  /// acknowledgement. The gateway knowing the `client_turn_id` (a turn id
+  /// or pruned replay) proves the prompt was admitted; `turn_unknown`
+  /// proves it never arrived. Anything else keeps the row held.
+  void _resolveUncertainHeldDelivery(GatewayTurnRecoveryState state) {
+    final bool? accepted =
+        state.turnId != null ||
+            state.failure == GatewayTurnRecoveryFailure.replayPruned
+        ? true
+        : state.failure == GatewayTurnRecoveryFailure.turnUnknown
+        ? false
+        : null;
+    if (accepted == null) return;
+    _heldDeliveryVerdicts.remove(state.clientTurnId);
+    _heldDeliveryVerdicts[state.clientTurnId] = accepted;
+    while (_heldDeliveryVerdicts.length > 64) {
+      _heldDeliveryVerdicts.remove(_heldDeliveryVerdicts.keys.first);
+    }
+    if (!mounted || _usesNormalInputOwner) return;
+    _settleUncertainHeld(state.clientTurnId, accepted: accepted);
+  }
+
+  void _settleUncertainHeld(String clientTurnId, {required bool accepted}) {
+    if (!_held.resolveUncertain(clientTurnId, accepted: accepted)) return;
+    _heldTouched = true;
+    unawaited(_persistHeldQueue());
+    if (!mounted) return;
+    final stillUncertain = _held.entries.any(
+      (entry) => entry.deliveryUncertain,
+    );
+    setState(() {
+      if (!accepted) {
+        _terminalTurnNotice = context.l10n.send_failed(
+          context.sharedL10n.release_chat_queued_prompt_not_sent,
+        );
+        _heldUncertainNotice = null;
+      } else if (!stillUncertain &&
+          _heldUncertainNotice != null &&
+          _terminalTurnNotice == _heldUncertainNotice) {
+        _terminalTurnNotice = null;
+        _heldUncertainNotice = null;
+      }
+    });
+  }
+
+  void _keepUncertainHeldPrompt(String id) {
+    _held.promote(id);
+    _held.park();
+    if (!mounted) return;
+    final notice =
+        context.sharedL10n.release_chat_queued_prompt_delivery_uncertain;
+    setState(() {
+      _heldUncertainNotice = notice;
+      _terminalTurnNotice = notice;
+    });
+  }
+
+  void _showHeldDeliveryUncertain() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.sharedL10n.release_chat_queued_prompt_delivery_uncertain,
+        ),
+      ),
+    );
+  }
+
+  /// A row send of a prompt that may already have run needs an explicit
+  /// confirmation; it then goes out as a new turn.
+  Future<bool> _confirmResendUncertainHeld() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(
+          context.sharedL10n.release_chat_queued_prompt_resend_uncertain,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.sharedL10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('client-held-resend-uncertain'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              context.sharedL10n.release_chat_queued_prompt_send_again,
+            ),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   void _keepRefusedHeldPrompt(String id) {
@@ -9936,14 +10095,32 @@ class _ChatScreenState extends State<ChatScreen>
           unawaited(_persistHeldQueue());
           if (mounted) setState(() {});
         },
+        // The socket dropped after prompt.submit went out. Mark the row
+        // before recovery runs, so recovery's verdict for this exact
+        // client_turn_id settles it and nothing resends it meanwhile.
+        onDeliveryUncertain: (clientTurnId) {
+          if (accepted) return;
+          final verdict = _heldDeliveryVerdicts[clientTurnId];
+          if (!_held.markUncertain(next.id, clientTurnId)) return;
+          _heldTouched = true;
+          unawaited(_persistHeldQueue());
+          if (verdict != null) {
+            _settleUncertainHeld(clientTurnId, accepted: verdict);
+          }
+          if (mounted) setState(() {});
+        },
       );
     } catch (_) {
       accepted = false;
     } finally {
       _heldDrainBusy = false;
     }
-    if (!mounted) return;
-    if (!accepted && _held.entries.any((entry) => entry.id == next.id)) {
+    if (!mounted || accepted) return;
+    final index = _held.entries.indexWhere((entry) => entry.id == next.id);
+    if (index < 0) return;
+    if (_held.entries[index].deliveryUncertain) {
+      _keepUncertainHeldPrompt(next.id);
+    } else {
       _keepRefusedHeldPrompt(next.id);
     }
   }
@@ -9963,6 +10140,18 @@ class _ChatScreenState extends State<ChatScreen>
   }
 
   Future<void> _sendHeldNow(String id) async {
+    final index = _held.entries.indexWhere((entry) => entry.id == id);
+    if (index < 0) return;
+    if (_held.entries[index].deliveryUncertain) {
+      if (!await _confirmResendUncertainHeld() || !mounted) return;
+      if (!_held.clearUncertain(id)) return;
+      _heldTouched = true;
+      unawaited(_persistHeldQueue());
+      if (_terminalTurnNotice == _heldUncertainNotice) {
+        _terminalTurnNotice = null;
+      }
+      _heldUncertainNotice = null;
+    }
     if (!_held.promote(id)) return;
     if (_streaming) {
       _parkHeldOnStop = false;
@@ -11146,9 +11335,17 @@ class _ChatScreenState extends State<ChatScreen>
                         parked: _held.parked,
                         rows: [
                           for (final entry in _held.entries)
-                            ClientHeldQueueRow(id: entry.id, text: entry.text),
+                            ClientHeldQueueRow(
+                              id: entry.id,
+                              text: entry.text,
+                              deliveryUncertain: entry.deliveryUncertain,
+                            ),
                         ],
                         onResume: () {
+                          if (!_held.hasSendable) {
+                            _showHeldDeliveryUncertain();
+                            return;
+                          }
                           _held.unpark();
                           setState(() {});
                           unawaited(_drainHeldIfIdle());
