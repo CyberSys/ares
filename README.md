@@ -25,18 +25,18 @@
 
 [![Ares 4.0.0 showcase: Classic and NextGen](docs/video/ares-4.0-poster.png)](docs/video/ares-4.0-showcase.mp4)
 
-**[Watch the 80 second showcase](docs/video/ares-4.0-showcase.mp4).** No voiceover. The score is original synthwave written for this film. It was recorded on the production-signed [4.0.0-rc.7](https://github.com/rusty4444/hermes-android/releases/tag/v4.0.0-rc.7) build during the candidate cycle, with illustrative fixture chats. **4.0.19** is the latest stable release. NextGen adapts the [Kyllene](https://github.com/Giton22/kyllene) design by Giton22 (MIT).
+**[Watch the 80 second showcase](docs/video/ares-4.0-showcase.mp4).** No voiceover. The score is original synthwave written for this film. It was recorded on the production-signed [4.0.0-rc.7](https://github.com/rusty4444/hermes-android/releases/tag/v4.0.0-rc.7) build during the candidate cycle, with illustrative fixture chats. **5.0.0** is the current release, published first as a `v5.0.0-rc.N` prerelease. NextGen adapts the [Kyllene](https://github.com/Giton22/kyllene) design by Giton22 (MIT).
 
-# Ares - formerly Hermes Android v4.0.19
+# Ares - formerly Hermes Android v5.0.0
 
 > **Hermes Android is now Ares.** In 4.0.0 the app is called "Ares - formerly
-> Hermes Android", and the launcher label is Ares. **4.0.19** is the latest
-> stable release. The package
+> Hermes Android", and the launcher label is Ares. **5.0.0** is the current
+> release, for Android, iOS, macOS and Windows. The package
 > `com.hermesagent.hermes_android` and the signing key are unchanged, so the
 > update installs over the existing app. It still connects to
 > [Hermes Agent](https://hermes-agent.nousresearch.com/).
 
-Android client for [Hermes Agent](https://hermes-agent.nousresearch.com/) — chat with your Hermes sessions from a phone or tablet over local Wi-Fi or a private Tailscale network.
+Client for [Hermes Agent](https://hermes-agent.nousresearch.com/) on Android, iOS, macOS and Windows — chat with your Hermes sessions from a phone, tablet or computer over local Wi-Fi or a private Tailscale network.
 
 ## Screenshots
 
@@ -98,19 +98,28 @@ Emulator captures of production-signed **4.0.0-rc.7** (version code 30432). Clas
 
 ## Current release
 
-**4.0.19** (base build **3075**) is the latest stable release. Its ABI splits are
-`30751`, `30752` and `30753`, each above the highest published 4.0.18
-split (`30743`). The production package and signer are unchanged. Install over
-the existing app; do not uninstall or clear app data. 4.0.19 narrows the
-chat model pickers to the providers actually configured on the gateway.
+**5.0.0** (base build **5000**) is the current release, for Android, iOS,
+macOS and Windows. Linux is deferred to a later release; no Linux binaries are
+published for 5.0.0. Its ABI splits are `50001`, `50002` and `50003`, each
+above the highest published 4.0.19 split (`30753`). The production package and
+signer are unchanged. Install over the existing app; do not uninstall or clear
+app data. 5.0.0 adds the parallel workspace, terminals and the Hermes CLI, the
+gateway fleet, remote profiles, Bots and Kanban, GPT-Live voice, session
+history and rewind, Model picker settings and native Windows notifications.
+
+5.0.0 is published first as a `v5.0.0-rc.N` prerelease on the
+[releases page](https://github.com/rusty4444/ares/releases), not marked latest.
+The download links below work once the stable `v5.0.0` release is published;
+until then the latest stable APKs are
+[4.0.19](https://github.com/rusty4444/ares/releases/tag/v4.0.19).
 
 | Download | Device | Version code |
 | --- | --- | --- |
-| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v4.0.19/app-arm64-v8a-release.apk) | Most current Android phones/tablets | `30752` |
-| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v4.0.19/app-armeabi-v7a-release.apk) | Older 32-bit ARM devices | `30751` |
-| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v4.0.19/app-x86_64-release.apk) | x86_64 Android devices/emulators | `30753` |
+| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.0/app-arm64-v8a-release.apk) | Most current Android phones/tablets | `50002` |
+| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v5.0.0/app-armeabi-v7a-release.apk) | Older 32-bit ARM devices | `50001` |
+| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.0/app-x86_64-release.apk) | x86_64 Android devices/emulators | `50003` |
 
-[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v4.0.19) · [4.0.19 release notes](docs/releases/4.0.19.md) · [Full changelog](CHANGELOG.md)
+[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v5.0.0) · [5.0.0 release notes](docs/releases/5.0.0.md) · [Full changelog](CHANGELOG.md)
 
 Debug builds use the separate `com.hermesagent.hermes_android.dev` package and Android debug certificate. Older production APKs have lower version codes; downgrading can require uninstalling and restoring a backup.
 
@@ -327,6 +336,31 @@ sanitized implementation and validation record.
 NextGen adapts [Kyllene](https://github.com/Giton22/kyllene) by Giton22 (MIT).
 See [4.0.0 release notes](docs/releases/4.0.0.md).
 
+## What's new in v5.0.0
+
+- **One release for Android, iOS, macOS and Windows.** Linux is deferred; no
+  Linux binaries ship with 5.0.0. Published first as a `v5.0.0-rc.N`
+  prerelease.
+- **Parallel workspace and terminals.** Chats as tabs, two side by side,
+  desktop pop-outs; gateway, verified SSH and desktop local shells. NextGen
+  More → **Hermes CLI** runs `hermes` in the gateway's default folder over a
+  secure connection, after a confirmation.
+- **Run the gateway from Ares.** Gateway fleet with managed SSH, remote
+  profiles and agent transfer, Bots and a native Kanban board, Git review,
+  host operations, schedules, memory graph, capabilities and Browser vault.
+- **Chats.** GPT-Live voice, session history with rewind and redacted export,
+  message search and find in chat, the gateway queue, and PDF previews on
+  iOS, macOS and Windows.
+- **Model picker settings.** Automatic, or Show/Hide per provider and per
+  model, saved per connection and profile, in Classic and NextGen.
+- **Notifications.** Taps open the exact chat on Android and iOS, iOS
+  Approve/Deny work, and Windows toasts post from installed, portable and
+  MSIX copies.
+- **First run** starts in NextGen with the large Ares brand on the setup
+  screens. Arabic and Traditional Chinese join the languages.
+
+See [5.0.0 release notes](docs/releases/5.0.0.md).
+
 ## What's new in v4.0.19
 
 - **Chat model pickers list only configured providers (#381).** In both
@@ -351,17 +385,6 @@ See [4.0.19 release notes](docs/releases/4.0.19.md).
   **Settings → About**.
 
 See [4.0.18 release notes](docs/releases/4.0.18.md).
-
-## What's new in v4.0.17
-
-- **Parked Android Automotive preview (#376).** Isolated packaging for the
-  Android Automotive target under the existing Ares application id, with
-  driver-display checks, text-first preview handling across media and update
-  boundaries, and CI-verified Play-bundle checks. The phone release package
-  and the Play listing are unchanged; the preview is parked and not published
-  to either Play track.
-
-See [4.0.17 release notes](docs/releases/4.0.17.md).
 
 ## Features
 
@@ -702,8 +725,8 @@ the chat's existing connection when the gateway accepts it. Panes that share a
 connection send one report for the pane used most recently, and leaving the
 chat withdraws it at once. Pop-out chat windows follow the same setting. The
 completion sound can be the system sound, Mail, Reminder or silent. Mail and
-Reminder are original short tones on Android and Apple, desktop sound-theme
-names on Linux, and Windows notification sounds on Windows. While Ares is open
+Reminder are original short tones on Android and Apple, and Windows
+notification sounds on Windows. While Ares is open
 it also plays the chosen sound in the app when a reply finishes (System default
 plays a short chime); **Mute app sounds** turns that off. Approvals, other
 notification kinds, background notifications from the server and Android Auto
@@ -904,7 +927,7 @@ centrally and are **not** performed here.
 
 Ares runs on Windows 10 (1809 or later) and Windows 11, x64, from the same
 Dart sources as the Android, iOS and macOS apps. The app is `ares.exe`,
-version `4.0.15`, packaged as an MSIX.
+version `5.0.0`, packaged as an MSIX.
 
 What is specific to Windows:
 
@@ -920,7 +943,7 @@ What is specific to Windows:
   joining it after pause/resume uses the `ffmpeg.exe` and `ffprobe.exe` that
   ship in an `ffmpeg` folder beside `ares.exe`. Ares only ever runs that
   bundled copy.
-- **Notifications (5.0 development)**: Classic and NextGen use Windows toasts
+- **Notifications**: Classic and NextGen use Windows toasts
   for background replies and requests. Category controls, the test
   notification, the completion sound and optional chat activity sharing are
   the same controls as on the other platforms; Windows plays the chosen
@@ -987,7 +1010,7 @@ Pass them on the command line to both commands:
 --store --identity-name <Package/Identity/Name> `
   --publisher <Package/Identity/Publisher> `
   --publisher-display-name <PublisherDisplayName> `
-  --display-name "<reserved product name>" --version 4.0.15.0
+  --display-name "<reserved product name>" --version 5.0.0.0
 ```
 
 Between `msix:build` and `msix:pack`, edit `Release\AppxManifest.xml`:
@@ -1038,7 +1061,7 @@ cp build/app/outputs/flutter-apk/app-*-release.apk release-apks/
 block in `android/app/build.gradle.kts` derives per-ABI codes as
 `base * 10 + ABI code` (armeabi-v7a = 1, arm64-v8a = 2, x86_64 = 3), so the
 codes stay ordered armeabi-v7a < arm64-v8a < x86_64 as fdroiddata requires.
-For v4.0.19, base `3075` produces codes `30751`/`30752`/`30753`.
+For v5.0.0, base `5000` produces codes `50001`/`50002`/`50003`.
 Before publication, CI verifies all three actual APKs: package, version, ABI,
 effective code, production signer and required licence/source assets. Releases
 include checksums and exact-commit source/relink materials. Release-floor checks
