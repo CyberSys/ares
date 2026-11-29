@@ -4144,6 +4144,9 @@
   "ng_release_notification_stopped": "أُوقفت الجولة",
   "ng_release_more_parallel_workspace": "مساحة عمل متوازية",
   "ng_release_more_parallel_workspace_subtitle": "افتح عدة محادثات في علامات تبويب أو جنبًا إلى جنب.",
+  "ng_release_more_cli": "Hermes CLI",
+  "ng_release_more_cli_subtitle": "افتح طرفية وشغّل hermes",
+  "ng_release_more_cli_insecure": "يتطلب اتصال بوابة عبر HTTPS أو على الجهاز نفسه. لا يمكن لبوابة شبكة عبر HTTP العادي فتح طرفية على المضيف.",
   "release_chat_unknown_model": "غير معروف",
   "release_chat_profile_default": "الإعداد الافتراضي للملف الشخصي: {model}",
   "release_chat_profile_default_provider": "الإعداد الافتراضي للملف الشخصي: {model} • {provider}",
@@ -7143,6 +7146,14 @@
   "rel_ops_term_empty": "اختر + لفتح طرفية. لا تبدأ أي صدفة تلقائيًا.",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "ابدأ صدفة على {host} في المجلد الافتراضي للبوابة، ثم شغّل {command}. هذه ليست صدفة على الجهاز المحلي.",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal."
+  },
+  "rel_ops_term_cli_empty": "لم يبدأ Hermes CLI. اختر + لفتح طرفية.",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start."
   },
   "rel_ops_term_reason_stale": "متقادم",
   "@rel_ops_term_reason_stale": {

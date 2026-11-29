@@ -3198,6 +3198,9 @@
   "ng_release_notification_stopped": "o turno foi interrompido",
   "ng_release_more_parallel_workspace": "Área de trabalho paralela",
   "ng_release_more_parallel_workspace_subtitle": "Abra vários chats em abas ou lado a lado.",
+  "ng_release_more_cli": "Hermes CLI",
+  "ng_release_more_cli_subtitle": "Abrir um terminal e executar hermes",
+  "ng_release_more_cli_insecure": "Requer uma conexão com o Gateway por HTTPS ou neste mesmo dispositivo. Um Gateway de rede com HTTP simples não pode abrir um terminal no host.",
   "release_chat_unknown_model": "desconhecido",
   "release_chat_profile_default": "Padrão do perfil: {model}",
   "release_chat_profile_default_provider": "Padrão do perfil: {model} • {provider}",
@@ -6197,6 +6200,14 @@
   "rel_ops_term_empty": "Selecione + para abrir um terminal. Nenhum interpretador de comandos é iniciado automaticamente.",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "Inicie um interpretador de comandos em {host}, na pasta padrão do Gateway, e depois execute {command}. Não se trata de um interpretador de comandos do dispositivo.",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal."
+  },
+  "rel_ops_term_cli_empty": "O Hermes CLI não foi iniciado. Selecione + para abrir um terminal.",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start."
   },
   "rel_ops_term_reason_stale": "desatualizado",
   "@rel_ops_term_reason_stale": {

@@ -3198,6 +3198,9 @@
   "ng_release_notification_stopped": "ход был остановлен",
   "ng_release_more_parallel_workspace": "Параллельная рабочая область",
   "ng_release_more_parallel_workspace_subtitle": "Открывайте несколько чатов во вкладках или рядом друг с другом.",
+  "ng_release_more_cli": "Hermes CLI",
+  "ng_release_more_cli_subtitle": "Открыть терминал и запустить hermes",
+  "ng_release_more_cli_insecure": "Нужно подключение к шлюзу по HTTPS или на этом же устройстве. Сетевой шлюз по обычному HTTP не может открыть терминал хоста.",
   "release_chat_unknown_model": "неизвестно",
   "release_chat_profile_default": "По умолчанию для профиля: {model}",
   "release_chat_profile_default_provider": "По умолчанию для профиля: {model} • {provider}",
@@ -6197,6 +6200,14 @@
   "rel_ops_term_empty": "Нажмите +, чтобы открыть терминал. Ни одна оболочка не запускается автоматически.",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "Запустите оболочку на {host} в папке шлюза по умолчанию, затем выполните {command}. Это не оболочка устройства.",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal."
+  },
+  "rel_ops_term_cli_empty": "Hermes CLI не запущен. Нажмите +, чтобы открыть терминал.",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start."
   },
   "rel_ops_term_reason_stale": "устарело",
   "@rel_ops_term_reason_stale": {

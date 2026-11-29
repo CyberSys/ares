@@ -11588,6 +11588,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
 
   @override
+  String get ng_release_more_cli_insecure =>
+      'Needs an HTTPS or same-device gateway connection. A plain-HTTP network gateway cannot open a host terminal.';
+
+  @override
   String get release_chat_unknown_model => 'unknown';
 
   @override
@@ -14145,6 +14149,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rel_ops_term_empty =>
       'Choose + to open a terminal. No shell starts automatically.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Start a shell on $host in the gateway\'s default folder, then run $command. This is not a device shell.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI has not started. Choose + to open a terminal.';
 
   @override
   String get rel_ops_term_reason_stale => 'stale';

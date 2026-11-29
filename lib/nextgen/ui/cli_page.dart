@@ -7,7 +7,8 @@ import '../nextgen_l10n.dart';
 
 /// The Hermes CLI: a terminal window for running the `hermes` command.
 /// Deliberately separate from the parallel workspace — its own page, not a
-/// pane — so it works with no chat picked.
+/// pane — so it works with no chat picked. The gateway shell is session-less
+/// and still needs the usual host confirmation before it starts.
 class NgCliPage extends StatelessWidget {
   const NgCliPage({required this.gateway, super.key});
 
@@ -23,8 +24,7 @@ class NgCliPage extends StatelessWidget {
         true,
         () => true,
         null,
-        'hermes',
-        gateway.workspace,
+        HostCliLaunch(gateway.workspace),
       ),
     ),
   );

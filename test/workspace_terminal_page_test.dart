@@ -113,76 +113,113 @@ void main() {
     expect(await _livePids(tester), before);
   });
 
-  testWidgets(
-    'NextGen Hermes CLI row opens a terminal tab and types hermes',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(1600, 920);
-      addTearDown(tester.view.reset);
-      final fixture = ParallelFixture(profile: 'profile A', dashboard: true);
-      final manager = _Accounts(
-        await SharedPreferences.getInstance(),
-        ParallelFixtureGateway(fixture),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: NextGenHome(
-            connManager: manager,
-            testGatewayFactory: (_) => manager.selected,
-          ),
+  Future<ParallelFixture> pumpNextGen(
+    WidgetTester tester,
+    ParallelFixture fixture,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1600, 920);
+    addTearDown(tester.view.reset);
+    final manager = _Accounts(
+      await SharedPreferences.getInstance(),
+      ParallelFixtureGateway(fixture),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: NextGenHome(
+          connManager: manager,
+          testGatewayFactory: (_) => manager.selected,
         ),
+      ),
+    );
+    await _frames(tester);
+    await tester.tap(find.text('More').last);
+    await _frames(tester);
+    return fixture;
+  }
+
+  testWidgets(
+    'NextGen Hermes CLI row is unavailable on a plain-HTTP LAN gateway',
+    (tester) async {
+      final fixture = await pumpNextGen(
+        tester,
+        ParallelFixture(profile: 'profile A', dashboard: true),
       );
-      await _frames(tester);
-      // More → Hermes CLI: one tap opens the workspace with a terminal tab.
-      await tester.tap(find.text('More').last);
-      await _frames(tester);
+      final row = find.byKey(const ValueKey('ng-more-cli-unavailable'));
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.text('Hermes CLI')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Needs an HTTPS or same-device gateway connection. A plain-HTTP '
+          'network gateway cannot open a host terminal.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Open a terminal and run hermes'), findsNothing);
       await tester.tap(find.text('Hermes CLI'));
       await _frames(tester);
-      await _frames(tester);
-      expect(find.byType(TerminalPage), findsOneWidget);
+      expect(find.byType(TerminalPage), findsNothing);
+      expect(
+        fixture.requests.where((u) => u.path.contains('host-terminal')),
+        isEmpty,
+      );
     },
   );
 
-  testWidgets(
-    'NextGen Hermes CLI row opens a terminal tab even with no chats',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(1600, 920);
-      addTearDown(tester.view.reset);
-      final fixture = ParallelFixture(
-        profile: 'profile A',
-        dashboard: true,
-        emptyRoster: true,
-      );
-      final manager = _Accounts(
-        await SharedPreferences.getInstance(),
-        ParallelFixtureGateway(fixture),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: NextGenHome(
-            connManager: manager,
-            testGatewayFactory: (_) => manager.selected,
+  for (final emptyRoster in [false, true]) {
+    testWidgets(
+      'NextGen Hermes CLI row on a secure gateway asks before any host shell'
+      '${emptyRoster ? ' (no chats)' : ''}',
+      (tester) async {
+        final fixture = await pumpNextGen(
+          tester,
+          ParallelFixture(
+            profile: 'profile A',
+            dashboard: true,
+            emptyRoster: emptyRoster,
+            secure: true,
           ),
-        ),
-      );
-      await _frames(tester);
-      // More → Hermes CLI: with an empty roster the tab still opens —
-      // the CLI is a connection-level launch, not a chat-linked one.
-      await tester.tap(find.text('More').last);
-      await _frames(tester);
-      await tester.tap(find.text('Hermes CLI'));
-      await _frames(tester);
-      await _frames(tester);
-      expect(find.byType(TerminalPage), findsOneWidget);
-    },
-  );
+        );
+        expect(
+          find.byKey(const ValueKey('ng-more-cli-unavailable')),
+          findsNothing,
+        );
+        expect(find.text('Open a terminal and run hermes'), findsOneWidget);
+        await tester.tap(find.text('Hermes CLI'));
+        await _frames(tester);
+        expect(find.byType(TerminalPage), findsOneWidget);
+        expect(find.text('Open a gateway shell?'), findsOneWidget);
+        expect(
+          find.text(
+            "Start a shell on parallel.invalid:9119 in the gateway's default "
+            'folder, then run hermes. This is not a device shell.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Cancel'));
+        await _frames(tester);
+        expect(find.byType(TerminalView), findsNothing);
+        expect(
+          find.text('Hermes CLI has not started. Choose + to open a terminal.'),
+          findsOneWidget,
+        );
+        expect(
+          fixture.requests.where(
+            (u) =>
+                u.path.contains('host-terminal') ||
+                u.path.contains('socket-ticket'),
+          ),
+          isEmpty,
+        );
+      },
+    );
+  }
 
   testWidgets(
     'Classic local shell is labelled, stays alive while hidden, and dies on close',
@@ -284,6 +321,21 @@ void main() {
     skip:
         !(LocalTerminal.supported &&
             Platform.environment['ARES_TERMINAL_FIXTURE_HELPER'] != null),
+  );
+
+  test(
+    'workspace Terminals still require a chat; only the CLI page omits it',
+    () {
+      final terminals = aresWorkspaceRegistry.page('chat.terminals')!;
+      expect(terminals.requiresSession, isTrue);
+      final fixture = ParallelFixture();
+      expect(
+        terminals.reason(
+          WorkspaceTarget(fixture.connection, null, true, () => true),
+        ),
+        isNotNull,
+      );
+    },
   );
 
   testWidgets('a phone shows the local shell as unavailable', (tester) async {

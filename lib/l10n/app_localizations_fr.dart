@@ -11741,7 +11741,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle =>
+      'Ouvrir un terminal et exécuter hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Nécessite une connexion à la passerelle en HTTPS ou sur cet appareil. Une passerelle réseau en HTTP simple ne peut pas ouvrir de terminal sur l’hôte.';
 
   @override
   String get release_chat_unknown_model => 'inconnu';
@@ -14375,6 +14380,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get rel_ops_term_empty =>
       'Choisissez + pour ouvrir un terminal. Aucun interpréteur de commandes ne démarre automatiquement.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Lancez un interpréteur de commandes sur $host dans le dossier par défaut de la passerelle, puis exécutez $command. Il ne s’agit pas d’un interpréteur de commandes sur l’appareil.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI n’a pas démarré. Choisissez + pour ouvrir un terminal.';
 
   @override
   String get rel_ops_term_reason_stale => 'périmé';

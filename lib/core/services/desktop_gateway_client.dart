@@ -1913,7 +1913,9 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
     unawaited(_gatewayEvents.close());
     unawaited(_socketReady.close());
     SystemSleepGate.instance.removeListener(_onSystemSleep);
-    workspace.close();
+    // Retained host shells are closed through the dashboard; keep it open
+    // until those close requests settle.
+    final releasing = workspace.close();
     slashRefusals.reset();
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -1953,7 +1955,11 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
       final closing = turnCoordinatorRegistry.closeAll();
       unawaited(closing.then<void>((_) {}, onError: (_, _) {}));
     }
-    _dashboard.close();
+    if (releasing == null) {
+      _dashboard.close();
+    } else {
+      unawaited(releasing.whenComplete(_dashboard.close));
+    }
   }
 }
 

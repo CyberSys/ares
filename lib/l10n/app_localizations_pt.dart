@@ -11718,7 +11718,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle =>
+      'Abrir um terminal e executar hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Requer uma ligação ao Gateway por HTTPS ou neste mesmo dispositivo. Um Gateway de rede com HTTP simples não pode abrir um terminal no anfitrião.';
 
   @override
   String get release_chat_unknown_model => 'desconhecido';
@@ -14335,6 +14340,15 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get rel_ops_term_empty =>
       'Selecione + para abrir um terminal. Nenhum interpretador de comandos é iniciado automaticamente.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Inicie um interpretador de comandos em $host, na pasta predefinida do Gateway, e depois execute $command. Não se trata de um interpretador de comandos do dispositivo.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'O Hermes CLI não foi iniciado. Selecione + para abrir um terminal.';
 
   @override
   String get rel_ops_term_reason_stale => 'desatualizado';
@@ -27470,6 +27484,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Abra vários chats em abas ou lado a lado.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle =>
+      'Abrir um terminal e executar hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Requer uma conexão com o Gateway por HTTPS ou neste mesmo dispositivo. Um Gateway de rede com HTTP simples não pode abrir um terminal no host.';
+
+  @override
   String get release_chat_unknown_model => 'desconhecido';
 
   @override
@@ -30074,6 +30099,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get rel_ops_term_empty =>
       'Selecione + para abrir um terminal. Nenhum interpretador de comandos é iniciado automaticamente.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Inicie um interpretador de comandos em $host, na pasta padrão do Gateway, e depois execute $command. Não se trata de um interpretador de comandos do dispositivo.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'O Hermes CLI não foi iniciado. Selecione + para abrir um terminal.';
 
   @override
   String get rel_ops_term_reason_stale => 'desatualizado';

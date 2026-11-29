@@ -3198,6 +3198,9 @@
   "ng_release_notification_stopped": "该轮次已停止",
   "ng_release_more_parallel_workspace": "并行工作区",
   "ng_release_more_parallel_workspace_subtitle": "在标签页中或并排打开多个聊天。",
+  "ng_release_more_cli": "Hermes CLI",
+  "ng_release_more_cli_subtitle": "打开终端并运行 hermes",
+  "ng_release_more_cli_insecure": "需要通过 HTTPS 或本机连接网关。使用普通 HTTP 的网络网关无法打开主机终端。",
   "release_chat_unknown_model": "未知",
   "release_chat_profile_default": "配置档案默认值：{model}",
   "release_chat_profile_default_provider": "配置档案默认值：{model} • {provider}",
@@ -6197,6 +6200,14 @@
   "rel_ops_term_empty": "选择 + 以打开终端。不会自动启动任何命令行解释器。",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "在 {host} 上网关的默认文件夹中启动命令行解释器，然后运行 {command}。这不是设备本地的命令行解释器。",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal."
+  },
+  "rel_ops_term_cli_empty": "Hermes CLI 尚未启动。选择 + 以打开终端。",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start."
   },
   "rel_ops_term_reason_stale": "已失效",
   "@rel_ops_term_reason_stale": {

@@ -24,21 +24,25 @@ class WorkspaceTarget {
     this.nextGen,
     this.current, [
     this.chatLink,
-    this.terminalCommand,
-    this.owner,
+    this.cli,
   ]);
   final SavedConnection connection;
   final Session? session;
   final bool nextGen;
   final bool Function() current;
   final TerminalChatLink? chatLink;
-  /// The Hermes CLI page sets this: the terminal page types the command and
-  /// then sends Enter once a shell is live.
-  final String? terminalCommand;
-  /// Connection-scoped workspace owner for a pane with no chat link (the
-  /// Hermes CLI page): routes gateway terminals the same way a chated
-  /// pane would, with no session attached.
-  final remote.RemoteWorkspaceOwner? owner;
+
+  /// Only the More → Hermes CLI page sets this, with no session or chat.
+  final HostCliLaunch? cli;
+}
+
+/// The Hermes CLI page's one session-less gateway shell. After the usual
+/// host confirmation it opens in the gateway's default folder and [command]
+/// is typed into that shell only.
+class HostCliLaunch {
+  const HostCliLaunch(this.owner, {this.command = 'hermes'});
+  final remote.RemoteWorkspaceOwner owner;
+  final String command;
 }
 
 typedef WorkspaceAvailability = String? Function(WorkspaceTarget);
@@ -173,8 +177,6 @@ final aresWorkspaceRegistry = WorkspaceRegistry(const [
     'Terminals',
     Icons.terminal,
     buildTerminalPage,
-    // The Hermes CLI launch opens this page with no chat attached.
-    requiresSession: false,
   ),
   WorkspacePage(
     'chat.details',

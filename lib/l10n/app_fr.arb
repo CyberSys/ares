@@ -3198,6 +3198,9 @@
   "ng_release_notification_stopped": "le tour a été arrêté",
   "ng_release_more_parallel_workspace": "Espace de travail parallèle",
   "ng_release_more_parallel_workspace_subtitle": "Ouvrez plusieurs discussions dans des onglets ou côte à côte.",
+  "ng_release_more_cli": "Hermes CLI",
+  "ng_release_more_cli_subtitle": "Ouvrir un terminal et exécuter hermes",
+  "ng_release_more_cli_insecure": "Nécessite une connexion à la passerelle en HTTPS ou sur cet appareil. Une passerelle réseau en HTTP simple ne peut pas ouvrir de terminal sur l’hôte.",
   "release_chat_unknown_model": "inconnu",
   "release_chat_profile_default": "Valeur par défaut du profil : {model}",
   "release_chat_profile_default_provider": "Valeur par défaut du profil : {model} • {provider}",
@@ -6197,6 +6200,14 @@
   "rel_ops_term_empty": "Choisissez + pour ouvrir un terminal. Aucun interpréteur de commandes ne démarre automatiquement.",
   "@rel_ops_term_empty": {
     "description": "Terminal page: empty."
+  },
+  "rel_ops_term_open_cli_body": "Lancez un interpréteur de commandes sur {host} dans le dossier par défaut de la passerelle, puis exécutez {command}. Il ne s’agit pas d’un interpréteur de commandes sur l’appareil.",
+  "@rel_ops_term_open_cli_body": {
+    "description": "Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal."
+  },
+  "rel_ops_term_cli_empty": "Hermes CLI n’a pas démarré. Choisissez + pour ouvrir un terminal.",
+  "@rel_ops_term_cli_empty": {
+    "description": "Hermes CLI page: empty state after the CLI shell was cancelled or could not start."
   },
   "rel_ops_term_reason_stale": "périmé",
   "@rel_ops_term_reason_stale": {

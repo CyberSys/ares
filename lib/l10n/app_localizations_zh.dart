@@ -11096,7 +11096,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle => '打开终端并运行 hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      '需要通过 HTTPS 或本机连接网关。使用普通 HTTP 的网络网关无法打开主机终端。';
 
   @override
   String get release_chat_unknown_model => '未知';
@@ -13520,6 +13524,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rel_ops_term_empty => '选择 + 以打开终端。不会自动启动任何命令行解释器。';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '在 $host 上网关的默认文件夹中启动命令行解释器，然后运行 $command。这不是设备本地的命令行解释器。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'Hermes CLI 尚未启动。选择 + 以打开终端。';
 
   @override
   String get rel_ops_term_reason_stale => '已失效';
@@ -25916,6 +25928,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ng_release_more_parallel_workspace_subtitle => '在标签页中或并排打开多个聊天。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => '打开终端并运行 hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      '需要通过 HTTPS 或本机连接网关。使用普通 HTTP 的网络网关无法打开主机终端。';
+
+  @override
   String get release_chat_unknown_model => '未知';
 
   @override
@@ -28337,6 +28359,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rel_ops_term_empty => '选择 + 以打开终端。不会自动启动任何命令行解释器。';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '在 $host 上网关的默认文件夹中启动命令行解释器，然后运行 $command。这不是设备本地的命令行解释器。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'Hermes CLI 尚未启动。选择 + 以打开终端。';
 
   @override
   String get rel_ops_term_reason_stale => '已失效';
@@ -40739,6 +40769,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ng_release_more_parallel_workspace_subtitle => '在分頁中或並排開啟多個聊天。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => '開啟終端機並執行 hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      '需要透過 HTTPS 或本機連線到閘道。使用一般 HTTP 的網路閘道無法開啟主機終端機。';
+
+  @override
   String get release_chat_unknown_model => '未知';
 
   @override
@@ -43161,6 +43201,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get rel_ops_term_empty => '選取 + 以開啟終端機。不會自動啟動任何命令殼層。';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '在 $host 上閘道的預設資料夾中啟動命令殼層，然後執行 $command。這不是裝置本機的命令殼層。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'Hermes CLI 尚未啟動。選取 + 以開啟終端機。';
 
   @override
   String get rel_ops_term_reason_stale => '已失效';

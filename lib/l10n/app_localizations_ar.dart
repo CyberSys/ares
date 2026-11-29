@@ -11580,7 +11580,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ng_release_more_cli => 'Hermes CLI';
 
   @override
-  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+  String get ng_release_more_cli_subtitle => 'افتح طرفية وشغّل hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'يتطلب اتصال بوابة عبر HTTPS أو على الجهاز نفسه. لا يمكن لبوابة شبكة عبر HTTP العادي فتح طرفية على المضيف.';
 
   @override
   String get release_chat_unknown_model => 'غير معروف';
@@ -14139,6 +14143,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rel_ops_term_empty =>
       'اختر + لفتح طرفية. لا تبدأ أي صدفة تلقائيًا.';
+
+  @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'ابدأ صدفة على $host في المجلد الافتراضي للبوابة، ثم شغّل $command. هذه ليست صدفة على الجهاز المحلي.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'لم يبدأ Hermes CLI. اختر + لفتح طرفية.';
 
   @override
   String get rel_ops_term_reason_stale => 'متقادم';
