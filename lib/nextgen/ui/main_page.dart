@@ -209,7 +209,10 @@ class _NgMainPageState extends State<_NgMainContent>
   }
 
   void _onOpenRequest() {
-    if (!mounted) return;
+    // Consuming a request notifies every listener, including a page whose
+    // gateway was just replaced (deactivated, not yet disposed) when a tap
+    // switched connections; it must not look up its scope then.
+    if (!mounted || nextGenOpenRequest.value == null) return;
     final scope = NgScope.of(context);
     final id = _takeOpenRequest(scope.connection.id);
     if (id == null) return;

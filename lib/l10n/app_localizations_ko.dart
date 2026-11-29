@@ -15122,4 +15122,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settings_danger => '위험 구역';
+
+  @override
+  String get notification_connection_missing =>
+      '이 알림은 이 기기에 더 이상 저장되어 있지 않은 연결에 속해 있습니다.';
 }

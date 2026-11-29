@@ -15722,4 +15722,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settings_danger => 'Небезпечні дії';
+
+  @override
+  String get notification_connection_missing =>
+      'Це сповіщення належить до підключення, яке більше не збережено на цьому пристрої.';
 }

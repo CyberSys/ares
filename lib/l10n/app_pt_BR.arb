@@ -7281,5 +7281,6 @@
   "settings_category_about": "Sobre e ajuda",
   "settings_reopen_chat": "Restaurar a última conversa ao voltar a um gateway",
   "settings_reopen_chat_hint": "Uma inicialização a frio abre a tela de boas-vindas. Links e notificações abrem a conversa solicitada.",
-  "settings_danger": "Zona de perigo"
+  "settings_danger": "Zona de perigo",
+  "notification_connection_missing": "Esta notificação pertence a uma conexão que não está mais salva neste dispositivo."
 }

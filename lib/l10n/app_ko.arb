@@ -7281,5 +7281,6 @@
   "settings_category_about": "정보 및 도움말",
   "settings_reopen_chat": "게이트웨이로 돌아갈 때 마지막 채팅 복원",
   "settings_reopen_chat_hint": "앱을 새로 시작하면 환영 화면이 열립니다. 링크와 알림은 요청된 채팅을 엽니다.",
-  "settings_danger": "위험 구역"
+  "settings_danger": "위험 구역",
+  "notification_connection_missing": "이 알림은 이 기기에 더 이상 저장되어 있지 않은 연결에 속해 있습니다."
 }

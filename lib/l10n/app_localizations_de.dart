@@ -15753,4 +15753,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_danger => 'Gefahrenbereich';
+
+  @override
+  String get notification_connection_missing =>
+      'Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist.';
 }

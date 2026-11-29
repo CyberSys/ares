@@ -15730,4 +15730,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settings_danger => 'Опасные действия';
+
+  @override
+  String get notification_connection_missing =>
+      'Это уведомление относится к подключению, которое больше не сохранено на этом устройстве.';
 }

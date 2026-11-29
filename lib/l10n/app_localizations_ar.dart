@@ -15532,4 +15532,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_danger => 'إجراءات حساسة';
+
+  @override
+  String get notification_connection_missing =>
+      'ينتمي هذا الإشعار إلى اتصال لم يعد محفوظًا على هذا الجهاز.';
 }

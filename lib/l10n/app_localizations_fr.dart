@@ -15814,4 +15814,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zone de danger';
+
+  @override
+  String get notification_connection_missing =>
+      'Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil.';
 }

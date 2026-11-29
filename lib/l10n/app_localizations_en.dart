@@ -15545,4 +15545,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_danger => 'Danger zone';
+
+  @override
+  String get notification_connection_missing =>
+      'This notification belongs to a connection that is no longer saved on this device.';
 }

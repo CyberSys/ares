@@ -15771,6 +15771,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zona de perigo';
+
+  @override
+  String get notification_connection_missing =>
+      'Esta notificação pertence a uma ligação que já não está guardada neste dispositivo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31507,4 +31511,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settings_danger => 'Zona de perigo';
+
+  @override
+  String get notification_connection_missing =>
+      'Esta notificação pertence a uma conexão que não está mais salva neste dispositivo.';
 }

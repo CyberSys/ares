@@ -15116,4 +15116,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_danger => '重要な操作';
+
+  @override
+  String get notification_connection_missing => 'この通知は、このデバイスに保存されていない接続のものです。';
 }

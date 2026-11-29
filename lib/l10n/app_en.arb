@@ -12844,5 +12844,9 @@
   "settings_category_about": "About & help",
   "settings_reopen_chat": "Restore last chat when returning to a gateway",
   "settings_reopen_chat_hint": "Cold starts open the welcome screen. Links and notifications open the requested chat.",
-  "settings_danger": "Danger zone"
+  "settings_danger": "Danger zone",
+  "notification_connection_missing": "This notification belongs to a connection that is no longer saved on this device.",
+  "@notification_connection_missing": {
+    "description": "Snackbar when a tapped notification names a saved connection that has since been removed."
+  }
 }

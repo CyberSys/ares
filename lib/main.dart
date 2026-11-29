@@ -29,6 +29,7 @@ import 'core/services/mobile_push_service.dart';
 import 'core/services/notification_approval_authority.dart';
 import 'core/services/connection_mutation_barrier.dart';
 import 'core/services/notification_prefs.dart';
+import 'core/services/notification_tap_routing.dart';
 import 'core/services/auto_speak_replies.dart';
 import 'core/services/barge_in_preference.dart';
 import 'core/services/hands_free_preference.dart';
@@ -544,6 +545,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
       );
       _onMobilePushChanged();
       _resumeNormalNotificationResponses();
+      _resumeNotificationNavigation();
       unawaited(_initializeForegroundNotifications());
       final initial = await _notifications.takeInitialNotificationResponse();
       if (initial != null &&
@@ -625,6 +627,36 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     }
   }
 
+  /// A notice about a notification tap that could not open its chat. Kept
+  /// until a foreground frame with a messenger can show it, so a cold start
+  /// or a tap handled while still paused does not lose the explanation.
+  String Function(AppLocalizations l10n)? _pendingNotificationNotice;
+
+  void _showNotificationNotice(String Function(AppLocalizations l10n) text) {
+    _pendingNotificationNotice = text;
+    _flushNotificationNotice();
+  }
+
+  void _flushNotificationNotice() {
+    final text = _pendingNotificationNotice;
+    if (text == null || !mounted || _closingTurnOwner) return;
+    if (_background || !_rootFrameReady) return; // Shown on resume.
+    final context = _navigatorKey.currentContext;
+    final messenger = context == null
+        ? null
+        : ScaffoldMessenger.maybeOf(context);
+    if (context == null || messenger == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(_pendingNotificationNotice, text)) {
+          _flushNotificationNotice();
+        }
+      });
+      return;
+    }
+    _pendingNotificationNotice = null;
+    messenger.showSnackBar(SnackBar(content: Text(text(context.l10n))));
+  }
+
   void _pruneApprovalActions() {
     _pendingApprovalResponses.removeWhere(
       (entry) => !entry.authority.isCurrent,
@@ -633,6 +665,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
   }
 
   void _resumeNormalNotificationResponses() {
+    _flushNotificationNotice();
     final pending = _pendingNormalResponse;
     _pendingNormalResponse = null;
     final approvals = List.of(_pendingApprovalResponses);
@@ -780,19 +813,6 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     }
   }
 
-  /// The connection a notification response should act on: the last one the
-  /// user opened, or the only configured one.
-  SavedConnection? _notificationConnection() {
-    final connections = widget.connManager.getConnections();
-    final lastId = widget.connManager.prefs.getString(
-      HomeScreenState._lastConnectionKey,
-    );
-    final preferred = connections
-        .where((connection) => connection.id == lastId)
-        .firstOrNull;
-    return preferred ?? (connections.length == 1 ? connections.single : null);
-  }
-
   void _onMobilePushChanged() {
     if (!_rootFrameReady || !mounted || _closingTurnOwner) return;
     // Hints only reconcile an already-owned turn. They never submit a prompt,
@@ -900,11 +920,19 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     }
     _pruneApprovalActions();
     final route = NotificationRoute.fromResponse(response);
-    final hasExplicitConnection =
-        route.connectionId != null && route.connectionId!.isNotEmpty;
-    final connection = hasExplicitConnection
-        ? _connectionById(route.connectionId)
-        : _notificationConnection();
+    final resolution = NotificationTapResolution.resolve(
+      connectionId: route.connectionId,
+      connections: widget.connManager.getConnections(),
+      lastConnectionId: widget.connManager.prefs.getString(
+        HomeScreenState._lastConnectionKey,
+      ),
+    );
+    if (resolution.outcome == NotificationTapOutcome.connectionMissing) {
+      // Never open another account's chat in its place; say why instead.
+      _showNotificationNotice((l10n) => l10n.notification_connection_missing);
+      return;
+    }
+    final connection = resolution.connection;
     if (connection == null) return;
     // NextGen answers an approval button on its own socket; a body tap only
     // opens the chat.
@@ -1203,7 +1231,10 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
           !_connectionIsCurrent(connection)) {
         return false;
       }
-      if (_background) {
+      if (_background || !_rootFrameReady) {
+        // Keep the intent: a cold-start tap can arrive (Android's native
+        // conversation claim, a push route) before the shell has a navigator.
+        // The first frame or the next resume runs it again.
         deferred = true;
         return false;
       }
