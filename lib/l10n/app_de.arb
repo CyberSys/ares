@@ -7281,5 +7281,12 @@
   "settings_category_about": "Info & Hilfe",
   "settings_reopen_chat": "Letzten Chat bei Rückkehr zu einem Gateway wiederherstellen",
   "settings_reopen_chat_hint": "Beim Kaltstart erscheint die Begrüßungsseite. Links und Benachrichtigungen öffnen den angeforderten Chat.",
-  "settings_danger": "Gefahrenbereich"
+  "settings_danger": "Gefahrenbereich",
+  "browser_vault_lock_source": "{name} sperren?",
+  "release_core_fleet_update_state_refused": "Update abgelehnt",
+  "git_review_discard_listed_title": "Aufgelistete Änderungen verwerfen?",
+  "git_review_discard_listed_body": "Nur die hier aufgelisteten Dateien werden verworfen: Versionierte Dateien kehren zu HEAD zurück und aufgelistete unversionierte Dateien werden entfernt. Dateien, die nach dem Laden dieser Liste erscheinen, bleiben erhalten.",
+  "git_review_scope_changed": "Die geänderten Dateien stimmen nicht mehr mit der geprüften Liste überein. Die Liste wurde aktualisiert; prüfe sie und versuche es erneut.",
+  "git_review_scope_folder": "Diese Liste enthält einen ganzen unversionierten Ordner, dessen Dateien nicht einzeln aufgeführt sind. Stage oder verwirf diesen Ordner zuerst einzeln.",
+  "git_review_scope_incomplete": "Einige geänderte Dateien konnten nicht angezeigt werden, daher sind Aktionen für die ganze Liste nicht verfügbar. Bearbeite die Dateien einzeln."
 }

@@ -7281,5 +7281,12 @@
   "settings_category_about": "Acerca de y ayuda",
   "settings_reopen_chat": "Restaurar el último chat al volver a una puerta de enlace",
   "settings_reopen_chat_hint": "Al iniciar desde cero se abre la bienvenida. Los enlaces y las notificaciones abren el chat solicitado.",
-  "settings_danger": "Zona de peligro"
+  "settings_danger": "Zona de peligro",
+  "browser_vault_lock_source": "¿Bloquear {name}?",
+  "release_core_fleet_update_state_refused": "Actualización rechazada",
+  "git_review_discard_listed_title": "¿Descartar los cambios de la lista?",
+  "git_review_discard_listed_body": "Solo se descartan los archivos de esta lista: los archivos con seguimiento vuelven a HEAD y se eliminan los archivos sin seguimiento de la lista. Los archivos que aparezcan después de cargar esta lista se conservan.",
+  "git_review_scope_changed": "Los archivos modificados ya no coinciden con la lista que revisaste. La lista se ha actualizado; revísala e inténtalo de nuevo.",
+  "git_review_scope_folder": "Esta lista incluye una carpeta entera sin seguimiento cuyos archivos no se muestran uno a uno. Prepara o descarta esa carpeta por separado primero.",
+  "git_review_scope_incomplete": "No se pudieron mostrar algunos archivos modificados, así que las acciones sobre toda la lista no están disponibles. Actúa sobre los archivos uno a uno."
 }

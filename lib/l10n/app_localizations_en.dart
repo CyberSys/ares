@@ -15545,4 +15545,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_danger => 'Danger zone';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'Lock $name?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Update refused';
+
+  @override
+  String get git_review_discard_listed_title => 'Discard the listed changes?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Only the files listed here are discarded: tracked files return to HEAD and listed untracked files are removed. Files that appear after this list was loaded are kept.';
+
+  @override
+  String get git_review_scope_changed =>
+      'The changed files no longer match the list you reviewed. The list has been refreshed; review it and try again.';
+
+  @override
+  String get git_review_scope_folder =>
+      'This list includes a whole untracked folder whose files are not listed one by one. Stage or discard that folder on its own first.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Some changed files could not be shown, so actions on the whole list are unavailable. Act on files one at a time.';
 }

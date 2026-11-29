@@ -25433,6 +25433,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Danger zone'**
   String get settings_danger;
+
+  /// Browser Vault: confirmation before locking an unlocked password source. No password is asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {name}?'**
+  String browser_vault_lock_source(String name);
+
+  /// Fleet update state: the host update receipt says the update was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Update refused'**
+  String get release_core_fleet_update_state_refused;
+
+  /// Git review: title of the confirmation for discarding every listed file.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the listed changes?'**
+  String get git_review_discard_listed_title;
+
+  /// Git review: body of the discard-listed confirmation; only the reviewed paths are touched.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the files listed here are discarded: tracked files return to HEAD and listed untracked files are removed. Files that appear after this list was loaded are kept.'**
+  String get git_review_discard_listed_body;
+
+  /// Git review: a whole-list action was refused because the changed files differ from the reviewed list.
+  ///
+  /// In en, this message translates to:
+  /// **'The changed files no longer match the list you reviewed. The list has been refreshed; review it and try again.'**
+  String get git_review_scope_changed;
+
+  /// Git review: a whole-list action was refused because a row is an untracked folder.
+  ///
+  /// In en, this message translates to:
+  /// **'This list includes a whole untracked folder whose files are not listed one by one. Stage or discard that folder on its own first.'**
+  String get git_review_scope_folder;
+
+  /// Git review: a whole-list action was refused because some rows could not be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changed files could not be shown, so actions on the whole list are unavailable. Act on files one at a time.'**
+  String get git_review_scope_incomplete;
 }
 
 class _AppLocalizationsDelegate

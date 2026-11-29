@@ -14825,6 +14825,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '锁定 $name？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新被拒绝';
+
+  @override
+  String get git_review_discard_listed_title => '放弃列出的更改？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '只会放弃此处列出的文件：已跟踪的文件恢复到 HEAD，列出的未跟踪文件将被删除。加载此列表后出现的文件会保留。';
+
+  @override
+  String get git_review_scope_changed => '已更改的文件与您审阅的列表不再一致。列表已刷新，请审阅后重试。';
+
+  @override
+  String get git_review_scope_folder =>
+      '此列表包含一个完整的未跟踪文件夹，其中的文件未逐一列出。请先单独暂存或放弃该文件夹。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29642,6 +29668,32 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '锁定 $name？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新被拒绝';
+
+  @override
+  String get git_review_discard_listed_title => '放弃列出的更改？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '只会放弃此处列出的文件：已跟踪的文件恢复到 HEAD，列出的未跟踪文件将被删除。加载此列表后出现的文件会保留。';
+
+  @override
+  String get git_review_scope_changed => '已更改的文件与您审阅的列表不再一致。列表已刷新，请审阅后重试。';
+
+  @override
+  String get git_review_scope_folder =>
+      '此列表包含一个完整的未跟踪文件夹，其中的文件未逐一列出。请先单独暂存或放弃该文件夹。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -44467,4 +44519,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危險操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '鎖定 $name？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新遭拒絕';
+
+  @override
+  String get git_review_discard_listed_title => '捨棄列出的變更？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '只會捨棄此處列出的檔案：已追蹤的檔案還原到 HEAD，列出的未追蹤檔案將被刪除。載入此清單後出現的檔案會保留。';
+
+  @override
+  String get git_review_scope_changed => '已變更的檔案與您審閱的清單不再一致。清單已重新整理，請審閱後再試一次。';
+
+  @override
+  String get git_review_scope_folder =>
+      '此清單包含一個完整的未追蹤資料夾，其中的檔案未逐一列出。請先單獨暫存或捨棄該資料夾。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '部分已變更的檔案無法顯示，因此無法對整個清單執行操作。請逐一處理檔案。';
 }

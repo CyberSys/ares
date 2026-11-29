@@ -15771,6 +15771,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zona de perigo';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'Bloquear $name?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Atualização recusada';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'Descartar as alterações listadas?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Apenas os ficheiros listados aqui são descartados: os ficheiros controlados voltam a HEAD e os ficheiros não controlados listados são removidos. Os ficheiros que surgirem depois de esta lista ser carregada são mantidos.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Os ficheiros alterados já não correspondem à lista que reviu. A lista foi atualizada; reveja-a e tente novamente.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Esta lista inclui uma pasta inteira não controlada cujos ficheiros não são listados um a um. Prepare ou descarte essa pasta separadamente primeiro.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Não foi possível mostrar alguns ficheiros alterados, por isso as ações sobre a lista inteira estão indisponíveis. Atue sobre os ficheiros um a um.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31507,4 +31535,32 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settings_danger => 'Zona de perigo';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'Bloquear $name?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Atualização recusada';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'Descartar as alterações listadas?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Apenas os arquivos listados aqui são descartados: os arquivos rastreados voltam ao HEAD e os arquivos não rastreados listados são removidos. Arquivos que aparecerem depois que esta lista foi carregada são mantidos.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Os arquivos alterados não correspondem mais à lista que você revisou. A lista foi atualizada; revise-a e tente novamente.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Esta lista inclui uma pasta inteira não rastreada cujos arquivos não são listados um a um. Prepare ou descarte essa pasta separadamente primeiro.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Não foi possível mostrar alguns arquivos alterados, então as ações na lista inteira estão indisponíveis. Aja sobre os arquivos um de cada vez.';
 }

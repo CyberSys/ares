@@ -15532,4 +15532,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_danger => 'إجراءات حساسة';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'هل تريد قفل $name؟';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'تم رفض التحديث';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'هل تريد تجاهل التغييرات المدرجة؟';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'يتم تجاهل الملفات المدرجة هنا فقط: تعود الملفات المتتبَّعة إلى HEAD وتُحذف الملفات غير المتتبَّعة المدرجة. تبقى الملفات التي تظهر بعد تحميل هذه القائمة.';
+
+  @override
+  String get git_review_scope_changed =>
+      'لم تعد الملفات المتغيرة تطابق القائمة التي راجعتها. تم تحديث القائمة؛ راجعها وحاول مرة أخرى.';
+
+  @override
+  String get git_review_scope_folder =>
+      'تتضمن هذه القائمة مجلدًا كاملًا غير متتبَّع لا تُدرج ملفاته واحدًا تلو الآخر. أدرج هذا المجلد أو تجاهله بمفرده أولًا.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'تعذّر عرض بعض الملفات المتغيرة، لذا لا تتوفر الإجراءات على القائمة بأكملها. نفّذ الإجراءات على الملفات واحدًا تلو الآخر.';
 }

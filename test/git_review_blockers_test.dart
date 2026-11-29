@@ -278,6 +278,189 @@ void main() {
       timeout: const Timeout(Duration(seconds: 40)),
     );
   }
+  group('whole-list actions touch only the reviewed files', () {
+    const changed =
+        'The changed files no longer match the list you reviewed. The list '
+        'has been refreshed; review it and try again.';
+
+    testWidgets(
+      'Discard all keeps a file created after the review',
+      (tester) async {
+        await _surface(tester);
+        final harness = await _showPane(tester, classic: true, dirty: true);
+        final repo = harness.repo;
+        expect(find.byKey(const Key('git-file-README.md')), findsOneWidget);
+        await tester.runAsync(() async {
+          File('${repo.path}/notes.txt').writeAsStringSync('unreviewed\n');
+        });
+        await _tapAndConfirm(tester, const Key('git-revert-all'));
+        await _settle(tester, rounds: 300);
+        expect(_shownError(tester), changed);
+        expect(File('${repo.path}/notes.txt').existsSync(), isTrue);
+        expect(
+          File('${repo.path}/README.md').readAsStringSync(),
+          'hello\nchanged\n',
+          reason: 'nothing is discarded when the list drifted',
+        );
+        expect(_reviewPosts(harness.gateway, 'revert'), isEmpty);
+        // The refreshed list now shows the new file; discarding it is a
+        // reviewed choice, sent per path.
+        expect(find.byKey(const Key('git-file-notes.txt')), findsOneWidget);
+        await _tapAndConfirm(tester, const Key('git-revert-all'));
+        await _settle(tester, rounds: 300);
+        expect(File('${repo.path}/notes.txt').existsSync(), isFalse);
+        expect(File('${repo.path}/README.md').readAsStringSync(), 'hello\n');
+        expect(
+          _reviewPosts(
+            harness.gateway,
+            'revert',
+          ).map((body) => body['file']).toSet(),
+          {'README.md', 'notes.txt'},
+        );
+        await _release(tester, harness);
+      },
+      timeout: const Timeout(Duration(seconds: 60)),
+    );
+
+    testWidgets(
+      'Commit and push never stages a file created after the review',
+      (tester) async {
+        await _surface(tester);
+        final harness = await _showPane(tester, classic: true, dirty: true);
+        final repo = harness.repo;
+        final head = await tester.runAsync(() => _head(repo));
+        await tester.runAsync(() async {
+          File('${repo.path}/.env.local').writeAsStringSync('TOKEN=fixture\n');
+        });
+        await tester.enterText(
+          find.byKey(const Key('git-message')),
+          'Update README',
+        );
+        await tester.ensureVisible(find.byKey(const Key('git-commit-push')));
+        await tester.tap(find.byKey(const Key('git-commit-push')));
+        await _settle(tester, rounds: 300);
+        expect(_shownError(tester), changed);
+        expect(await tester.runAsync(() => _head(repo)), head);
+        expect(_reviewPosts(harness.gateway, 'commit'), isEmpty);
+        expect(_reviewPosts(harness.gateway, 'stage'), isEmpty);
+        expect(
+          await tester.runAsync(() => _status(repo)),
+          contains('?? .env.local'),
+        );
+        await _release(tester, harness);
+      },
+      timeout: const Timeout(Duration(seconds: 60)),
+    );
+
+    testWidgets(
+      'Commit with nothing staged stages each reviewed path by name',
+      (tester) async {
+        await _surface(tester);
+        final harness = await _showPane(tester, classic: true, dirty: true);
+        final repo = harness.repo;
+        await tester.enterText(
+          find.byKey(const Key('git-message')),
+          'Update README',
+        );
+        await tester.ensureVisible(find.byKey(const Key('git-commit')));
+        await tester.tap(find.byKey(const Key('git-commit')));
+        await _settle(tester, rounds: 300);
+        expect(find.byKey(const Key('git-error')), findsNothing);
+        expect(await tester.runAsync(() => _subject(repo)), 'Update README');
+        final staged = _reviewPosts(harness.gateway, 'stage');
+        expect(staged.map((body) => body['file']).toList(), ['README.md']);
+        expect(_reviewPosts(harness.gateway, 'commit'), hasLength(1));
+        await _release(tester, harness);
+      },
+      timeout: const Timeout(Duration(seconds: 60)),
+    );
+
+    testWidgets(
+      'Stage all and Discard all refuse an untracked folder row',
+      (tester) async {
+        await _surface(tester);
+        final harness = await tester.runAsync(
+          () => _GitHarness.open(classic: true),
+        );
+        addTearDown(() async => harness?.close());
+        final repo = harness!.repo;
+        await tester.runAsync(() async {
+          await _git(repo, ['init', '-b', 'main'], harness.config);
+          File('${repo.path}/README.md').writeAsStringSync('hello\n');
+          await _git(repo, ['add', 'README.md'], harness.config);
+          await _git(repo, ['commit', '-m', 'Initial'], harness.config);
+          Directory('${repo.path}/drafts').createSync();
+          File('${repo.path}/drafts/a.txt').writeAsStringSync('a\n');
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GitReviewPane(
+              owner: harness.owner,
+              route: harness.route,
+              onClose: () {},
+            ),
+          ),
+        );
+        await _until(tester, find.byKey(const Key('git-file-drafts/')));
+        await _tapAndConfirm(tester, const Key('git-revert-all'));
+        await _settle(tester, rounds: 300);
+        expect(
+          _shownError(tester),
+          'This list includes a whole untracked folder whose files are not '
+          'listed one by one. Stage or discard that folder on its own first.',
+        );
+        await tester.tap(find.byKey(const Key('git-stage-all')));
+        await _settle(tester, rounds: 300);
+        expect(find.byKey(const Key('git-error')), findsOneWidget);
+        expect(File('${repo.path}/drafts/a.txt').existsSync(), isTrue);
+        expect(_reviewPosts(harness.gateway, 'revert'), isEmpty);
+        expect(_reviewPosts(harness.gateway, 'stage'), isEmpty);
+        await _release(tester, harness);
+      },
+      timeout: const Timeout(Duration(seconds: 60)),
+    );
+  });
+}
+
+String _shownError(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('git-error'))).data ?? '';
+
+List<Map> _reviewPosts(DisposableGitGateway gateway, String operation) => [
+  for (final post in gateway.posts)
+    if ('${post['path']}'.endsWith('/review/$operation'))
+      post['body'] as Map? ?? const {},
+];
+
+Future<void> _tapAndConfirm(WidgetTester tester, Key key) async {
+  await tester.ensureVisible(find.byKey(key));
+  await tester.tap(find.byKey(key));
+  await _until(tester, find.byKey(const Key('git-confirm')));
+  await tester.tap(find.byKey(const Key('git-confirm')));
+}
+
+Future<String> _head(Directory repo) async {
+  final result = await Process.run('git', [
+    'rev-parse',
+    'HEAD',
+  ], workingDirectory: repo.path);
+  return (result.stdout as String).trim();
+}
+
+Future<String> _subject(Directory repo) async {
+  final result = await Process.run('git', [
+    'log',
+    '-1',
+    '--format=%s',
+  ], workingDirectory: repo.path);
+  return (result.stdout as String).trim();
+}
+
+Future<String> _status(Directory repo) async {
+  final result = await Process.run('git', [
+    'status',
+    '--porcelain',
+  ], workingDirectory: repo.path);
+  return result.stdout as String;
 }
 
 int _prPosts(DisposableGitGateway gateway) => gateway.posts
@@ -355,21 +538,23 @@ Future<void> _release(WidgetTester tester, _GitHarness harness) async {
   }
 }
 
-Future<void> _settle(WidgetTester tester) => _until(
+Future<void> _settle(WidgetTester tester, {int rounds = 80}) => _until(
   tester,
   find.byWidgetPredicate(
     (widget) => widget is LinearProgressIndicator,
     skipOffstage: false,
   ),
   present: false,
+  rounds: rounds,
 );
 
 Future<void> _until(
   WidgetTester tester,
   Finder finder, {
   bool present = true,
+  int rounds = 80,
 }) async {
-  for (var i = 0; i < 80; i++) {
+  for (var i = 0; i < rounds; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
