@@ -73,7 +73,9 @@ class QuotaDashboard extends DashboardClient {
   }
 
   @override
-  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) async {
+  Future<Map<String, dynamic>> getModelOptions({
+    bool explicitOnly = false,
+  }) async {
     quotaReads++;
     if (heldQuota != null) return heldQuota!.future;
     if (failQuota) throw StateError('private quota detail');

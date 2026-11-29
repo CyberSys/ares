@@ -111,7 +111,9 @@ class OAuthDashboard extends DashboardClient {
   }
 
   @override
-  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) async {
+  Future<Map<String, dynamic>> getModelOptions({
+    bool explicitOnly = false,
+  }) async {
     inventories++;
     return {};
   }
