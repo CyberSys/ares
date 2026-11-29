@@ -16,7 +16,7 @@ tar -C "$bundle" -czf ares-linux-arm64.tar.gz .
 # Extract into an empty directory; start ./ares there in a graphical session.
 ```
 
-`flutter pub get`, not just `dart pub get`, generates Flutter's native plugin registrations. No Linux-only pub dependency or custom engine is needed. The host must provide a GTK3 graphical session/GL driver and the runtime libraries used by the build, including GStreamer and libsecret. Saved credentials need an unlocked Secret Service on the session D-Bus. Audio recording has separate PulseAudio-compatible utilities and encoder requirements; it was not tested by this launch smoke.
+`flutter pub get`, not just `dart pub get`, generates Flutter's native plugin registrations. No Linux-only pub dependency or custom engine is needed. The host must provide a GTK3 graphical session/GL driver and the runtime libraries used by the build, including GStreamer and libsecret. Saved credentials need an unlocked Secret Service on the session D-Bus. Audio recording has separate PulseAudio-compatible utilities and encoder requirements; it was not tested by this launch smoke. PDF attachment previews are not available on Linux: pdfx has no Linux renderer and the runner installs no `attachment_pdf` channel, so the preview shows Save/Share instead (Android, iOS, macOS and Windows render pages).
 
 ## Desktop integration (tray, quick entry, hotkey, power, capture)
 

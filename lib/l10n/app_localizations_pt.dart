@@ -404,7 +404,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'A pré-visualização de PDF está disponível no Android. Pode guardar ou partilhar este ficheiro.';
+      'A pré-visualização de PDF não está disponível nesta plataforma. Pode guardar ou partilhar este ficheiro.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -16171,7 +16171,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get attachment_pdf_unavailable =>
-      'A prévia de PDF está disponível no Android. Você ainda pode salvar ou compartilhar este arquivo.';
+      'A prévia de PDF não está disponível nesta plataforma. Você ainda pode salvar ou compartilhar este arquivo.';
 
   @override
   String attachment_pdf_page(int page, int total) {

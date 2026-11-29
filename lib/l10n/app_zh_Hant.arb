@@ -173,7 +173,7 @@
   "attachment_text_truncated": "預覽內容已截短。請儲存或分享檔案以閱讀完整內容。",
   "attachment_text_unavailable": "無法將此檔案顯示為文字。請儲存或分享原始檔案。",
   "attachment_pdf_failed": "無法預覽此 PDF。請儲存或分享原始檔案。",
-  "attachment_pdf_unavailable": "PDF 預覽只在 Android 上可用。你仍可儲存或分享這個檔案。",
+  "attachment_pdf_unavailable": "此平台不支援 PDF 預覽。你仍可儲存或分享這個檔案。",
   "attachment_pdf_page": "第 {page} 頁，共 {total} 頁",
   "@attachment_pdf_page": {
     "placeholders": {

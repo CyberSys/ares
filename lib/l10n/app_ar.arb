@@ -173,7 +173,7 @@
   "attachment_text_truncated": "المعاينة مختصرة. احفظ الملف أو شاركه لقراءته كاملًا.",
   "attachment_text_unavailable": "تعذّر عرض هذا الملف كنص. احفظ الملف الأصلي أو شاركه.",
   "attachment_pdf_failed": "تعذّرت معاينة ملف PDF هذا. احفظ الملف الأصلي أو شاركه.",
-  "attachment_pdf_unavailable": "تتوفر معاينة ملفات PDF على Android. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.",
+  "attachment_pdf_unavailable": "معاينة ملفات PDF غير متاحة على هذا النظام. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.",
   "attachment_pdf_page": "الصفحة {page} من {total}",
   "@attachment_pdf_page": {
     "placeholders": {

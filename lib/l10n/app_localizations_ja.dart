@@ -391,7 +391,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDFのプレビューはAndroidで利用できます。このファイルは保存または共有できます。';
+      'このプラットフォームではPDFのプレビューを利用できません。このファイルは保存または共有できます。';
 
   @override
   String attachment_pdf_page(int page, int total) {

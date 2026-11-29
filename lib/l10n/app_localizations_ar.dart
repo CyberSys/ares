@@ -402,7 +402,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'تتوفر معاينة ملفات PDF على Android. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.';
+      'معاينة ملفات PDF غير متاحة على هذا النظام. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.';
 
   @override
   String attachment_pdf_page(int page, int total) {
