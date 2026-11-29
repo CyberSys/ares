@@ -69,7 +69,7 @@ dependencies:
 
   # Markdown syntax highlighting
   highlight: ^0.7.0
-  speech_to_text: ^7.4.0
+  speech_to_text: ^7.5.0
   flutter_tts: ^4.2.5
   record: 7.2.0
   flutter_webrtc: 1.6.3
