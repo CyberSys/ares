@@ -75,6 +75,7 @@ import '../services/chat_presentation_state.dart';
 import '../services/chat_kanban_dock.dart';
 import '../widgets/kanban_dock.dart';
 import '../services/chat_model_override_store.dart';
+import '../services/model_picker_visibility.dart';
 import '../services/chat_density_preference.dart';
 import '../services/chat_history_window.dart';
 import '../services/desktop_gateway_client.dart';
@@ -265,6 +266,7 @@ class _ChatModelPickerSheet extends StatefulWidget {
     required this.initialChoice,
     required this.initialEffort,
     required this.providerChoiceRequired,
+    this.hiddenByUser = false,
   });
 
   final List<_ModelChoice> choices;
@@ -272,6 +274,9 @@ class _ChatModelPickerSheet extends StatefulWidget {
   final _ModelChoice? initialChoice;
   final String initialEffort;
   final bool providerChoiceRequired;
+
+  /// Every model is hidden by the user's Model picker settings.
+  final bool hiddenByUser;
 
   @override
   State<_ChatModelPickerSheet> createState() => _ChatModelPickerSheetState();
@@ -415,7 +420,9 @@ class _ChatModelPickerSheetState extends State<_ChatModelPickerSheet> {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            context.l10n.no_matches,
+                            widget.hiddenByUser
+                                ? context.l10n.model_picker_all_hidden
+                                : context.l10n.no_matches,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -6215,30 +6222,33 @@ class _ChatScreenState extends State<ChatScreen>
       // API-server-only connections deliberately stay on port 8642. The API
       // server exposes both the model inventory and the current session model;
       // no Dashboard client or :9119 transport is needed for the picker.
-      late final Map<String, dynamic> sessionOrModelInfo;
-      late final Map<String, dynamic> modelOptions;
-      if (desktopGateway != null) {
-        final results = await Future.wait([
-          desktopGateway.getModelInfo(),
-          desktopGateway.getModelOptions(explicitOnly: true),
-        ]);
-        sessionOrModelInfo = results[0];
-        modelOptions = results[1];
-      } else if (widget.session.isLocalDraft) {
-        // A new chat deliberately has no server row until its first turn (or
-        // until a selected model is persisted below), so an exact-session GET
-        // would be a guaranteed 404. The API model inventory contains the
-        // profile default needed to initialise the picker.
-        sessionOrModelInfo = const {};
-        modelOptions = await _client.getModelOptions(explicitOnly: true);
-      } else {
-        final results = await Future.wait([
+      final Map<String, dynamic> sessionOrModelInfo;
+      // Which providers the picker offers: the gateway's configured signal
+      // (trusted only when the dashboard confirms explicit_only) plus the
+      // user's Model picker settings for this connection and profile.
+      final visibility = await ModelPickerVisibilityStore.load(
+        widget.connection,
+      );
+      final source = desktopGateway != null
+          ? ModelPickerSource.desktop(desktopGateway)
+          : ModelPickerSource.api(_client);
+      final results = await Future.wait<Object>([
+        if (desktopGateway != null)
+          desktopGateway.getModelInfo()
+        else if (widget.session.isLocalDraft)
+          // A new chat deliberately has no server row until its first turn
+          // (or until a selected model is persisted below), so an
+          // exact-session GET would be a guaranteed 404. The API model
+          // inventory contains the profile default needed to initialise the
+          // picker.
+          Future<Map<String, dynamic>>.value(const {})
+        else
           _client.getSession(widget.session.id),
-          _client.getModelOptions(explicitOnly: true),
-        ]);
-        sessionOrModelInfo = results[0];
-        modelOptions = results[1];
-      }
+        loadModelPickerInventory(source, visibility: visibility),
+      ]);
+      sessionOrModelInfo = results[0] as Map<String, dynamic>;
+      final inventory = results[1] as ModelPickerInventory;
+      final modelOptions = inventory.options;
       if (!mounted || _pendingReattachResync || canOpen?.call() == false) {
         return;
       }
@@ -6292,38 +6302,35 @@ class _ChatScreenState extends State<ChatScreen>
         selectedModel: selectedModel,
         provider: providerHint,
       );
-      // The picker lists only providers the gateway actually has configured
-      // (custom_providers entries and the profile's current provider). A
-      // session pinned to a model from a hidden provider keeps that row
-      // visible so the picker still reflects real session state. The keep-
-      // alive trusts only a choice that actually matches the session's
-      // model: _initialModelChoice falls back to an arbitrary first row
-      // when the session's model is absent from the inventory, and that
-      // phantom must not masquerade as the session's model. The full
-      // inventory is shown only when the gateway exposes no configured-
-      // provider flags at all (legacy payload) or when filtering would
-      // leave the picker with nothing usable.
-      final configuredSlugs = _configuredProviderSlugs(modelOptions);
-      final configuredChoices = choices
-          .where((choice) => configuredSlugs.contains(choice.provider))
-          .toList(growable: false);
+      // The picker lists the providers Automatic finds configured, adjusted
+      // by the user's Show/Hide choices (filterModelPickerChoices). A session
+      // pinned to a model from a hidden provider keeps that row visible so
+      // the picker still reflects real session state. The keep-alive trusts
+      // only a choice that actually matches the session's model:
+      // _initialModelChoice falls back to an arbitrary first row when the
+      // session's model is absent from the inventory, and that phantom must
+      // not masquerade as the session's model. Automatic shows the full
+      // inventory only when the gateway exposes no configured-provider flags
+      // at all (legacy payload) or when they would leave nothing usable.
       final pinnedChoice =
           selectedChoice != null && selectedChoice.model == selectedModel
           ? selectedChoice
           : null;
-      final visibleChoices = <_ModelChoice>[
-        ...configuredChoices,
-        if (pinnedChoice != null &&
-            !configuredChoices.any(
-              (choice) =>
-                  choice.provider == pinnedChoice.provider &&
-                  choice.model == pinnedChoice.model,
-            ))
-          pinnedChoice,
+      final filtered = filterModelPickerChoices(
+        [
+          for (final choice in choices)
+            (provider: choice.provider, model: choice.model),
+        ],
+        automaticallyConfigured: inventory.automaticallyConfiguredSlugs,
+        visibility: visibility,
+        pinned: pinnedChoice == null
+            ? null
+            : (provider: pinnedChoice.provider, model: pinnedChoice.model),
+      );
+      final pickerChoices = [
+        for (final pair in filtered.visible)
+          _ModelChoice(provider: pair.provider, model: pair.model),
       ];
-      final pickerChoices = configuredSlugs.isEmpty || visibleChoices.isEmpty
-          ? choices
-          : visibleChoices;
       // Only a choice that provably matches the session's model may be
       // pre-selected: a phantom fallback row (session model absent from the
       // inventory) must never masquerade as the current model, even when it
@@ -6344,6 +6351,7 @@ class _ChatScreenState extends State<ChatScreen>
           initialChoice: initialChoice,
           initialEffort: currentEffort,
           providerChoiceRequired: providerChoiceRequired,
+          hiddenByUser: filtered.hiddenByUser,
         ),
       );
       onOpened?.call();
@@ -6363,35 +6371,6 @@ class _ChatScreenState extends State<ChatScreen>
     } finally {
       if (mounted) setState(() => _loadingModelOptions = false);
     }
-  }
-
-  /// Provider slugs the gateway reports as configured: authenticated
-  /// built-in/canonical providers, user-defined (custom_providers) entries,
-  /// the profile's current provider, and local-runtime/virtual rows.
-  /// Returns an empty set when the gateway exposes no such flags.
-  Set<String> _configuredProviderSlugs(Map<String, dynamic> options) {
-    final providers = options['providers'];
-    if (providers is! List) return const {};
-    final slugs = <String>{};
-    for (final rawProvider in providers) {
-      if (rawProvider is! Map) continue;
-      final provider =
-          (rawProvider['slug'] ?? rawProvider['id'])?.toString().trim() ?? '';
-      if (provider.isEmpty) continue;
-      // Mirror the gateway's explicit-only semantics (hermes_cli/inventory.py
-      // _filter_explicit_provider_rows): authenticated canonical providers
-      // (nous, openrouter, etc.) have is_user_defined=false and
-      // is_current=false unless active, so check authenticated too.
-      final source = rawProvider['source']?.toString();
-      if (rawProvider['authenticated'] == true ||
-          rawProvider['is_user_defined'] == true ||
-          rawProvider['is_current'] == true ||
-          source == 'local-runtime' ||
-          source == 'virtual') {
-        slugs.add(provider);
-      }
-    }
-    return slugs;
   }
 
   List<_ModelChoice> _parseModelChoices(Map<String, dynamic> options) {

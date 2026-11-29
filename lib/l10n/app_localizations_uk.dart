@@ -15778,4 +15778,104 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get release_chat_queued_prompt_send_again => 'Надіслати знову';
+
+  @override
+  String get model_picker_settings_title => 'Вибір моделі';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Оберіть, які провайдери й моделі показувати під час вибору моделі';
+
+  @override
+  String get model_picker_automatic => 'Автоматично';
+
+  @override
+  String get model_picker_show => 'Показувати';
+
+  @override
+  String get model_picker_hide => 'Приховувати';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'В автоматичному режимі показуються провайдери, які цей шлюз позначає як налаштовані для цього профілю.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'Цей сервер не підтверджує, які провайдери ви налаштували, тому в автоматичному режимі показуються лише власні, локальні та поточний провайдери. Оберіть «Показувати» для інших провайдерів, якими ви користуєтеся.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'Модель, яку використовує чат, завжди лишається у списку вибору.';
+
+  @override
+  String get model_picker_hint_configured => 'Налаштовано';
+
+  @override
+  String get model_picker_hint_custom => 'Власний ендпоінт';
+
+  @override
+  String get model_picker_hint_current => 'Поточний провайдер';
+
+  @override
+  String get model_picker_hint_local => 'Локальні моделі';
+
+  @override
+  String get model_picker_hint_routing => 'Режим маршрутизації';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Облікові дані знайдено, налаштування не підтверджено';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Вхід не виконано';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Моделей: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Автоматично: показано';
+
+  @override
+  String get model_picker_auto_hidden => 'Автоматично: приховано';
+
+  @override
+  String get model_picker_choose_models => 'Обрати моделі';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Приховано: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'Цей провайдер приховано, тому жодна з його моделей не показується під час вибору.';
+
+  @override
+  String get model_picker_missing_title =>
+      'Цей шлюз більше не повідомляє про нього';
+
+  @override
+  String get model_picker_forget => 'Забути';
+
+  @override
+  String get model_picker_reset => 'Скинути все на «Автоматично»';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'Не вдалося завантажити провайдерів: $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'Не вдалося зберегти налаштування вибору моделі.';
+
+  @override
+  String get model_picker_no_providers =>
+      'Цей шлюз не повідомив про жодного провайдера.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Усі моделі приховано вашими налаштуваннями вибору моделі.';
 }

@@ -15587,4 +15587,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get release_chat_queued_prompt_send_again => 'إرسال مرة أخرى';
+
+  @override
+  String get model_picker_settings_title => 'منتقي النماذج';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'اختر المزوّدين والنماذج التي تعرضها منتقيات النماذج';
+
+  @override
+  String get model_picker_automatic => 'تلقائي';
+
+  @override
+  String get model_picker_show => 'إظهار';
+
+  @override
+  String get model_picker_hide => 'إخفاء';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'يعرض الوضع التلقائي المزوّدين الذين تُبلغ هذه البوابة أنهم مُعدّون لهذا الملف الشخصي.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'لا يؤكد هذا الخادم المزوّدين الذين أعددتهم، لذا يعرض الوضع التلقائي المزوّدين المخصّصين والمحليين والحالي فقط. اختر «إظهار» لأي مزوّد آخر تستخدمه.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'يبقى النموذج الذي تستخدمه المحادثة دائمًا في منتقيها.';
+
+  @override
+  String get model_picker_hint_configured => 'مُعدّ';
+
+  @override
+  String get model_picker_hint_custom => 'نقطة نهاية مخصّصة';
+
+  @override
+  String get model_picker_hint_current => 'المزوّد الحالي';
+
+  @override
+  String get model_picker_hint_local => 'نماذج محلية';
+
+  @override
+  String get model_picker_hint_routing => 'وضع التوجيه';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'عُثر على بيانات اعتماد، ولم يُؤكَّد الإعداد';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'لم يتم تسجيل الدخول';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'النماذج: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'تلقائي: ظاهر';
+
+  @override
+  String get model_picker_auto_hidden => 'تلقائي: مخفي';
+
+  @override
+  String get model_picker_choose_models => 'اختيار النماذج';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'المخفية: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'هذا المزوّد مخفي، لذا لا يظهر أي من نماذجه في المنتقيات.';
+
+  @override
+  String get model_picker_missing_title => 'لم تعد هذه البوابة تُبلغ عنه';
+
+  @override
+  String get model_picker_forget => 'نسيان';
+
+  @override
+  String get model_picker_reset => 'إعادة تعيين الكل إلى تلقائي';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'تعذّر تحميل المزوّدين: $error';
+  }
+
+  @override
+  String get model_picker_save_failed => 'تعذّر حفظ إعدادات منتقي النماذج.';
+
+  @override
+  String get model_picker_no_providers => 'لم تُبلغ هذه البوابة عن أي مزوّد.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'جميع النماذج مخفية بسبب إعدادات منتقي النماذج.';
 }

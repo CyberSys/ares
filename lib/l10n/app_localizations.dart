@@ -25517,6 +25517,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send again'**
   String get release_chat_queued_prompt_send_again;
+
+  /// No description provided for @model_picker_settings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Model picker'**
+  String get model_picker_settings_title;
+
+  /// No description provided for @model_picker_settings_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which providers and models the model pickers show'**
+  String get model_picker_settings_subtitle;
+
+  /// No description provided for @model_picker_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get model_picker_automatic;
+
+  /// No description provided for @model_picker_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get model_picker_show;
+
+  /// No description provided for @model_picker_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get model_picker_hide;
+
+  /// No description provided for @model_picker_explain_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic shows the providers this gateway reports as configured for this profile.'**
+  String get model_picker_explain_confirmed;
+
+  /// No description provided for @model_picker_explain_unconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t confirm which providers you configured, so Automatic shows only custom, local and current providers. Choose Show for any other provider you use.'**
+  String get model_picker_explain_unconfirmed;
+
+  /// No description provided for @model_picker_pinned_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The model a chat is using always stays in its picker.'**
+  String get model_picker_pinned_note;
+
+  /// No description provided for @model_picker_hint_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get model_picker_hint_configured;
+
+  /// No description provided for @model_picker_hint_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom endpoint'**
+  String get model_picker_hint_custom;
+
+  /// No description provided for @model_picker_hint_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current provider'**
+  String get model_picker_hint_current;
+
+  /// No description provided for @model_picker_hint_local.
+  ///
+  /// In en, this message translates to:
+  /// **'Local models'**
+  String get model_picker_hint_local;
+
+  /// No description provided for @model_picker_hint_routing.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing mode'**
+  String get model_picker_hint_routing;
+
+  /// No description provided for @model_picker_hint_unconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials found, not confirmed as configured'**
+  String get model_picker_hint_unconfirmed;
+
+  /// No description provided for @model_picker_hint_not_signed_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get model_picker_hint_not_signed_in;
+
+  /// No description provided for @model_picker_model_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Models: {count}'**
+  String model_picker_model_count(int count);
+
+  /// No description provided for @model_picker_auto_shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: shown'**
+  String get model_picker_auto_shown;
+
+  /// No description provided for @model_picker_auto_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: hidden'**
+  String get model_picker_auto_hidden;
+
+  /// No description provided for @model_picker_choose_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose models'**
+  String get model_picker_choose_models;
+
+  /// No description provided for @model_picker_hidden_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: {count}'**
+  String model_picker_hidden_count(int count);
+
+  /// No description provided for @model_picker_provider_hidden_note.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider is hidden, so none of its models appear in the pickers.'**
+  String get model_picker_provider_hidden_note;
+
+  /// No description provided for @model_picker_missing_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer reported by this gateway'**
+  String get model_picker_missing_title;
+
+  /// No description provided for @model_picker_forget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get model_picker_forget;
+
+  /// No description provided for @model_picker_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all to Automatic'**
+  String get model_picker_reset;
+
+  /// No description provided for @model_picker_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load providers: {error}'**
+  String model_picker_load_failed(Object error);
+
+  /// No description provided for @model_picker_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save model picker settings.'**
+  String get model_picker_save_failed;
+
+  /// No description provided for @model_picker_no_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway didn\'t report any providers.'**
+  String get model_picker_no_providers;
+
+  /// No description provided for @model_picker_all_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Every model is hidden by your Model picker settings.'**
+  String get model_picker_all_hidden;
 }
 
 class _AppLocalizationsDelegate

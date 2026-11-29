@@ -15810,4 +15810,104 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get release_chat_queued_prompt_send_again => 'Erneut senden';
+
+  @override
+  String get model_picker_settings_title => 'Modellauswahl';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Wähle, welche Anbieter und Modelle die Modellauswahl anzeigt';
+
+  @override
+  String get model_picker_automatic => 'Automatisch';
+
+  @override
+  String get model_picker_show => 'Anzeigen';
+
+  @override
+  String get model_picker_hide => 'Ausblenden';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'Automatisch zeigt die Anbieter, die dieses Gateway für dieses Profil als eingerichtet meldet.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'Dieser Server bestätigt nicht, welche Anbieter du eingerichtet hast. Automatisch zeigt daher nur eigene, lokale und aktuelle Anbieter. Wähle „Anzeigen“ für jeden anderen Anbieter, den du nutzt.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'Das Modell, das ein Chat gerade nutzt, bleibt immer in seiner Auswahl.';
+
+  @override
+  String get model_picker_hint_configured => 'Eingerichtet';
+
+  @override
+  String get model_picker_hint_custom => 'Eigener Endpunkt';
+
+  @override
+  String get model_picker_hint_current => 'Aktueller Anbieter';
+
+  @override
+  String get model_picker_hint_local => 'Lokale Modelle';
+
+  @override
+  String get model_picker_hint_routing => 'Routing-Modus';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Zugangsdaten gefunden, Einrichtung nicht bestätigt';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Nicht angemeldet';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Modelle: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Automatisch: angezeigt';
+
+  @override
+  String get model_picker_auto_hidden => 'Automatisch: ausgeblendet';
+
+  @override
+  String get model_picker_choose_models => 'Modelle auswählen';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Ausgeblendet: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'Dieser Anbieter ist ausgeblendet, daher erscheint keines seiner Modelle in der Auswahl.';
+
+  @override
+  String get model_picker_missing_title =>
+      'Von diesem Gateway nicht mehr gemeldet';
+
+  @override
+  String get model_picker_forget => 'Vergessen';
+
+  @override
+  String get model_picker_reset => 'Alles auf Automatisch zurücksetzen';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'Anbieter konnten nicht geladen werden: $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'Einstellungen der Modellauswahl konnten nicht gespeichert werden.';
+
+  @override
+  String get model_picker_no_providers =>
+      'Dieses Gateway hat keine Anbieter gemeldet.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Alle Modelle sind durch deine Einstellungen der Modellauswahl ausgeblendet.';
 }

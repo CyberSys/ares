@@ -15171,4 +15171,97 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get release_chat_queued_prompt_send_again => '再送信';
+
+  @override
+  String get model_picker_settings_title => 'モデル選択';
+
+  @override
+  String get model_picker_settings_subtitle => 'モデル選択に表示するプロバイダーとモデルを選びます';
+
+  @override
+  String get model_picker_automatic => '自動';
+
+  @override
+  String get model_picker_show => '表示';
+
+  @override
+  String get model_picker_hide => '非表示';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      '自動では、このゲートウェイがこのプロファイルで設定済みと報告したプロバイダーを表示します。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'このサーバーは設定済みのプロバイダーを確認できないため、自動ではカスタム、ローカル、現在のプロバイダーのみを表示します。他に使うプロバイダーは「表示」を選んでください。';
+
+  @override
+  String get model_picker_pinned_note => 'チャットで使用中のモデルは、常にそのモデル選択に残ります。';
+
+  @override
+  String get model_picker_hint_configured => '設定済み';
+
+  @override
+  String get model_picker_hint_custom => 'カスタムエンドポイント';
+
+  @override
+  String get model_picker_hint_current => '現在のプロバイダー';
+
+  @override
+  String get model_picker_hint_local => 'ローカルモデル';
+
+  @override
+  String get model_picker_hint_routing => 'ルーティングモード';
+
+  @override
+  String get model_picker_hint_unconfirmed => '認証情報あり（設定済みかは未確認）';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未サインイン';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'モデル: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自動: 表示';
+
+  @override
+  String get model_picker_auto_hidden => '自動: 非表示';
+
+  @override
+  String get model_picker_choose_models => 'モデルを選ぶ';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '非表示: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'このプロバイダーは非表示のため、そのモデルはモデル選択に表示されません。';
+
+  @override
+  String get model_picker_missing_title => 'このゲートウェイから報告されなくなりました';
+
+  @override
+  String get model_picker_forget => '削除';
+
+  @override
+  String get model_picker_reset => 'すべて自動に戻す';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'プロバイダーを読み込めませんでした: $error';
+  }
+
+  @override
+  String get model_picker_save_failed => 'モデル選択の設定を保存できませんでした。';
+
+  @override
+  String get model_picker_no_providers => 'このゲートウェイはプロバイダーを報告していません。';
+
+  @override
+  String get model_picker_all_hidden => 'モデル選択の設定により、すべてのモデルが非表示になっています。';
 }
