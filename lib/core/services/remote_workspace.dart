@@ -359,6 +359,7 @@ final class WorkspaceTarget {
   /// Refresh the authenticated session owner before an independently confirmed
   /// operation. Not a server-side CAS or authority to mutate anything.
   Future<void> verifySession() => _guard(checkCurrent, () async {
+    if (route.storedSessionId == null) return; // CLI: connection-scoped, no row.
     if (_row == null) _fail(WorkspaceFailure.unbound);
     if (await _readRow() != _row) _fail(WorkspaceFailure.mismatch);
   });

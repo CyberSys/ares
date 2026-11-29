@@ -126,17 +126,18 @@ class _ModelSheetState extends State<_ModelSheet> {
     try {
       final data = await NgScope.of(
         context,
-      ).gateway.dashboard.getModelOptions();
+      ).gateway.dashboard.getModelOptions(explicitOnly: true);
       final rows = data['providers'] is List
           ? data['providers'] as List
           : const [];
       final slugs = <String>{
         for (final row in rows)
-          // Mirror the gateway's explicit-only semantics: local-runtime rows
-          // are configured by existence and the MoA row only exists when the
-          // user opted in, so both stay even without a configured flag.
+          // Mirror the gateway's explicit-only semantics: authenticated
+          // canonical providers (nous, openrouter, etc.), user-defined
+          // endpoints, the current provider, local-runtime rows, and MoA.
           if (row is Map &&
-              (row['is_user_defined'] == true ||
+              (row['authenticated'] == true ||
+                  row['is_user_defined'] == true ||
                   row['is_current'] == true ||
                   row['source'] == 'local-runtime' ||
                   row['source'] == 'virtual'))

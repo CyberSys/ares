@@ -11703,6 +11703,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Открывайте несколько чатов во вкладках или рядом друг с другом.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+
+  @override
   String get release_chat_unknown_model => 'неизвестно';
 
   @override

@@ -1842,8 +1842,8 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
   /// names or providers from the OpenAI-compatible API.
   Future<Map<String, dynamic>> getModelInfo() => _dashboard.getModelInfo();
 
-  Future<Map<String, dynamic>> getModelOptions() =>
-      _dashboard.getModelOptions();
+  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) =>
+      _dashboard.getModelOptions(explicitOnly: explicitOnly);
 
   Future<Map<String, dynamic>> getPortal() => _dashboard.getPortal();
   Future<Map<String, dynamic>> getAnalytics({int days = 30}) =>

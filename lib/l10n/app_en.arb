@@ -7518,6 +7518,16 @@
     "description": "NextGen More menu subtitle for the parallel chat workspace.",
     "placeholders": {}
   },
+  "ng_release_more_cli": "Hermes CLI",
+  "@ng_release_more_cli": {
+    "description": "NextGen More menu entry for the Hermes CLI terminal.",
+    "placeholders": {}
+  },
+  "ng_release_more_cli_subtitle": "Open a terminal and run hermes",
+  "@ng_release_more_cli_subtitle": {
+    "description": "NextGen More menu subtitle for the Hermes CLI terminal.",
+    "placeholders": {}
+  },
   "release_chat_unknown_model": "unknown",
   "@release_chat_unknown_model": {
     "description": "Fallback model name in the chat model picker's profile-default summary.",

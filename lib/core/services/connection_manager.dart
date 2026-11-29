@@ -2013,19 +2013,30 @@ class ApiClient {
 
   // API Server inventory uses its existing profile path prefix; legacy
   // Dashboard-compatible model routes additionally accept query/body profile.
-  String _modelEndpoint(String endpoint) => Uri(
-    path: 'api/model/$endpoint',
-    queryParameters: _gatewayProfile == null
-        ? null
-        : {'profile': _gatewayProfile},
-  ).toString();
+  String _modelEndpoint(String endpoint, {Map<String, String>? extraQuery}) {
+    final query = <String, String>{
+      if (_gatewayProfile != null) 'profile': _gatewayProfile,
+      ...?extraQuery,
+    };
+    return Uri(
+      path: 'api/model/$endpoint',
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+  }
 
   /// Legacy Dashboard-only profile metadata endpoint.
   Future<Map<String, dynamic>> getModelInfo() => apiGet(_modelEndpoint('info'));
 
   /// Model inventory exposed by both the Dashboard and API Server.
-  Future<Map<String, dynamic>> getModelOptions() =>
-      apiGet(_modelEndpoint('options'));
+  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) =>
+      apiGet(
+        _modelEndpoint(
+          'options',
+          extraQuery: explicitOnly
+              ? const {'explicit_only': '1', 'include_unconfigured': '0'}
+              : null,
+        ),
+      );
 
   /// Persists a model lock for one API Server session.
   Future<Map<String, dynamic>> setSessionModel({
@@ -4320,8 +4331,13 @@ class DashboardClient {
 
   Future<Map<String, dynamic>> getModelInfo() =>
       apiGet('model/info', queryParameters: _modelQuery());
-  Future<Map<String, dynamic>> getModelOptions() =>
-      apiGet('model/options', queryParameters: _modelQuery());
+  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) {
+    final base = _modelQuery();
+    final query = explicitOnly
+        ? <String, String>{...?base, 'explicit_only': '1'}
+        : base;
+    return apiGet('model/options', queryParameters: query);
+  }
   Map<String, String>? _portalQuery([int? days]) => {
     if (days != null) 'days': '$days',
     'profile': ?_gatewayProfile,

@@ -11716,6 +11716,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mehrere Chats in Tabs oder nebeneinander öffnen.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+
+  @override
   String get release_chat_unknown_model => 'unbekannt';
 
   @override

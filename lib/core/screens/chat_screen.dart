@@ -6205,7 +6205,7 @@ class _ChatScreenState extends State<ChatScreen>
       if (desktopGateway != null) {
         final results = await Future.wait([
           desktopGateway.getModelInfo(),
-          desktopGateway.getModelOptions(),
+          desktopGateway.getModelOptions(explicitOnly: true),
         ]);
         sessionOrModelInfo = results[0];
         modelOptions = results[1];
@@ -6215,11 +6215,11 @@ class _ChatScreenState extends State<ChatScreen>
         // would be a guaranteed 404. The API model inventory contains the
         // profile default needed to initialise the picker.
         sessionOrModelInfo = const {};
-        modelOptions = await _client.getModelOptions();
+        modelOptions = await _client.getModelOptions(explicitOnly: true);
       } else {
         final results = await Future.wait([
           _client.getSession(widget.session.id),
-          _client.getModelOptions(),
+          _client.getModelOptions(explicitOnly: true),
         ]);
         sessionOrModelInfo = results[0];
         modelOptions = results[1];
@@ -6350,8 +6350,9 @@ class _ChatScreenState extends State<ChatScreen>
     }
   }
 
-  /// Provider slugs the gateway reports as configured: user-defined
-  /// (custom_providers) entries plus the profile's current provider.
+  /// Provider slugs the gateway reports as configured: authenticated
+  /// built-in/canonical providers, user-defined (custom_providers) entries,
+  /// the profile's current provider, and local-runtime/virtual rows.
   /// Returns an empty set when the gateway exposes no such flags.
   Set<String> _configuredProviderSlugs(Map<String, dynamic> options) {
     final providers = options['providers'];
@@ -6363,11 +6364,12 @@ class _ChatScreenState extends State<ChatScreen>
           (rawProvider['slug'] ?? rawProvider['id'])?.toString().trim() ?? '';
       if (provider.isEmpty) continue;
       // Mirror the gateway's explicit-only semantics (hermes_cli/inventory.py
-      // _filter_explicit_provider_rows): managed local models are configured
-      // by existence and the MoA row only exists when the user opted in, so
-      // both stay even without a configured flag.
+      // _filter_explicit_provider_rows): authenticated canonical providers
+      // (nous, openrouter, etc.) have is_user_defined=false and
+      // is_current=false unless active, so check authenticated too.
       final source = rawProvider['source']?.toString();
-      if (rawProvider['is_user_defined'] == true ||
+      if (rawProvider['authenticated'] == true ||
+          rawProvider['is_user_defined'] == true ||
           rawProvider['is_current'] == true ||
           source == 'local-runtime' ||
           source == 'virtual') {

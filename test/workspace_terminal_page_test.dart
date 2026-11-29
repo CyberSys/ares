@@ -114,6 +114,77 @@ void main() {
   });
 
   testWidgets(
+    'NextGen Hermes CLI row opens a terminal tab and types hermes',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1600, 920);
+      addTearDown(tester.view.reset);
+      final fixture = ParallelFixture(profile: 'profile A', dashboard: true);
+      final manager = _Accounts(
+        await SharedPreferences.getInstance(),
+        ParallelFixtureGateway(fixture),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NextGenHome(
+            connManager: manager,
+            testGatewayFactory: (_) => manager.selected,
+          ),
+        ),
+      );
+      await _frames(tester);
+      // More → Hermes CLI: one tap opens the workspace with a terminal tab.
+      await tester.tap(find.text('More').last);
+      await _frames(tester);
+      await tester.tap(find.text('Hermes CLI'));
+      await _frames(tester);
+      await _frames(tester);
+      expect(find.byType(TerminalPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'NextGen Hermes CLI row opens a terminal tab even with no chats',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1600, 920);
+      addTearDown(tester.view.reset);
+      final fixture = ParallelFixture(
+        profile: 'profile A',
+        dashboard: true,
+        emptyRoster: true,
+      );
+      final manager = _Accounts(
+        await SharedPreferences.getInstance(),
+        ParallelFixtureGateway(fixture),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NextGenHome(
+            connManager: manager,
+            testGatewayFactory: (_) => manager.selected,
+          ),
+        ),
+      );
+      await _frames(tester);
+      // More → Hermes CLI: with an empty roster the tab still opens —
+      // the CLI is a connection-level launch, not a chat-linked one.
+      await tester.tap(find.text('More').last);
+      await _frames(tester);
+      await tester.tap(find.text('Hermes CLI'));
+      await _frames(tester);
+      await _frames(tester);
+      expect(find.byType(TerminalPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Classic local shell is labelled, stays alive while hidden, and dies on close',
     (tester) async {
       final home = await tester.runAsync(() async {

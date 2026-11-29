@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../models/connection.dart';
 import '../models/session.dart';
+import '../services/remote_workspace.dart' as remote;
 import '../render/contributions_page.dart';
 import '../render/render_scope.dart';
 import 'terminal_chat_link.dart';
@@ -23,12 +24,21 @@ class WorkspaceTarget {
     this.nextGen,
     this.current, [
     this.chatLink,
+    this.terminalCommand,
+    this.owner,
   ]);
   final SavedConnection connection;
   final Session? session;
   final bool nextGen;
   final bool Function() current;
   final TerminalChatLink? chatLink;
+  /// The Hermes CLI page sets this: the terminal page types the command and
+  /// then sends Enter once a shell is live.
+  final String? terminalCommand;
+  /// Connection-scoped workspace owner for a pane with no chat link (the
+  /// Hermes CLI page): routes gateway terminals the same way a chated
+  /// pane would, with no session attached.
+  final remote.RemoteWorkspaceOwner? owner;
 }
 
 typedef WorkspaceAvailability = String? Function(WorkspaceTarget);
@@ -163,6 +173,8 @@ final aresWorkspaceRegistry = WorkspaceRegistry(const [
     'Terminals',
     Icons.terminal,
     buildTerminalPage,
+    // The Hermes CLI launch opens this page with no chat attached.
+    requiresSession: false,
   ),
   WorkspacePage(
     'chat.details',

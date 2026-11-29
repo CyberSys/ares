@@ -37,6 +37,7 @@ import '../nextgen_preferences.dart';
 import '../theme/nextgen_theme.dart';
 import 'models_page.dart';
 import 'nextgen_scope.dart';
+import 'cli_page.dart';
 import 'parallel_workspace_page.dart';
 import 'projects_page.dart';
 import 'scheduled_page.dart';
@@ -56,7 +57,7 @@ CapabilityAdmin _capabilityAdmin(BuildContext context) {
   );
 }
 
-class NgMorePage extends StatelessWidget {
+class NgMorePage extends StatefulWidget {
   const NgMorePage({
     super.key,
     required this.onOpenSession,
@@ -65,6 +66,11 @@ class NgMorePage extends StatelessWidget {
   final ValueChanged<Session> onOpenSession;
   final ValueChanged<HermesProject>? onNewProjectChat;
 
+  @override
+  State<NgMorePage> createState() => _NgMorePageState();
+}
+
+class _NgMorePageState extends State<NgMorePage> {
   @override
   Widget build(BuildContext context) {
     final scope = NgScope.of(context);
@@ -77,6 +83,8 @@ class NgMorePage extends StatelessWidget {
   }
 
   Widget _menu(BuildContext context, NgScope scope, VoidCallback openParallel) {
+    final onOpenSession = widget.onOpenSession;
+    final onNewProjectChat = widget.onNewProjectChat;
     final conn = scope.connection;
     final workers = WorkspaceWorkersScreen.capture(
       scope.gateway.workspace,
@@ -106,6 +114,12 @@ class NgMorePage extends StatelessWidget {
                   title: ngL.ng_release_more_parallel_workspace,
                   subtitle: ngL.ng_release_more_parallel_workspace_subtitle,
                   onTap: openParallel,
+                ),
+                NgRow(
+                  icon: Icons.terminal,
+                  title: ngL.ng_release_more_cli,
+                  subtitle: ngL.ng_release_more_cli_subtitle,
+                  onTap: () => push(NgCliPage(gateway: scope.gateway)),
                 ),
                 NgRow(
                   icon: Icons.folder_outlined,

@@ -11290,6 +11290,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数のチャットをタブや横並びで開きます。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+
+  @override
   String get release_chat_unknown_model => '不明';
 
   @override

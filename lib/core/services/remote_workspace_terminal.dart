@@ -88,7 +88,9 @@ class GatewayTerminal {
     if (resume) await _bindAgain();
     await _guard(check, () async {
       await _target.verifySession();
-      if (_target.canonicalCwd == null) _fail(WorkspaceFailure.unbound);
+      final sessionless = _target.route.storedSessionId == null;
+      // Session-less CLI terminal: no stored cwd — the gateway picks its own.
+      final cwd = sessionless ? null : _target.canonicalCwd;
       if (_target._binding?.backend != null &&
           _target._binding!.backend != 'local') {
         _fail(WorkspaceFailure.unbound);
@@ -98,7 +100,7 @@ class GatewayTerminal {
       await _target.verifySession();
       final socket = await _target._owner._dashboard.openHostTerminal(
         profile: _target.effectiveProfile,
-        cwd: _target.canonicalCwd,
+        cwd: cwd,
         attach: _id,
         check: check,
       );
@@ -128,7 +130,7 @@ class GatewayTerminal {
                     !validHostTerminalId(m['terminalId'] as String) ||
                     m['reconnected'] != resume ||
                     (resume && m['terminalId'] != _id) ||
-                    m['cwd'] != _target.canonicalCwd ||
+                    (cwd != null && m['cwd'] != cwd) ||
                     m['shell'] is! String ||
                     (m['shell'] as String).isEmpty) {
                   _fail(WorkspaceFailure.mismatch);

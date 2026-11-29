@@ -11093,6 +11093,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_release_more_parallel_workspace_subtitle => '在标签页中或并排打开多个聊天。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+
+  @override
   String get release_chat_unknown_model => '未知';
 
   @override

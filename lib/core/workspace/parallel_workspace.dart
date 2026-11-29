@@ -169,7 +169,7 @@ class _WorkspaceState extends State<ParallelWorkspace> {
           _failed = true;
           _loading = false;
         });
-      }
+        }
     }
   }
 

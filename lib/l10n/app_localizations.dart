@@ -18974,6 +18974,18 @@ abstract class AppLocalizations {
   /// **'Open multiple chats in tabs or side by side.'**
   String get ng_release_more_parallel_workspace_subtitle;
 
+  /// NextGen More menu entry for the Hermes CLI terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes CLI'**
+  String get ng_release_more_cli;
+
+  /// NextGen More menu subtitle for the Hermes CLI terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a terminal and run hermes'**
+  String get ng_release_more_cli_subtitle;
+
   /// Fallback model name in the chat model picker's profile-default summary.
   ///
   /// In en, this message translates to:

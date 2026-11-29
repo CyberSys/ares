@@ -11296,6 +11296,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '여러 채팅을 탭이나 나란히 배치하여 엽니다.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'Open a terminal and run hermes';
+
+  @override
   String get release_chat_unknown_model => '알 수 없음';
 
   @override
