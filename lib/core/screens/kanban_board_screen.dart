@@ -3458,7 +3458,7 @@ class _KanbanTaskDetailSheetState extends State<_KanbanTaskDetailSheet> {
 
   Future<void> _uploadAttachment() async {
     try {
-      final picked = await FilePicker.platform.pickFiles(withData: true);
+      final picked = await FilePicker.pickFiles(withData: true);
       final file = picked?.files.firstOrNull;
       if (file == null || file.bytes == null || !mounted) return;
       final target = await widget.boundTarget();

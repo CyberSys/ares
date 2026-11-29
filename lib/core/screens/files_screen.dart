@@ -209,7 +209,7 @@ class _FilesScreenState extends State<FilesScreen> {
       if (saver != null) {
         await saver(download);
       } else {
-        final destination = await FilePicker.platform.saveFile(
+        final destination = await FilePicker.saveFile(
           dialogTitle: context.l10n.save_2(download.filename),
           fileName: download.filename,
           bytes: download.bytes,

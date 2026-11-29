@@ -45,7 +45,7 @@ Future<TranscriptExportOutcome> saveTranscriptExport(
     // file_picker writes the bytes itself on Windows and macOS; its Linux
     // dialog only returns the chosen path.
     final linux = defaultTargetPlatform == TargetPlatform.linux;
-    final path = await FilePicker.platform.saveFile(
+    final path = await FilePicker.saveFile(
       fileName: export.filename,
       bytes: linux ? null : bytes,
     );

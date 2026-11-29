@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
+import 'package:file_picker/src/platform/file_picker_method_channel.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride, TargetPlatform;
 import 'package:flutter/material.dart';
@@ -32,7 +34,7 @@ class _Files extends Fake implements RemoteFilesDataSource {
   }
 }
 
-class _Picker extends FilePicker {
+class _Picker extends FilePickerPlatform {
   final names = <String?>[];
   final payloads = <Uint8List?>[];
   final types = <FileType>[];
@@ -93,10 +95,10 @@ void main() {
   final png = image.encodePng(image.Image(width: 2, height: 2));
   setUp(() {
     picker = _Picker();
-    FilePicker.platform = picker;
+    FilePickerPlatform.instance = picker;
   });
   tearDown(() {
-    FilePicker.platform = FilePickerIO();
+    FilePickerPlatform.instance = MethodChannelFilePicker();
     debugDefaultTargetPlatformOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(AttachmentPdfDocument.channel, null);

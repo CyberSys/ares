@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
+import 'package:file_picker/src/platform/file_picker_method_channel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/presentation/petdex.dart';
@@ -41,7 +43,7 @@ Uint8List portrait({
   return jpeg ? img.encodeJpg(image) : img.encodePng(image);
 }
 
-class _Picker extends FilePicker {
+class _Picker extends FilePickerPlatform {
   _Picker(this.selection);
   final PlatformFile? selection;
   @override
@@ -51,10 +53,10 @@ class _Picker extends FilePicker {
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
     int compressionQuality = 0,
     bool allowMultiple = false,
     bool withData = false,
+    bool cancelUploadOnWindowBlur = true,
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,
@@ -91,10 +93,10 @@ void main() {
   test(
     'local picker streams only bounded input, including dishonest size declarations',
     () async {
-      addTearDown(() => FilePicker.platform = FilePickerIO());
-      FilePicker.platform = _Picker(null);
+      addTearDown(() => FilePickerPlatform.instance = MethodChannelFilePicker());
+      FilePickerPlatform.instance = _Picker(null);
       expect(await PetDraft.pick(), isNull);
-      FilePicker.platform = _Picker(
+      FilePickerPlatform.instance = _Picker(
         PlatformFile(
           name: 'oversize.png',
           size: PetDraft.maxFileBytes + 1,
@@ -104,7 +106,7 @@ void main() {
         ),
       );
       await expectLater(PetDraft.pick(), throwsFormatException);
-      FilePicker.platform = _Picker(
+      FilePickerPlatform.instance = _Picker(
         PlatformFile(
           name: 'too-long.png',
           size: 1,
@@ -117,7 +119,7 @@ void main() {
       await expectLater(PetDraft.pick(), throwsFormatException);
       final bytes = portrait();
       final parts = [bytes.sublist(0, 8), bytes.sublist(8)];
-      FilePicker.platform = _Picker(
+      FilePickerPlatform.instance = _Picker(
         PlatformFile(
           name: 'private-name.png',
           path: '/private/example',

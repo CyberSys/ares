@@ -12,7 +12,7 @@ Future<String?> saveProfileFile({
   required void Function() check,
 }) async {
   check();
-  final path = await FilePicker.platform.saveFile(
+  final path = await FilePicker.saveFile(
     dialogTitle: title,
     fileName: filename,
     bytes: Platform.isLinux ? null : bytes,
