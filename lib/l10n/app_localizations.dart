@@ -25685,6 +25685,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every model is hidden by your Model picker settings.'**
   String get model_picker_all_hidden;
+
+  /// Snackbar when a tapped notification names a saved connection that has since been removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This notification belongs to a connection that is no longer saved on this device.'**
+  String get notification_connection_missing;
 }
 
 class _AppLocalizationsDelegate

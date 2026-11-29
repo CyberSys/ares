@@ -14969,6 +14969,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get model_picker_all_hidden => '你的模型选择器设置隐藏了所有模型。';
+
+  @override
+  String get notification_connection_missing => '此通知属于一个已不再保存在此设备上的连接。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29936,6 +29939,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get model_picker_all_hidden => '你的模型选择器设置隐藏了所有模型。';
+
+  @override
+  String get notification_connection_missing => '此通知属于一个已不再保存在此设备上的连接。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -44911,4 +44917,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get model_picker_all_hidden => '你的模型選擇器設定隱藏了所有模型。';
+
+  @override
+  String get notification_connection_missing => '此通知屬於一個已不再儲存在此裝置上的連線。';
 }

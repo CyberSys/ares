@@ -15684,4 +15684,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'جميع النماذج مخفية بسبب إعدادات منتقي النماذج.';
+
+  @override
+  String get notification_connection_missing =>
+      'ينتمي هذا الإشعار إلى اتصال لم يعد محفوظًا على هذا الجهاز.';
 }

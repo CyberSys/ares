@@ -15910,4 +15910,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'Alle Modelle sind durch deine Einstellungen der Modellauswahl ausgeblendet.';
+
+  @override
+  String get notification_connection_missing =>
+      'Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist.';
 }

@@ -15878,4 +15878,8 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'Усі моделі приховано вашими налаштуваннями вибору моделі.';
+
+  @override
+  String get notification_connection_missing =>
+      'Це сповіщення належить до підключення, яке більше не збережено на цьому пристрої.';
 }

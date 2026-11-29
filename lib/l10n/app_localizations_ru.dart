@@ -15886,4 +15886,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'Все модели скрыты вашими настройками выбора модели.';
+
+  @override
+  String get notification_connection_missing =>
+      'Это уведомление относится к подключению, которое больше не сохранено на этом устройстве.';
 }

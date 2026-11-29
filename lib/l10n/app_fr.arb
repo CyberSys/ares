@@ -7331,5 +7331,6 @@
   "model_picker_load_failed": "Impossible de charger les fournisseurs : {error}",
   "model_picker_save_failed": "Impossible d’enregistrer les réglages du sélecteur de modèles.",
   "model_picker_no_providers": "Cette passerelle n’a déclaré aucun fournisseur.",
-  "model_picker_all_hidden": "Tous les modèles sont masqués par vos réglages du sélecteur de modèles."
+  "model_picker_all_hidden": "Tous les modèles sont masqués par vos réglages du sélecteur de modèles.",
+  "notification_connection_missing": "Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil."
 }

@@ -7331,5 +7331,6 @@
   "model_picker_load_failed": "Não foi possível carregar os fornecedores: {error}",
   "model_picker_save_failed": "Não foi possível guardar as definições do seletor de modelos.",
   "model_picker_no_providers": "Este gateway não indicou nenhum fornecedor.",
-  "model_picker_all_hidden": "Todos os modelos estão ocultos pelas suas definições do seletor de modelos."
+  "model_picker_all_hidden": "Todos os modelos estão ocultos pelas suas definições do seletor de modelos.",
+  "notification_connection_missing": "Esta notificação pertence a uma ligação que já não está guardada neste dispositivo."
 }

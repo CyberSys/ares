@@ -7331,5 +7331,6 @@
   "model_picker_load_failed": "プロバイダーを読み込めませんでした: {error}",
   "model_picker_save_failed": "モデル選択の設定を保存できませんでした。",
   "model_picker_no_providers": "このゲートウェイはプロバイダーを報告していません。",
-  "model_picker_all_hidden": "モデル選択の設定により、すべてのモデルが非表示になっています。"
+  "model_picker_all_hidden": "モデル選択の設定により、すべてのモデルが非表示になっています。",
+  "notification_connection_missing": "この通知は、このデバイスに保存されていない接続のものです。"
 }

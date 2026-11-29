@@ -15929,4 +15929,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'Todos los modelos están ocultos por tu configuración del selector de modelos.';
+
+  @override
+  String get notification_connection_missing =>
+      'Esta notificación pertenece a una conexión que ya no está guardada en este dispositivo.';
 }

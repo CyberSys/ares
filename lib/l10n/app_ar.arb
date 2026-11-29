@@ -8277,5 +8277,6 @@
   "model_picker_load_failed": "تعذّر تحميل المزوّدين: {error}",
   "model_picker_save_failed": "تعذّر حفظ إعدادات منتقي النماذج.",
   "model_picker_no_providers": "لم تُبلغ هذه البوابة عن أي مزوّد.",
-  "model_picker_all_hidden": "جميع النماذج مخفية بسبب إعدادات منتقي النماذج."
+  "model_picker_all_hidden": "جميع النماذج مخفية بسبب إعدادات منتقي النماذج.",
+  "notification_connection_missing": "ينتمي هذا الإشعار إلى اتصال لم يعد محفوظًا على هذا الجهاز."
 }

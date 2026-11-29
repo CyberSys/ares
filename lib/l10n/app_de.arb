@@ -7331,5 +7331,6 @@
   "model_picker_load_failed": "Anbieter konnten nicht geladen werden: {error}",
   "model_picker_save_failed": "Einstellungen der Modellauswahl konnten nicht gespeichert werden.",
   "model_picker_no_providers": "Dieses Gateway hat keine Anbieter gemeldet.",
-  "model_picker_all_hidden": "Alle Modelle sind durch deine Einstellungen der Modellauswahl ausgeblendet."
+  "model_picker_all_hidden": "Alle Modelle sind durch deine Einstellungen der Modellauswahl ausgeblendet.",
+  "notification_connection_missing": "Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist."
 }

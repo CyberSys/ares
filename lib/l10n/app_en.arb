@@ -12964,5 +12964,9 @@
   },
   "model_picker_save_failed": "Couldn't save model picker settings.",
   "model_picker_no_providers": "This gateway didn't report any providers.",
-  "model_picker_all_hidden": "Every model is hidden by your Model picker settings."
+  "model_picker_all_hidden": "Every model is hidden by your Model picker settings.",
+  "notification_connection_missing": "This notification belongs to a connection that is no longer saved on this device.",
+  "@notification_connection_missing": {
+    "description": "Snackbar when a tapped notification names a saved connection that has since been removed."
+  }
 }

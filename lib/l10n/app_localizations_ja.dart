@@ -15264,4 +15264,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get model_picker_all_hidden => 'モデル選択の設定により、すべてのモデルが非表示になっています。';
+
+  @override
+  String get notification_connection_missing => 'この通知は、このデバイスに保存されていない接続のものです。';
 }

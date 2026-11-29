@@ -15971,4 +15971,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'Tous les modèles sont masqués par vos réglages du sélecteur de modèles.';
+
+  @override
+  String get notification_connection_missing =>
+      'Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil.';
 }

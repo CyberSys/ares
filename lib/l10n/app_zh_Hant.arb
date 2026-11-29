@@ -8289,5 +8289,6 @@
   "model_picker_load_failed": "無法載入提供者：{error}",
   "model_picker_save_failed": "無法儲存模型選擇器設定。",
   "model_picker_no_providers": "此閘道未回報任何提供者。",
-  "model_picker_all_hidden": "你的模型選擇器設定隱藏了所有模型。"
+  "model_picker_all_hidden": "你的模型選擇器設定隱藏了所有模型。",
+  "notification_connection_missing": "此通知屬於一個已不再儲存在此裝置上的連線。"
 }

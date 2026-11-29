@@ -15927,6 +15927,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get model_picker_all_hidden =>
       'Todos os modelos estão ocultos pelas suas definições do seletor de modelos.';
+
+  @override
+  String get notification_connection_missing =>
+      'Esta notificação pertence a uma ligação que já não está guardada neste dispositivo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31826,4 +31830,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get model_picker_all_hidden =>
       'Todos os modelos estão ocultos pelas suas configurações do seletor de modelos.';
+
+  @override
+  String get notification_connection_missing =>
+      'Esta notificação pertence a uma conexão que não está mais salva neste dispositivo.';
 }

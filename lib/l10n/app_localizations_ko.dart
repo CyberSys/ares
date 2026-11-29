@@ -15270,4 +15270,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get model_picker_all_hidden => '모델 선택기 설정으로 모든 모델이 숨겨져 있습니다.';
+
+  @override
+  String get notification_connection_missing =>
+      '이 알림은 이 기기에 더 이상 저장되어 있지 않은 연결에 속해 있습니다.';
 }
