@@ -158,7 +158,9 @@ class _HostOperationsScreenState extends State<HostOperationsScreen> {
     final l = context.sharedL10n;
     final agreed = await _confirm(
       l.rel_ops_host_update,
-      l.rel_ops_host_update_confirmation('${widget.route.profile}'),
+      l.rel_ops_host_update_confirmation(
+        widget.route.profile ?? l.rel_ops_host_default_profile,
+      ),
     );
     if (!agreed) return;
     await _guard(() async {
@@ -257,7 +259,10 @@ class _HostOperationsScreenState extends State<HostOperationsScreen> {
     final l = context.sharedL10n;
     final agreed = await _confirm(
       l.rel_ops_host_reset,
-      l.rel_ops_host_reset_confirmation(targetName, '${widget.route.profile}'),
+      l.rel_ops_host_reset_confirmation(
+        targetName,
+        widget.route.profile ?? l.rel_ops_host_default_profile,
+      ),
     );
     if (!agreed) return;
     await _guard(() async {

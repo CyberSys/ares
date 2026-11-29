@@ -19,6 +19,7 @@ class FleetFixture {
   int rosterRequests = 0;
   String primary = 'local';
   String receipt = '0' * 32;
+  String receiptOutcome = 'success';
   bool mayUpdate = true;
   bool includeSsh = false;
   String sshHost = 'fixture.invalid';
@@ -271,7 +272,7 @@ class FleetFixture {
         'name': 'hermes-update',
         'receipt': {
           'action_id': receipt,
-          'outcome': 'success',
+          'outcome': receiptOutcome,
           'followups': [],
         },
       };

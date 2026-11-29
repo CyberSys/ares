@@ -12844,5 +12844,38 @@
   "settings_category_about": "About & help",
   "settings_reopen_chat": "Restore last chat when returning to a gateway",
   "settings_reopen_chat_hint": "Cold starts open the welcome screen. Links and notifications open the requested chat.",
-  "settings_danger": "Danger zone"
+  "settings_danger": "Danger zone",
+  "browser_vault_lock_source": "Lock {name}?",
+  "@browser_vault_lock_source": {
+    "description": "Browser Vault: confirmation before locking an unlocked password source. No password is asked.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "release_core_fleet_update_state_refused": "Update refused",
+  "@release_core_fleet_update_state_refused": {
+    "description": "Fleet update state: the host update receipt says the update was refused."
+  },
+  "git_review_discard_listed_title": "Discard the listed changes?",
+  "@git_review_discard_listed_title": {
+    "description": "Git review: title of the confirmation for discarding every listed file."
+  },
+  "git_review_discard_listed_body": "Only the files listed here are discarded: tracked files return to HEAD and listed untracked files are removed. Files that appear after this list was loaded are kept.",
+  "@git_review_discard_listed_body": {
+    "description": "Git review: body of the discard-listed confirmation; only the reviewed paths are touched."
+  },
+  "git_review_scope_changed": "The changed files no longer match the list you reviewed. The list has been refreshed; review it and try again.",
+  "@git_review_scope_changed": {
+    "description": "Git review: a whole-list action was refused because the changed files differ from the reviewed list."
+  },
+  "git_review_scope_folder": "This list includes a whole untracked folder whose files are not listed one by one. Stage or discard that folder on its own first.",
+  "@git_review_scope_folder": {
+    "description": "Git review: a whole-list action was refused because a row is an untracked folder."
+  },
+  "git_review_scope_incomplete": "Some changed files could not be shown, so actions on the whole list are unavailable. Act on files one at a time.",
+  "@git_review_scope_incomplete": {
+    "description": "Git review: a whole-list action was refused because some rows could not be shown."
+  }
 }

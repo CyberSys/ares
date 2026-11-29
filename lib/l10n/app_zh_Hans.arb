@@ -7281,5 +7281,12 @@
   "settings_category_about": "关于与帮助",
   "settings_reopen_chat": "返回网关时恢复上次聊天",
   "settings_reopen_chat_hint": "冷启动时打开欢迎页面。链接和通知会打开指定的聊天。",
-  "settings_danger": "危险操作"
+  "settings_danger": "危险操作",
+  "browser_vault_lock_source": "锁定 {name}？",
+  "release_core_fleet_update_state_refused": "更新被拒绝",
+  "git_review_discard_listed_title": "放弃列出的更改？",
+  "git_review_discard_listed_body": "只会放弃此处列出的文件：已跟踪的文件恢复到 HEAD，列出的未跟踪文件将被删除。加载此列表后出现的文件会保留。",
+  "git_review_scope_changed": "已更改的文件与您审阅的列表不再一致。列表已刷新，请审阅后重试。",
+  "git_review_scope_folder": "此列表包含一个完整的未跟踪文件夹，其中的文件未逐一列出。请先单独暂存或放弃该文件夹。",
+  "git_review_scope_incomplete": "部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。"
 }

@@ -15730,4 +15730,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settings_danger => 'Опасные действия';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'Заблокировать $name?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Обновление отклонено';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'Отменить перечисленные изменения?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Отменяются только перечисленные здесь файлы: отслеживаемые файлы возвращаются к HEAD, а перечисленные неотслеживаемые файлы удаляются. Файлы, появившиеся после загрузки этого списка, сохраняются.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Изменённые файлы больше не совпадают с просмотренным списком. Список обновлён; проверьте его и повторите попытку.';
+
+  @override
+  String get git_review_scope_folder =>
+      'В этом списке есть целая неотслеживаемая папка, файлы которой не перечислены по отдельности. Сначала проиндексируйте или отмените эту папку отдельно.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Некоторые изменённые файлы не удалось показать, поэтому действия со всем списком недоступны. Обрабатывайте файлы по одному.';
 }

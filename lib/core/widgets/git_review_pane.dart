@@ -99,6 +99,10 @@ class _GitReviewPaneState extends State<GitReviewPane> {
   String? _prUrl;
   var _ghReady = false;
   List<GitReviewFile> _files = const [];
+
+  /// The exact uncommitted list on screen. Whole-list actions act on these
+  /// rows only, after the gateway confirms they have not changed.
+  GitReviewList? _reviewed;
   List<GitWorktreeInfo> _trees = const [];
   List<GitBranchInfo> _branches = const [];
   List<GitBaseBranch> _bases = const [];
@@ -133,6 +137,7 @@ class _GitReviewPaneState extends State<GitReviewPane> {
       _baseline = widget.turnBaseline;
       _baselineCwd = null;
       _files = const [];
+      _reviewed = null;
       _diff = null;
       _message = null;
       _load();
@@ -193,6 +198,7 @@ class _GitReviewPaneState extends State<GitReviewPane> {
         _baseline = baseline;
         _baselineCwd = cwd;
         _files = list.files;
+        _reviewed = _scope == GitReviewScope.uncommitted ? list : null;
         _trees = trees.rows;
         _branches = branches.rows;
         _bases = bases.rows;
@@ -291,6 +297,12 @@ class _GitReviewPaneState extends State<GitReviewPane> {
       await run(target);
       if (!_owns(epoch)) return;
       await _load();
+    } on GitReviewScopeException catch (error) {
+      if (!_owns(epoch)) return;
+      // Show the list as it is now, then say why nothing was applied.
+      await _load();
+      if (!mounted) return;
+      setState(() => _message = _scopeWhy(error.reason));
     } on WorkspaceException catch (error) {
       if (!_owns(epoch)) return;
       setState(() {
@@ -331,7 +343,10 @@ class _GitReviewPaneState extends State<GitReviewPane> {
 
   @override
   Widget build(BuildContext context) {
-    final shipping = _scope == GitReviewScope.uncommitted && _files.isNotEmpty;
+    final shipping =
+        _scope == GitReviewScope.uncommitted &&
+        _files.isNotEmpty &&
+        _reviewed != null;
     return Material(
       child: SafeArea(
         child: ListView(
@@ -456,7 +471,9 @@ class _GitReviewPaneState extends State<GitReviewPane> {
                     key: const Key('git-stage-all'),
                     onPressed: _busy
                         ? null
-                        : () => _act((target) => target.gitStage()),
+                        : () => _act(
+                            (target) => target.gitStageReviewed(_reviewed!),
+                          ),
                     child: Text(
                       context.sharedL10n.release_core_git_review_pane_stage_all,
                     ),
@@ -466,18 +483,21 @@ class _GitReviewPaneState extends State<GitReviewPane> {
                     onPressed: _busy
                         ? null
                         : () async {
+                            final reviewed = _reviewed!;
                             final yes = await _confirm(
                               context
                                   .sharedL10n
-                                  .release_core_git_review_pane_discard_every_uncommitted_change,
-                              context
-                                  .sharedL10n
-                                  .release_core_git_review_pane_tracked_files_return_to_head_and_untracked_files,
+                                  .git_review_discard_listed_title,
+                              context.sharedL10n.git_review_discard_listed_body,
                               context
                                   .sharedL10n
                                   .release_core_git_review_pane_discard,
                             );
-                            if (yes) await _act((target) => target.gitRevert());
+                            if (yes) {
+                              await _act(
+                                (target) => target.gitRevertReviewed(reviewed),
+                              );
+                            }
                           },
                     child: Text(
                       context
@@ -611,7 +631,10 @@ class _GitReviewPaneState extends State<GitReviewPane> {
                     onPressed: _busy
                         ? null
                         : () => _act(
-                            (target) => target.gitCommit(message: _commit.text),
+                            (target) => target.gitCommitReviewed(
+                              _reviewed!,
+                              message: _commit.text,
+                            ),
                           ),
                     child: Text(
                       context.sharedL10n.release_core_git_review_pane_commit,
@@ -622,7 +645,8 @@ class _GitReviewPaneState extends State<GitReviewPane> {
                     onPressed: _busy
                         ? null
                         : () => _act(
-                            (target) => target.gitCommit(
+                            (target) => target.gitCommitReviewed(
+                              _reviewed!,
                               message: _commit.text,
                               push: true,
                             ),
@@ -919,4 +943,11 @@ String Function(AppLocalizations) _why(WorkspaceException error) =>
         l10n.release_core_git_review_pane_git_review_requires_the_gateway_transport,
       WorkspaceFailure.unavailable =>
         l10n.release_core_git_review_pane_the_git_operation_did_not_complete,
+    };
+
+String Function(AppLocalizations) _scopeWhy(GitReviewScopeFailure reason) =>
+    (l10n) => switch (reason) {
+      GitReviewScopeFailure.changed => l10n.git_review_scope_changed,
+      GitReviewScopeFailure.untrackedFolder => l10n.git_review_scope_folder,
+      GitReviewScopeFailure.incomplete => l10n.git_review_scope_incomplete,
     };

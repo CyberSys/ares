@@ -15772,4 +15772,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zona de peligro';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '¿Bloquear $name?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused =>
+      'Actualización rechazada';
+
+  @override
+  String get git_review_discard_listed_title =>
+      '¿Descartar los cambios de la lista?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Solo se descartan los archivos de esta lista: los archivos con seguimiento vuelven a HEAD y se eliminan los archivos sin seguimiento de la lista. Los archivos que aparezcan después de cargar esta lista se conservan.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Los archivos modificados ya no coinciden con la lista que revisaste. La lista se ha actualizado; revísala e inténtalo de nuevo.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Esta lista incluye una carpeta entera sin seguimiento cuyos archivos no se muestran uno a uno. Prepara o descarta esa carpeta por separado primero.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'No se pudieron mostrar algunos archivos modificados, así que las acciones sobre toda la lista no están disponibles. Actúa sobre los archivos uno a uno.';
 }

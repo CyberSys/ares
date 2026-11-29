@@ -7281,5 +7281,12 @@
   "settings_category_about": "Sobre e ajuda",
   "settings_reopen_chat": "Restaurar a última conversa ao voltar a um gateway",
   "settings_reopen_chat_hint": "Uma inicialização a frio abre a tela de boas-vindas. Links e notificações abrem a conversa solicitada.",
-  "settings_danger": "Zona de perigo"
+  "settings_danger": "Zona de perigo",
+  "browser_vault_lock_source": "Bloquear {name}?",
+  "release_core_fleet_update_state_refused": "Atualização recusada",
+  "git_review_discard_listed_title": "Descartar as alterações listadas?",
+  "git_review_discard_listed_body": "Apenas os arquivos listados aqui são descartados: os arquivos rastreados voltam ao HEAD e os arquivos não rastreados listados são removidos. Arquivos que aparecerem depois que esta lista foi carregada são mantidos.",
+  "git_review_scope_changed": "Os arquivos alterados não correspondem mais à lista que você revisou. A lista foi atualizada; revise-a e tente novamente.",
+  "git_review_scope_folder": "Esta lista inclui uma pasta inteira não rastreada cujos arquivos não são listados um a um. Prepare ou descarte essa pasta separadamente primeiro.",
+  "git_review_scope_incomplete": "Não foi possível mostrar alguns arquivos alterados, então as ações na lista inteira estão indisponíveis. Aja sobre os arquivos um de cada vez."
 }

@@ -15122,4 +15122,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settings_danger => '위험 구역';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '$name을(를) 잠글까요?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '업데이트가 거부됨';
+
+  @override
+  String get git_review_discard_listed_title => '목록의 변경 사항을 삭제할까요?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '여기에 나열된 파일만 삭제됩니다. 추적 중인 파일은 HEAD로 되돌아가고 목록의 추적되지 않은 파일은 제거됩니다. 이 목록을 불러온 뒤 생긴 파일은 유지됩니다.';
+
+  @override
+  String get git_review_scope_changed =>
+      '변경된 파일이 검토한 목록과 더 이상 일치하지 않습니다. 목록을 새로 고쳤습니다. 검토한 뒤 다시 시도하세요.';
+
+  @override
+  String get git_review_scope_folder =>
+      '이 목록에는 파일이 하나씩 나열되지 않는 추적되지 않은 폴더 전체가 포함되어 있습니다. 먼저 해당 폴더만 따로 스테이징하거나 삭제하세요.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '일부 변경된 파일을 표시할 수 없어 전체 목록에 대한 작업을 사용할 수 없습니다. 파일을 하나씩 처리하세요.';
 }

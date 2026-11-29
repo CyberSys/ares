@@ -15753,4 +15753,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_danger => 'Gefahrenbereich';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '$name sperren?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Update abgelehnt';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'Aufgelistete Änderungen verwerfen?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Nur die hier aufgelisteten Dateien werden verworfen: Versionierte Dateien kehren zu HEAD zurück und aufgelistete unversionierte Dateien werden entfernt. Dateien, die nach dem Laden dieser Liste erscheinen, bleiben erhalten.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Die geänderten Dateien stimmen nicht mehr mit der geprüften Liste überein. Die Liste wurde aktualisiert; prüfe sie und versuche es erneut.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Diese Liste enthält einen ganzen unversionierten Ordner, dessen Dateien nicht einzeln aufgeführt sind. Stage oder verwirf diesen Ordner zuerst einzeln.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Einige geänderte Dateien konnten nicht angezeigt werden, daher sind Aktionen für die ganze Liste nicht verfügbar. Bearbeite die Dateien einzeln.';
 }

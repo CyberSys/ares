@@ -15116,4 +15116,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_danger => '重要な操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '$name をロックしますか？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新が拒否されました';
+
+  @override
+  String get git_review_discard_listed_title => '一覧の変更を破棄しますか？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'ここに一覧表示されたファイルのみ破棄されます。追跡中のファイルは HEAD に戻り、一覧にある未追跡ファイルは削除されます。この一覧の読み込み後に現れたファイルは保持されます。';
+
+  @override
+  String get git_review_scope_changed =>
+      '変更されたファイルが確認した一覧と一致しなくなりました。一覧を更新しました。確認してからもう一度お試しください。';
+
+  @override
+  String get git_review_scope_folder =>
+      'この一覧には、ファイルが個別に表示されない未追跡フォルダー全体が含まれています。先にそのフォルダーだけをステージまたは破棄してください。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '一部の変更ファイルを表示できなかったため、一覧全体への操作は使用できません。ファイルを 1 つずつ操作してください。';
 }
