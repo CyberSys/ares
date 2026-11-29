@@ -93,7 +93,7 @@ class _BundleState extends State<ProfileBundleScreen> {
   }
 
   Future<void> selectLocal() async {
-    final pick = await FilePicker.platform.pickFiles(
+    final pick = await FilePicker.pickFiles(
       withReadStream: true,
       withData: false,
     );

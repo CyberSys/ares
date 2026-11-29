@@ -1352,7 +1352,7 @@ class _NgChatViewState extends State<NgChatView>
             if (_slotsLeft <= 0 || !mounted) break;
           }
         case 'files':
-          final result = await FilePicker.platform.pickFiles(
+          final result = await FilePicker.pickFiles(
             type: FileType.any,
             allowMultiple: true,
             withData: false,

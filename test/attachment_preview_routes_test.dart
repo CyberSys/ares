@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
+import 'package:file_picker/src/platform/file_picker_method_channel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,7 +101,7 @@ class _Assets implements ChatAssetsDataSource {
   );
 }
 
-class _Picker extends FilePicker {
+class _Picker extends FilePickerPlatform {
   final names = <String?>[];
   final payloads = <Uint8List?>[];
 
@@ -198,7 +200,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({'verbose_mode': false});
-    FilePicker.platform = picker = _Picker();
+    FilePickerPlatform.instance = picker = _Picker();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/image_picker'),
@@ -206,7 +208,7 @@ void main() {
         );
   });
   tearDown(() {
-    FilePicker.platform = FilePickerIO();
+    FilePickerPlatform.instance = MethodChannelFilePicker();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/image_picker'),

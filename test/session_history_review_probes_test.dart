@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,7 +90,7 @@ class _Paths extends PathProviderPlatform {
   Future<String?> getTemporaryPath() async => dir.path;
 }
 
-class _SavePicker extends FilePicker {
+class _SavePicker extends FilePickerPlatform {
   final saves = <({String? fileName, Uint8List? bytes})>[];
   String? answer;
 
@@ -405,7 +406,7 @@ void main() {
             .setMockMethodCallHandler(channel, null),
       );
       final picker = _SavePicker();
-      FilePicker.platform = picker;
+      FilePickerPlatform.instance = picker;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;

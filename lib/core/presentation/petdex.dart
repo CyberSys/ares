@@ -31,7 +31,7 @@ final class PetDraft {
   static const maxImagePixels = 8 * 1024 * 1024;
 
   static Future<PetDraft?> pick() async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['png', 'jpg', 'jpeg'],
       allowMultiple: false,

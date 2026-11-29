@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:archive/archive.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:hermes_android/core/screens/profile_bundle_screen.dart';
 import 'package:hermes_android/core/services/portable_profile_bundle.dart';
@@ -615,15 +615,15 @@ void main() {
       final dir = Directory.systemTemp.createTempSync('profile-bundle-');
       addTearDown(() => dir.deleteSync(recursive: true));
       final saved = File('${dir.path}/reviewed.tar.gz');
-      FilePicker? previous;
+      FilePickerPlatform? previous;
       try {
-        previous = FilePicker.platform;
+        previous = FilePickerPlatform.instance;
       } on Object {
         previous = null;
       }
-      FilePicker.platform = ProfileBundlePicker(saved);
+      FilePickerPlatform.instance = ProfileBundlePicker(saved);
       addTearDown(() {
-        if (previous != null) FilePicker.platform = previous;
+        if (previous != null) FilePickerPlatform.instance = previous;
       });
       const archive = '/private/profile-exports/qa-20261125-120000.tar.gz';
       final foreign = jsonEncode({
@@ -762,15 +762,15 @@ void main() {
             ),
           ),
         );
-        FilePicker? previous;
+        FilePickerPlatform? previous;
         try {
-          previous = FilePicker.platform;
+          previous = FilePickerPlatform.instance;
         } on Object {
           previous = null;
         }
-        FilePicker.platform = ProfileBundlePicker(incoming);
+        FilePickerPlatform.instance = ProfileBundlePicker(incoming);
         addTearDown(() {
-          if (previous != null) FilePicker.platform = previous;
+          if (previous != null) FilePickerPlatform.instance = previous;
         });
         Object? reviewed;
         const staged =

@@ -49,7 +49,7 @@ dependencies:
   path_provider: ^2.1.6
   image: 4.9.2
   image_picker: ^1.2.4
-  file_picker: 10.3.3
+  file_picker: 11.0.3
   # Composer intake: files dropped from the OS and images pasted from the
   # clipboard on desktop. Both Apache-2.0 (MixinNetwork/flutter-plugins);
   # desktop_drop 0.9 needs Flutter 3.47.

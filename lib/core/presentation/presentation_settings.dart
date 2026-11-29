@@ -215,7 +215,7 @@ class _PresentationSettingsPanelState extends State<PresentationSettingsPanel> {
       if (file == null) return null;
       return ImportedThemeParser.parse(file.name, file.bytes);
     }
-    final picked = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['vsix', 'json', 'jsonc'],
       withData: false,
