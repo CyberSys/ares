@@ -259,7 +259,7 @@ const botAvatarMaxBytes = 15000000;
 /// picker hands back a path, not the bytes, so a file over the limit is
 /// refused before anything is read.
 Future<String?> pickBotAvatarImage() async {
-  final picked = await FilePicker.platform.pickFiles(
+  final picked = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp', 'gif'],
     withData: false,

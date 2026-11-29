@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +100,7 @@ class _Paths extends PathProviderPlatform {
   Future<String?> getTemporaryPath() async => dir.path;
 }
 
-class _Picker extends FilePicker {
+class _Picker extends FilePickerPlatform {
   _Picker(this.files, {this.gate});
   final List<PlatformFile> files;
   final Completer<void>? gate;
@@ -111,10 +112,10 @@ class _Picker extends FilePicker {
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
     int compressionQuality = 0,
     bool allowMultiple = false,
     bool withData = false,
+    bool cancelUploadOnWindowBlur = true,
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,
@@ -230,7 +231,7 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.textInput, null);
     PathProviderPlatform.instance = previousPaths;
     debugClipboardAttachmentReader = null;
-    FilePicker.platform = _Picker(const []);
+    FilePickerPlatform.instance = _Picker(const []);
     try {
       root.deleteSync(recursive: true);
     } catch (_) {}
@@ -475,7 +476,7 @@ void main() {
         for (final n in ['pa.txt', 'pb.txt'])
           (File('${root.path}/$n')..writeAsStringSync(n)),
       ];
-      FilePicker.platform = _Picker([
+      FilePickerPlatform.instance = _Picker([
         for (final f in picked)
           PlatformFile(name: f.uri.pathSegments.last, size: 2, path: f.path),
       ], gate: gate);
@@ -504,7 +505,7 @@ void main() {
       for (final n in ['qa.txt', 'qb.txt', 'qc.txt'])
         (File('${root.path}/$n')..writeAsStringSync(n)),
     ];
-    FilePicker.platform = _Picker([
+    FilePickerPlatform.instance = _Picker([
       for (final f in picked)
         PlatformFile(name: f.uri.pathSegments.last, size: 2, path: f.path),
     ]);
@@ -672,7 +673,7 @@ void main() {
     );
     final pasted = File('${root.path}/clip.txt')..writeAsStringSync('c');
     clip = ClipboardAttachment(files: [pasted.path]);
-    FilePicker.platform = _Picker([
+    FilePickerPlatform.instance = _Picker([
       PlatformFile(name: 'clip.txt', size: 1, path: pasted.path),
     ]);
     await tester.showKeyboard(find.byKey(_fieldKey));

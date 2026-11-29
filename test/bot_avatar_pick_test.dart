@@ -6,12 +6,13 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/bot_profile_forms.dart';
 
 /// The device's file picker: records how it was asked, answers [file].
-class _Picker extends FilePicker {
+class _Picker extends FilePickerPlatform {
   _Picker(this.file);
   final PlatformFile? file;
   final withData = <bool>[];
@@ -23,10 +24,10 @@ class _Picker extends FilePicker {
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
     int compressionQuality = 0,
     bool allowMultiple = false,
     bool withData = false,
+    bool cancelUploadOnWindowBlur = true,
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,
@@ -69,7 +70,7 @@ void main() {
           path: file.path,
         ),
       );
-      FilePicker.platform = picker;
+      FilePickerPlatform.instance = picker;
       final avatar = await pickBotAvatarImage();
       expect(picker.withData, [false]);
       expect(avatar, startsWith('data:image/png;base64,'));
@@ -87,7 +88,7 @@ void main() {
       // Unreadable: reading it would fail differently from the size check.
       await Process.run('chmod', ['000', file.path]);
       addTearDown(() => Process.runSync('chmod', ['600', file.path]));
-      FilePicker.platform = _Picker(
+      FilePickerPlatform.instance = _Picker(
         PlatformFile(name: 'huge.png', size: 0, path: file.path),
       );
       await expectLater(
@@ -101,7 +102,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      FilePicker.platform = _Picker(
+      FilePickerPlatform.instance = _Picker(
         PlatformFile(
           name: 'huge.png',
           size: 20000000,
@@ -119,7 +120,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      FilePicker.platform = _Picker(
+      FilePickerPlatform.instance = _Picker(
         PlatformFile(name: 'huge.png', size: 0, bytes: Uint8List(15000001)),
       );
       await expectLater(
@@ -131,7 +132,7 @@ void main() {
 
   testWidgets('nothing picked: nothing read', (tester) async {
     await tester.runAsync(() async {
-      FilePicker.platform = _Picker(null);
+      FilePickerPlatform.instance = _Picker(null);
       expect(await pickBotAvatarImage(), isNull);
     });
   });

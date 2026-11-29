@@ -2839,7 +2839,7 @@ class _AddDialogState extends State<_AddDialog> {
   Future<List<PlatformFile>> _pickCertificateFiles() async {
     final filterByExtension = _pickerFiltersByExtension;
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: filterByExtension ? FileType.custom : FileType.any,
         allowedExtensions: filterByExtension
             ? _certificatePickerExtensions

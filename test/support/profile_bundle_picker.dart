@@ -2,10 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 
 /// Substitutes only the native choose/save dialog. The reviewed bytes are the
 /// real archive the screen encoded; the dialog itself is not under test.
-class ProfileBundlePicker extends FilePicker {
+class ProfileBundlePicker extends FilePickerPlatform {
   ProfileBundlePicker(this.file);
   final File file;
 
@@ -16,10 +17,10 @@ class ProfileBundlePicker extends FilePicker {
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
     int compressionQuality = 0,
     bool allowMultiple = false,
     bool withData = false,
+    bool cancelUploadOnWindowBlur = true,
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,

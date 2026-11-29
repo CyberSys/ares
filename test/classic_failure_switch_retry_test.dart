@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -194,7 +195,7 @@ class _Paths extends PathProviderPlatform {
   Future<String?> getTemporaryPath() async => dir.path;
 }
 
-class _Picker extends FilePicker {
+class _Picker extends FilePickerPlatform {
   _Picker(this.files, {this.gate});
   final List<PlatformFile> files;
   final Completer<void>? gate;
@@ -205,10 +206,10 @@ class _Picker extends FilePicker {
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
     int compressionQuality = 0,
     bool allowMultiple = false,
     bool withData = false,
+    bool cancelUploadOnWindowBlur = true,
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,
@@ -819,11 +820,11 @@ void main() {
         for (final n in ['pa.txt', 'pb.txt'])
           (File('${root.path}/$n')..writeAsStringSync(n)),
       ];
-      FilePicker.platform = _Picker([
+      FilePickerPlatform.instance = _Picker([
         for (final f in picked)
           PlatformFile(name: f.uri.pathSegments.last, size: 2, path: f.path),
       ], gate: gate);
-      addTearDown(() => FilePicker.platform = _Picker(const []));
+      addTearDown(() => FilePickerPlatform.instance = _Picker(const []));
       final drop = make(1, 'drop');
       if (order == 'drop-first') target().onFiles(drop);
       await tester.tap(find.byTooltip('Attach image or file'));

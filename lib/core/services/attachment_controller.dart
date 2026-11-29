@@ -241,7 +241,7 @@ class AttachmentController extends ChangeNotifier {
       }
       // file_picker 10.3.3 writes these bytes (including on mobile). It is NOT
       // just a destination-path picker, and a null destination means Cancel.
-      final destination = await FilePicker.platform.saveFile(
+      final destination = await FilePicker.saveFile(
         dialogTitle: dialogTitle,
         fileName: ref.filename,
         type: FileType.any,
