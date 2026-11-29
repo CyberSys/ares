@@ -9,6 +9,7 @@
 #include "flutter_window.h"
 #include "utils.h"
 #include "toast_identity.h"
+#include "toast_registration.h"
 #include "launch_role.h"
 #include <roapi.h>
 
@@ -102,6 +103,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // builds get their identity from the package manifest instead.
   if (!HasPackageIdentity()) {
     ::SetCurrentProcessExplicitAppUserModelID(L"com.hermesagent.ares");
+    // Toast identity and click handler for this copy, so notifications work
+    // without the installer's shortcut (portable, moved or re-extracted).
+    if (!pet_child) ares::toast::EnsureDirectIdentity();
   }
 
   flutter::DartProject project(L"data");

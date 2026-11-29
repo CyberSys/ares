@@ -926,7 +926,8 @@ What is specific to Windows:
   the same controls as on the other platforms; Windows plays the chosen
   completion sound as a Windows notification sound.
   Turn notifications on or off in Windows **Settings → System → Notifications**.
-  Use an installed build: a loose copy does not own the installer's click handler.
+  Installed, portable and MSIX builds all post toasts: an unpackaged copy
+  registers its own per-user notification identity when it starts.
   [Native verification and remaining gates](docs/windows-notifications.md).
 - **Android-only settings** (mobile push and background work) are hidden.
 

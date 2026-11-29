@@ -80,6 +80,10 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "AppxManifest.xml,AppxBloc
 Root: HKCU; Subkey: "Software\Classes\ares-notification"; ValueType: string; ValueData: "URL:Ares notification"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\ares-notification"; ValueName: "URL Protocol"; ValueType: string; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\ares-notification\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+; Toast sender identity without depending on the Start menu shortcut (the
+; runner also registers it at startup for portable or moved copies).
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\com.hermesagent.ares"; ValueType: string; ValueName: "DisplayName"; ValueData: "{#MyAppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\com.hermesagent.ares"; ValueType: string; ValueName: "IconUri"; ValueData: "{app}\ares_notification.png"
 ; hermes:// links: the runner accepts the whole link as the sole argument,
 ; forwards it to the running primary window (the toast ticket's single-instance
 ; path, no second activator) and Dart's router validates it. A link can
