@@ -12844,5 +12844,54 @@
   "settings_category_about": "About & help",
   "settings_reopen_chat": "Restore last chat when returning to a gateway",
   "settings_reopen_chat_hint": "Cold starts open the welcome screen. Links and notifications open the requested chat.",
-  "settings_danger": "Danger zone"
+  "settings_danger": "Danger zone",
+  "model_picker_settings_title": "Model picker",
+  "model_picker_settings_subtitle": "Choose which providers and models the model pickers show",
+  "model_picker_automatic": "Automatic",
+  "model_picker_show": "Show",
+  "model_picker_hide": "Hide",
+  "model_picker_explain_confirmed": "Automatic shows the providers this gateway reports as configured for this profile.",
+  "model_picker_explain_unconfirmed": "This server doesn't confirm which providers you configured, so Automatic shows only custom, local and current providers. Choose Show for any other provider you use.",
+  "model_picker_pinned_note": "The model a chat is using always stays in its picker.",
+  "model_picker_hint_configured": "Configured",
+  "model_picker_hint_custom": "Custom endpoint",
+  "model_picker_hint_current": "Current provider",
+  "model_picker_hint_local": "Local models",
+  "model_picker_hint_routing": "Routing mode",
+  "model_picker_hint_unconfirmed": "Credentials found, not confirmed as configured",
+  "model_picker_hint_not_signed_in": "Not signed in",
+  "model_picker_model_count": "Models: {count}",
+  "@model_picker_model_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "model_picker_auto_shown": "Automatic: shown",
+  "model_picker_auto_hidden": "Automatic: hidden",
+  "model_picker_choose_models": "Choose models",
+  "model_picker_hidden_count": "Hidden: {count}",
+  "@model_picker_hidden_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "model_picker_provider_hidden_note": "This provider is hidden, so none of its models appear in the pickers.",
+  "model_picker_missing_title": "No longer reported by this gateway",
+  "model_picker_forget": "Forget",
+  "model_picker_reset": "Reset all to Automatic",
+  "model_picker_load_failed": "Couldn't load providers: {error}",
+  "@model_picker_load_failed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "model_picker_save_failed": "Couldn't save model picker settings.",
+  "model_picker_no_providers": "This gateway didn't report any providers.",
+  "model_picker_all_hidden": "Every model is hidden by your Model picker settings."
 }

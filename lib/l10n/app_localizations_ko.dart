@@ -15122,4 +15122,97 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settings_danger => '위험 구역';
+
+  @override
+  String get model_picker_settings_title => '모델 선택기';
+
+  @override
+  String get model_picker_settings_subtitle => '모델 선택기에 표시할 공급자와 모델을 선택합니다';
+
+  @override
+  String get model_picker_automatic => '자동';
+
+  @override
+  String get model_picker_show => '표시';
+
+  @override
+  String get model_picker_hide => '숨기기';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      '자동은 이 게이트웨이가 이 프로필에 구성되었다고 보고한 공급자를 표시합니다.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '이 서버는 어떤 공급자를 구성했는지 확인해 주지 않으므로 자동은 사용자 지정, 로컬 및 현재 공급자만 표시합니다. 사용하는 다른 공급자는 표시를 선택하세요.';
+
+  @override
+  String get model_picker_pinned_note => '채팅에서 사용 중인 모델은 항상 선택기에 남아 있습니다.';
+
+  @override
+  String get model_picker_hint_configured => '구성됨';
+
+  @override
+  String get model_picker_hint_custom => '사용자 지정 엔드포인트';
+
+  @override
+  String get model_picker_hint_current => '현재 공급자';
+
+  @override
+  String get model_picker_hint_local => '로컬 모델';
+
+  @override
+  String get model_picker_hint_routing => '라우팅 모드';
+
+  @override
+  String get model_picker_hint_unconfirmed => '자격 증명 발견, 구성 여부 확인 안 됨';
+
+  @override
+  String get model_picker_hint_not_signed_in => '로그인 안 됨';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '모델: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '자동: 표시됨';
+
+  @override
+  String get model_picker_auto_hidden => '자동: 숨김';
+
+  @override
+  String get model_picker_choose_models => '모델 선택';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '숨김: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      '이 공급자는 숨겨져 있어 모델이 선택기에 나타나지 않습니다.';
+
+  @override
+  String get model_picker_missing_title => '이 게이트웨이에서 더 이상 보고되지 않음';
+
+  @override
+  String get model_picker_forget => '삭제';
+
+  @override
+  String get model_picker_reset => '모두 자동으로 재설정';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '공급자를 불러올 수 없습니다: $error';
+  }
+
+  @override
+  String get model_picker_save_failed => '모델 선택기 설정을 저장할 수 없습니다.';
+
+  @override
+  String get model_picker_no_providers => '이 게이트웨이가 보고한 공급자가 없습니다.';
+
+  @override
+  String get model_picker_all_hidden => '모델 선택기 설정으로 모든 모델이 숨겨져 있습니다.';
 }

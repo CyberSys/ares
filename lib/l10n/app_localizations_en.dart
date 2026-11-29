@@ -15545,4 +15545,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_danger => 'Danger zone';
+
+  @override
+  String get model_picker_settings_title => 'Model picker';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Choose which providers and models the model pickers show';
+
+  @override
+  String get model_picker_automatic => 'Automatic';
+
+  @override
+  String get model_picker_show => 'Show';
+
+  @override
+  String get model_picker_hide => 'Hide';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'Automatic shows the providers this gateway reports as configured for this profile.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'This server doesn\'t confirm which providers you configured, so Automatic shows only custom, local and current providers. Choose Show for any other provider you use.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'The model a chat is using always stays in its picker.';
+
+  @override
+  String get model_picker_hint_configured => 'Configured';
+
+  @override
+  String get model_picker_hint_custom => 'Custom endpoint';
+
+  @override
+  String get model_picker_hint_current => 'Current provider';
+
+  @override
+  String get model_picker_hint_local => 'Local models';
+
+  @override
+  String get model_picker_hint_routing => 'Routing mode';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Credentials found, not confirmed as configured';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Not signed in';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Models: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Automatic: shown';
+
+  @override
+  String get model_picker_auto_hidden => 'Automatic: hidden';
+
+  @override
+  String get model_picker_choose_models => 'Choose models';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Hidden: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'This provider is hidden, so none of its models appear in the pickers.';
+
+  @override
+  String get model_picker_missing_title => 'No longer reported by this gateway';
+
+  @override
+  String get model_picker_forget => 'Forget';
+
+  @override
+  String get model_picker_reset => 'Reset all to Automatic';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'Couldn\'t load providers: $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'Couldn\'t save model picker settings.';
+
+  @override
+  String get model_picker_no_providers =>
+      'This gateway didn\'t report any providers.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Every model is hidden by your Model picker settings.';
 }

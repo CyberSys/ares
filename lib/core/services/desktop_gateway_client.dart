@@ -1845,6 +1845,10 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
   Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) =>
       _dashboard.getModelOptions(explicitOnly: explicitOnly);
 
+  /// See [DashboardClient.confirmsExplicitModelOptions].
+  Future<bool> confirmsExplicitModelOptions() =>
+      _dashboard.confirmsExplicitModelOptions();
+
   Future<Map<String, dynamic>> getPortal() => _dashboard.getPortal();
   Future<Map<String, dynamic>> getAnalytics({int days = 30}) =>
       _dashboard.getAnalytics(days: days);

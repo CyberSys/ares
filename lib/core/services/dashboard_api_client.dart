@@ -676,6 +676,10 @@ class DashboardApiClient extends ApiClient {
       dashboard.getModelOptions(explicitOnly: explicitOnly);
 
   @override
+  Future<bool> confirmsExplicitModelOptions() =>
+      dashboard.confirmsExplicitModelOptions();
+
+  @override
   Future<Map<String, dynamic>> setSessionModel({
     required String sessionId,
     required String provider,

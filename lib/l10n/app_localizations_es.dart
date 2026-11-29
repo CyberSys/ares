@@ -15772,4 +15772,103 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zona de peligro';
+
+  @override
+  String get model_picker_settings_title => 'Selector de modelos';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Elige qué proveedores y modelos muestran los selectores de modelos';
+
+  @override
+  String get model_picker_automatic => 'Automático';
+
+  @override
+  String get model_picker_show => 'Mostrar';
+
+  @override
+  String get model_picker_hide => 'Ocultar';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'Automático muestra los proveedores que este gateway indica como configurados para este perfil.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'Este servidor no confirma qué proveedores configuraste, así que Automático solo muestra los proveedores personalizados, locales y el actual. Elige Mostrar para cualquier otro proveedor que uses.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'El modelo que usa un chat siempre permanece en su selector.';
+
+  @override
+  String get model_picker_hint_configured => 'Configurado';
+
+  @override
+  String get model_picker_hint_custom => 'Endpoint personalizado';
+
+  @override
+  String get model_picker_hint_current => 'Proveedor actual';
+
+  @override
+  String get model_picker_hint_local => 'Modelos locales';
+
+  @override
+  String get model_picker_hint_routing => 'Modo de enrutamiento';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Credenciales encontradas, configuración no confirmada';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Sin sesión iniciada';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Modelos: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Automático: visible';
+
+  @override
+  String get model_picker_auto_hidden => 'Automático: oculto';
+
+  @override
+  String get model_picker_choose_models => 'Elegir modelos';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Ocultos: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'Este proveedor está oculto, así que ninguno de sus modelos aparece en los selectores.';
+
+  @override
+  String get model_picker_missing_title => 'Este gateway ya no lo indica';
+
+  @override
+  String get model_picker_forget => 'Olvidar';
+
+  @override
+  String get model_picker_reset => 'Restablecer todo a Automático';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'No se pudieron cargar los proveedores: $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'No se pudo guardar la configuración del selector de modelos.';
+
+  @override
+  String get model_picker_no_providers =>
+      'Este gateway no indicó ningún proveedor.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Todos los modelos están ocultos por tu configuración del selector de modelos.';
 }

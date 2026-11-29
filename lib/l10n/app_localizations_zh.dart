@@ -14825,6 +14825,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String get model_picker_settings_title => '模型选择器';
+
+  @override
+  String get model_picker_settings_subtitle => '选择模型选择器中显示哪些提供商和模型';
+
+  @override
+  String get model_picker_automatic => '自动';
+
+  @override
+  String get model_picker_show => '显示';
+
+  @override
+  String get model_picker_hide => '隐藏';
+
+  @override
+  String get model_picker_explain_confirmed => '自动模式会显示此网关报告为已为该配置档案配置的提供商。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '此服务器无法确认你配置了哪些提供商，因此自动模式只显示自定义、本地和当前提供商。对于你使用的其他提供商，请选择“显示”。';
+
+  @override
+  String get model_picker_pinned_note => '聊天正在使用的模型会始终保留在其选择器中。';
+
+  @override
+  String get model_picker_hint_configured => '已配置';
+
+  @override
+  String get model_picker_hint_custom => '自定义端点';
+
+  @override
+  String get model_picker_hint_current => '当前提供商';
+
+  @override
+  String get model_picker_hint_local => '本地模型';
+
+  @override
+  String get model_picker_hint_routing => '路由模式';
+
+  @override
+  String get model_picker_hint_unconfirmed => '已找到凭据，未确认是否已配置';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未登录';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '模型：$count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自动：显示';
+
+  @override
+  String get model_picker_auto_hidden => '自动：隐藏';
+
+  @override
+  String get model_picker_choose_models => '选择模型';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '已隐藏：$count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note => '此提供商已隐藏，因此其模型都不会出现在选择器中。';
+
+  @override
+  String get model_picker_missing_title => '此网关不再报告';
+
+  @override
+  String get model_picker_forget => '忘记';
+
+  @override
+  String get model_picker_reset => '全部重置为自动';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '无法加载提供商：$error';
+  }
+
+  @override
+  String get model_picker_save_failed => '无法保存模型选择器设置。';
+
+  @override
+  String get model_picker_no_providers => '此网关未报告任何提供商。';
+
+  @override
+  String get model_picker_all_hidden => '你的模型选择器设置隐藏了所有模型。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29642,6 +29733,97 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String get model_picker_settings_title => '模型选择器';
+
+  @override
+  String get model_picker_settings_subtitle => '选择模型选择器中显示哪些提供商和模型';
+
+  @override
+  String get model_picker_automatic => '自动';
+
+  @override
+  String get model_picker_show => '显示';
+
+  @override
+  String get model_picker_hide => '隐藏';
+
+  @override
+  String get model_picker_explain_confirmed => '自动模式会显示此网关报告为已为该配置档案配置的提供商。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '此服务器无法确认你配置了哪些提供商，因此自动模式只显示自定义、本地和当前提供商。对于你使用的其他提供商，请选择“显示”。';
+
+  @override
+  String get model_picker_pinned_note => '聊天正在使用的模型会始终保留在其选择器中。';
+
+  @override
+  String get model_picker_hint_configured => '已配置';
+
+  @override
+  String get model_picker_hint_custom => '自定义端点';
+
+  @override
+  String get model_picker_hint_current => '当前提供商';
+
+  @override
+  String get model_picker_hint_local => '本地模型';
+
+  @override
+  String get model_picker_hint_routing => '路由模式';
+
+  @override
+  String get model_picker_hint_unconfirmed => '已找到凭据，未确认是否已配置';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未登录';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '模型：$count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自动：显示';
+
+  @override
+  String get model_picker_auto_hidden => '自动：隐藏';
+
+  @override
+  String get model_picker_choose_models => '选择模型';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '已隐藏：$count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note => '此提供商已隐藏，因此其模型都不会出现在选择器中。';
+
+  @override
+  String get model_picker_missing_title => '此网关不再报告';
+
+  @override
+  String get model_picker_forget => '忘记';
+
+  @override
+  String get model_picker_reset => '全部重置为自动';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '无法加载提供商：$error';
+  }
+
+  @override
+  String get model_picker_save_failed => '无法保存模型选择器设置。';
+
+  @override
+  String get model_picker_no_providers => '此网关未报告任何提供商。';
+
+  @override
+  String get model_picker_all_hidden => '你的模型选择器设置隐藏了所有模型。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -44467,4 +44649,95 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危險操作';
+
+  @override
+  String get model_picker_settings_title => '模型選擇器';
+
+  @override
+  String get model_picker_settings_subtitle => '選擇模型選擇器中顯示哪些提供者和模型';
+
+  @override
+  String get model_picker_automatic => '自動';
+
+  @override
+  String get model_picker_show => '顯示';
+
+  @override
+  String get model_picker_hide => '隱藏';
+
+  @override
+  String get model_picker_explain_confirmed => '自動模式會顯示此閘道回報為已為該設定檔設定的提供者。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '此伺服器無法確認你設定了哪些提供者，因此自動模式只顯示自訂、本機和目前的提供者。對於你使用的其他提供者，請選擇「顯示」。';
+
+  @override
+  String get model_picker_pinned_note => '聊天正在使用的模型會一直保留在其選擇器中。';
+
+  @override
+  String get model_picker_hint_configured => '已設定';
+
+  @override
+  String get model_picker_hint_custom => '自訂端點';
+
+  @override
+  String get model_picker_hint_current => '目前的提供者';
+
+  @override
+  String get model_picker_hint_local => '本機模型';
+
+  @override
+  String get model_picker_hint_routing => '路由模式';
+
+  @override
+  String get model_picker_hint_unconfirmed => '已找到憑證，未確認是否已設定';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未登入';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '模型：$count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自動：顯示';
+
+  @override
+  String get model_picker_auto_hidden => '自動：隱藏';
+
+  @override
+  String get model_picker_choose_models => '選擇模型';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '已隱藏：$count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note => '此提供者已隱藏，因此其模型都不會出現在選擇器中。';
+
+  @override
+  String get model_picker_missing_title => '此閘道不再回報';
+
+  @override
+  String get model_picker_forget => '忘記';
+
+  @override
+  String get model_picker_reset => '全部重設為自動';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '無法載入提供者：$error';
+  }
+
+  @override
+  String get model_picker_save_failed => '無法儲存模型選擇器設定。';
+
+  @override
+  String get model_picker_no_providers => '此閘道未回報任何提供者。';
+
+  @override
+  String get model_picker_all_hidden => '你的模型選擇器設定隱藏了所有模型。';
 }

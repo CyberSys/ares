@@ -550,7 +550,7 @@ void main() {
                   'models': ['ghost-model'],
                   'is_user_defined': false,
                   'is_current': false,
-                  'authenticated': false,
+                  'authenticated': true,
                 },
                 {
                   'slug': 'custom:halogen',
@@ -619,7 +619,7 @@ void main() {
                   'models': ['ghost-model'],
                   'is_user_defined': false,
                   'is_current': false,
-                  'authenticated': false,
+                  'authenticated': true,
                 },
                 {
                   'slug': 'local',
@@ -703,7 +703,7 @@ void main() {
                   'models': ['ghost-model'],
                   'is_user_defined': false,
                   'is_current': false,
-                  'authenticated': false,
+                  'authenticated': true,
                 },
                 {
                   'slug': 'custom:halogen',
@@ -1081,7 +1081,7 @@ void main() {
                   'models': ['legacy-model'],
                   'is_user_defined': false,
                   'is_current': false,
-                  'authenticated': false,
+                  'authenticated': true,
                 },
                 {
                   'slug': 'openrouter',
@@ -1120,98 +1120,6 @@ void main() {
     expect(_inPicker(find.text('legacy-model')), findsOneWidget);
     expect(_inPicker(find.text('other-model')), findsOneWidget);
   });
-
-  testWidgets(
-    'picker keeps authenticated canonical providers like nous and openrouter',
-    (tester) async {
-      Uri? optionsUri;
-      final client = ApiClient(
-        baseUrl: 'http://api.fixture:8642',
-        apiKey: 'fixture-key',
-        httpClient: MockClient((request) async {
-          final path = request.url.path;
-          if (request.method == 'GET' && path.endsWith('/messages')) {
-            return http.Response('{"data":[]}', 200);
-          }
-          if (request.method == 'GET' &&
-              path == '/api/sessions/configured-session') {
-            return http.Response(
-              jsonEncode({
-                'session': {'id': 'configured-session', 'model': 'chat-llm'},
-              }),
-              200,
-            );
-          }
-          if (request.method == 'GET' && path == '/api/model/options') {
-            optionsUri = request.url;
-            return http.Response(
-              jsonEncode({
-                'model': 'chat-llm',
-                'provider': 'custom:halogen',
-                'providers': [
-                  {
-                    'slug': 'nous',
-                    'models': ['hermes-4-405b'],
-                    'is_user_defined': false,
-                    'is_current': false,
-                    'authenticated': true,
-                    'source': 'canonical',
-                  },
-                  {
-                    'slug': 'openrouter',
-                    'models': ['anthropic/claude-sonnet-4'],
-                    'is_user_defined': false,
-                    'is_current': false,
-                    'authenticated': true,
-                    'source': 'canonical',
-                  },
-                  {
-                    'slug': 'deepseek',
-                    'models': ['deepseek-chat'],
-                    'is_user_defined': false,
-                    'is_current': false,
-                    'authenticated': false,
-                    'source': 'canonical',
-                  },
-                  {
-                    'slug': 'custom:halogen',
-                    'models': ['chat-llm'],
-                    'is_user_defined': true,
-                    'is_current': true,
-                  },
-                ],
-              }),
-              200,
-            );
-          }
-          return http.Response('not found', 404);
-        }),
-      );
-      await _pumpApiOnlyChat(
-        tester,
-        client,
-        const Session(
-          id: 'configured-session',
-          title: 'Configured',
-          model: 'chat-llm',
-          source: 'api_server',
-          messageCount: 0,
-          isActive: true,
-          preview: '',
-          startedAt: 1,
-        ),
-      );
-
-      await _openModelPicker(tester);
-
-      expect(optionsUri?.queryParameters['explicit_only'], '1');
-      expect(optionsUri?.queryParameters['include_unconfigured'], '0');
-      expect(_inPicker(find.text('chat-llm')), findsOneWidget);
-      expect(_inPicker(find.text('hermes-4-405b')), findsOneWidget);
-      expect(_inPicker(find.text('anthropic/claude-sonnet-4')), findsOneWidget);
-      expect(_inPicker(find.text('deepseek-chat')), findsNothing);
-    },
-  );
 }
 
 Future<void> _openModelPicker(WidgetTester tester) async {
