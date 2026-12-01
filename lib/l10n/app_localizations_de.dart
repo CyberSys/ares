@@ -15930,6 +15930,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
 
   @override
+  String get whats_new_502_drafts =>
+      'Nicht gesendeter Text bleibt als Entwurf erhalten: Wechsle zu einem anderen Chat und zurück oder verlasse einen neuen Chat, und dein Text ist noch da.';
+
+  @override
   String get whats_new_500_workspace =>
       'Paralleler Arbeitsbereich mit Tabs und Chats nebeneinander.';
 

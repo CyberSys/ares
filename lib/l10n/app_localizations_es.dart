@@ -15949,6 +15949,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Después de cada actualización, Ares te muestra qué ha cambiado.';
 
   @override
+  String get whats_new_502_drafts =>
+      'El texto sin enviar se guarda como borrador: cambia a otro chat y vuelve, o sal de un chat nuevo, y lo que escribiste seguirá ahí.';
+
+  @override
   String get whats_new_500_workspace =>
       'Espacio de trabajo en paralelo con pestañas y chats en paralelo.';
 

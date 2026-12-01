@@ -12973,6 +12973,7 @@
   "whats_new_dismiss": "Got it",
   "whats_new_501_sidebar": "Swiping back from the left edge now opens the sidebar and keeps it open.",
   "whats_new_501_popup": "After each update, Ares now shows you what changed.",
+  "whats_new_502_drafts": "Unsent text is kept as a draft: switch to another chat and back, or leave a new chat, and what you typed is still there.",
   "whats_new_500_workspace": "Parallel workspace with tabs and side-by-side chats.",
   "whats_new_500_terminals": "Terminals and the Hermes CLI.",
   "whats_new_500_fleet": "Gateway fleet, remote profiles, Bots and Kanban.",

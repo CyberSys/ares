@@ -14986,6 +14986,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_502_drafts =>
+      '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
+
+  @override
   String get whats_new_500_workspace => '并行工作区，支持标签页和并排聊天。';
 
   @override
@@ -29990,6 +29994,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_502_drafts =>
+      '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
 
   @override
   String get whats_new_500_workspace => '并行工作区，支持标签页和并排聊天。';
@@ -45004,6 +45012,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
+
+  @override
+  String get whats_new_502_drafts =>
+      '未傳送的文字會保存為草稿：切換到其他聊天再回來，或離開新聊天，輸入的內容仍然都在。';
 
   @override
   String get whats_new_500_workspace => '平行工作區，支援分頁和並排聊天。';
