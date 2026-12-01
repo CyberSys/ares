@@ -15882,4 +15882,47 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'Це сповіщення належить до підключення, яке більше не збережено на цьому пристрої.';
+
+  @override
+  String get whats_new_title => 'Що нового в Ares';
+
+  @override
+  String get whats_new_dismiss => 'Зрозуміло';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Жест «Назад» від лівого краю тепер відкриває бічну панель і залишає її відкритою.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Після кожного оновлення Ares тепер показує, що змінилося.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Паралельний робочий простір із вкладками та чатами поруч.';
+
+  @override
+  String get whats_new_500_terminals => 'Термінали та Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Парк шлюзів, віддалені профілі, боти та канбан.';
+
+  @override
+  String get whats_new_500_voice => 'Голос GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'Історія сесій, відкат і експорт, а також пошук у повідомленнях.';
+
+  @override
+  String get whats_new_500_models =>
+      'Налаштування вибору моделей: показуйте й приховуйте провайдерів і моделі.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Дотик до сповіщення відкриває потрібний чат, а запити з черги більше не виконуються двічі.';
+
+  @override
+  String get whats_new_500_languages => 'Арабська та традиційна китайська.';
 }

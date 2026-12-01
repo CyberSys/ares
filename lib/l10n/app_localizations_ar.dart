@@ -15688,4 +15688,47 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'ينتمي هذا الإشعار إلى اتصال لم يعد محفوظًا على هذا الجهاز.';
+
+  @override
+  String get whats_new_title => 'الجديد في Ares';
+
+  @override
+  String get whats_new_dismiss => 'حسنًا';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'السحب للرجوع من الحافة اليسرى يفتح الآن الشريط الجانبي ويبقيه مفتوحًا.';
+
+  @override
+  String get whats_new_501_popup =>
+      'بعد كل تحديث، يعرض Ares الآن ما الذي تغيّر.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'مساحة عمل متوازية بعلامات تبويب ومحادثات جنبًا إلى جنب.';
+
+  @override
+  String get whats_new_500_terminals => 'الطرفيات وواجهة Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'أسطول البوابات، الملفات الشخصية البعيدة، الروبوتات وكانبان.';
+
+  @override
+  String get whats_new_500_voice => 'صوت GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'سجل الجلسات والإرجاع والتصدير، مع البحث في الرسائل.';
+
+  @override
+  String get whats_new_500_models =>
+      'إعدادات منتقي النماذج لإظهار المزوّدين والنماذج أو إخفائهم.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'النقر على الإشعار يفتح المحادثة الصحيحة، والطلبات في قائمة الانتظار لم تعد تُنفَّذ مرتين.';
+
+  @override
+  String get whats_new_500_languages => 'العربية والصينية التقليدية.';
 }

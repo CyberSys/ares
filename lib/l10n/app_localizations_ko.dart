@@ -15274,4 +15274,42 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       '이 알림은 이 기기에 더 이상 저장되어 있지 않은 연결에 속해 있습니다.';
+
+  @override
+  String get whats_new_title => 'Ares의 새로운 기능';
+
+  @override
+  String get whats_new_dismiss => '확인';
+
+  @override
+  String get whats_new_501_sidebar =>
+      '왼쪽 가장자리에서 뒤로 스와이프하면 이제 사이드바가 열리고 열린 상태로 유지됩니다.';
+
+  @override
+  String get whats_new_501_popup => '이제 업데이트할 때마다 변경된 내용을 보여 줍니다.';
+
+  @override
+  String get whats_new_500_workspace => '탭과 나란히 보는 채팅을 지원하는 병렬 작업 공간.';
+
+  @override
+  String get whats_new_500_terminals => '터미널과 Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet => '게이트웨이 플릿, 원격 프로필, 봇, 칸반.';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 음성.';
+
+  @override
+  String get whats_new_500_history => '세션 기록, 되감기, 내보내기, 메시지 검색.';
+
+  @override
+  String get whats_new_500_models => '제공자와 모델을 표시하거나 숨기는 모델 선택기 설정.';
+
+  @override
+  String get whats_new_500_fixes =>
+      '알림을 탭하면 올바른 채팅이 열리고, 대기 중인 프롬프트가 더 이상 두 번 실행되지 않습니다.';
+
+  @override
+  String get whats_new_500_languages => '아랍어와 중국어 번체.';
 }

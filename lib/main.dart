@@ -57,6 +57,7 @@ import 'core/services/gateway_fleet.dart';
 import 'core/theme/hermes_theme.dart';
 import 'core/utils/responsive.dart';
 import 'core/widgets/config_backup_card.dart';
+import 'core/whats_new/whats_new_gate.dart';
 import 'core/widgets/desktop_shortcuts.dart';
 import 'core/widgets/theme_palette_picker.dart';
 import 'core/widgets/hermes_system_ui.dart';
@@ -1480,18 +1481,21 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
           ),
         );
       },
-      home: nextGen
-          ? NextGenHome(
-              connManager: widget.connManager,
-              shareIntents: widget.shareIntents,
-              launchIntents: widget.launchIntents,
-            )
-          : HomeScreen(
-              connManager: widget.connManager,
-              turnApplicationController: _turnApplicationController,
-              shareIntents: widget.shareIntents,
-              launchIntents: widget.launchIntents,
-            ),
+      home: WhatsNewGate(
+        prefs: widget.connManager.prefs,
+        child: nextGen
+            ? NextGenHome(
+                connManager: widget.connManager,
+                shareIntents: widget.shareIntents,
+                launchIntents: widget.launchIntents,
+              )
+            : HomeScreen(
+                connManager: widget.connManager,
+                turnApplicationController: _turnApplicationController,
+                shareIntents: widget.shareIntents,
+                launchIntents: widget.launchIntents,
+              ),
+      ),
     );
   }
 
