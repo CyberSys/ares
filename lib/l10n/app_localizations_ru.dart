@@ -15890,4 +15890,47 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'Это уведомление относится к подключению, которое больше не сохранено на этом устройстве.';
+
+  @override
+  String get whats_new_title => 'Что нового в Ares';
+
+  @override
+  String get whats_new_dismiss => 'Понятно';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Жест «Назад» от левого края теперь открывает боковую панель и оставляет её открытой.';
+
+  @override
+  String get whats_new_501_popup =>
+      'После каждого обновления Ares теперь показывает, что изменилось.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Параллельное рабочее пространство с вкладками и чатами рядом.';
+
+  @override
+  String get whats_new_500_terminals => 'Терминалы и Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Парк шлюзов, удалённые профили, боты и канбан.';
+
+  @override
+  String get whats_new_500_voice => 'Голос GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'История сессий, откат и экспорт, а также поиск по сообщениям.';
+
+  @override
+  String get whats_new_500_models =>
+      'Настройки выбора моделей: показывайте и скрывайте провайдеров и модели.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Нажатие на уведомление открывает нужный чат, а запросы из очереди больше не выполняются дважды.';
+
+  @override
+  String get whats_new_500_languages => 'Арабский и традиционный китайский.';
 }

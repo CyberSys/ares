@@ -15914,4 +15914,48 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist.';
+
+  @override
+  String get whats_new_title => 'Neu in Ares';
+
+  @override
+  String get whats_new_dismiss => 'Verstanden';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Die Zurück-Geste vom linken Rand öffnet jetzt die Seitenleiste und lässt sie geöffnet.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Paralleler Arbeitsbereich mit Tabs und Chats nebeneinander.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminals und die Hermes-CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Gateway-Flotte, Remote-Profile, Bots und Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live-Sprache.';
+
+  @override
+  String get whats_new_500_history =>
+      'Sitzungsverlauf, Zurückspulen und Export sowie Nachrichtensuche.';
+
+  @override
+  String get whats_new_500_models =>
+      'Einstellungen der Modellauswahl zum Ein- und Ausblenden von Anbietern und Modellen.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Tippen auf eine Benachrichtigung öffnet den richtigen Chat, und eingereihte Prompts laufen nicht mehr doppelt.';
+
+  @override
+  String get whats_new_500_languages =>
+      'Arabisch und traditionelles Chinesisch.';
 }

@@ -7332,5 +7332,17 @@
   "model_picker_save_failed": "Não foi possível guardar as definições do seletor de modelos.",
   "model_picker_no_providers": "Este gateway não indicou nenhum fornecedor.",
   "model_picker_all_hidden": "Todos os modelos estão ocultos pelas suas definições do seletor de modelos.",
-  "notification_connection_missing": "Esta notificação pertence a uma ligação que já não está guardada neste dispositivo."
+  "notification_connection_missing": "Esta notificação pertence a uma ligação que já não está guardada neste dispositivo.",
+  "whats_new_title": "Novidades do Ares",
+  "whats_new_dismiss": "Entendi",
+  "whats_new_501_sidebar": "O gesto de voltar a partir da margem esquerda agora abre a barra lateral e mantém-na aberta.",
+  "whats_new_501_popup": "Após cada atualização, o Ares mostra-lhe agora o que mudou.",
+  "whats_new_500_workspace": "Espaço de trabalho paralelo com separadores e conversas lado a lado.",
+  "whats_new_500_terminals": "Terminais e a CLI do Hermes.",
+  "whats_new_500_fleet": "Frota de gateways, perfis remotos, Bots e Kanban.",
+  "whats_new_500_voice": "Voz GPT-Live.",
+  "whats_new_500_history": "Histórico de sessões, retroceder e exportar, além de pesquisa de mensagens.",
+  "whats_new_500_models": "Definições do seletor de modelos para mostrar ou ocultar fornecedores e modelos.",
+  "whats_new_500_fixes": "Tocar numa notificação abre a conversa certa, e os prompts em fila já não são executados duas vezes.",
+  "whats_new_500_languages": "Árabe e chinês tradicional."
 }

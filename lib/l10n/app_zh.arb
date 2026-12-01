@@ -7332,5 +7332,17 @@
   "model_picker_save_failed": "无法保存模型选择器设置。",
   "model_picker_no_providers": "此网关未报告任何提供商。",
   "model_picker_all_hidden": "你的模型选择器设置隐藏了所有模型。",
-  "notification_connection_missing": "此通知属于一个已不再保存在此设备上的连接。"
+  "notification_connection_missing": "此通知属于一个已不再保存在此设备上的连接。",
+  "whats_new_title": "Ares 新功能",
+  "whats_new_dismiss": "知道了",
+  "whats_new_501_sidebar": "从左边缘滑动返回现在会打开侧边栏并保持打开。",
+  "whats_new_501_popup": "每次更新后，Ares 现在会显示更新内容。",
+  "whats_new_500_workspace": "并行工作区，支持标签页和并排聊天。",
+  "whats_new_500_terminals": "终端和 Hermes CLI。",
+  "whats_new_500_fleet": "网关集群、远程配置文件、机器人和看板。",
+  "whats_new_500_voice": "GPT-Live 语音。",
+  "whats_new_500_history": "会话历史、回退和导出，以及消息搜索。",
+  "whats_new_500_models": "模型选择器设置，可显示或隐藏提供商和模型。",
+  "whats_new_500_fixes": "点按通知会打开正确的聊天，排队的提示不再重复运行。",
+  "whats_new_500_languages": "阿拉伯语和繁体中文。"
 }

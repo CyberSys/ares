@@ -15975,4 +15975,47 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil.';
+
+  @override
+  String get whats_new_title => 'Nouveautés d\'Ares';
+
+  @override
+  String get whats_new_dismiss => 'Compris';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Le geste de retour depuis le bord gauche ouvre désormais la barre latérale et la laisse ouverte.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Après chaque mise à jour, Ares vous montre désormais ce qui a changé.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Espace de travail parallèle avec onglets et discussions côte à côte.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminaux et CLI Hermes.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Flotte de passerelles, profils distants, Bots et Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'Voix GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'Historique des sessions, retour en arrière et export, plus la recherche de messages.';
+
+  @override
+  String get whats_new_500_models =>
+      'Réglages du sélecteur de modèles pour afficher ou masquer des fournisseurs et des modèles.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Toucher une notification ouvre la bonne discussion, et les prompts en file d\'attente ne s\'exécutent plus deux fois.';
+
+  @override
+  String get whats_new_500_languages => 'Arabe et chinois traditionnel.';
 }

@@ -8290,5 +8290,17 @@
   "model_picker_save_failed": "無法儲存模型選擇器設定。",
   "model_picker_no_providers": "此閘道未回報任何提供者。",
   "model_picker_all_hidden": "你的模型選擇器設定隱藏了所有模型。",
-  "notification_connection_missing": "此通知屬於一個已不再儲存在此裝置上的連線。"
+  "notification_connection_missing": "此通知屬於一個已不再儲存在此裝置上的連線。",
+  "whats_new_title": "Ares 新功能",
+  "whats_new_dismiss": "知道了",
+  "whats_new_501_sidebar": "從左邊緣滑動返回現在會開啟側邊欄並保持開啟。",
+  "whats_new_501_popup": "每次更新後，Ares 現在會顯示更新內容。",
+  "whats_new_500_workspace": "平行工作區，支援分頁和並排聊天。",
+  "whats_new_500_terminals": "終端機和 Hermes CLI。",
+  "whats_new_500_fleet": "閘道機群、遠端設定檔、機器人和看板。",
+  "whats_new_500_voice": "GPT-Live 語音。",
+  "whats_new_500_history": "工作階段記錄、倒回和匯出，以及訊息搜尋。",
+  "whats_new_500_models": "模型選擇器設定，可顯示或隱藏提供者和模型。",
+  "whats_new_500_fixes": "點按通知會開啟正確的聊天，排入佇列的提示不再重複執行。",
+  "whats_new_500_languages": "阿拉伯文和繁體中文。"
 }

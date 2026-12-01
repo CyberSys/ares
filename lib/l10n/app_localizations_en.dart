@@ -15703,4 +15703,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'This notification belongs to a connection that is no longer saved on this device.';
+
+  @override
+  String get whats_new_title => 'What\'s new in Ares';
+
+  @override
+  String get whats_new_dismiss => 'Got it';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Swiping back from the left edge now opens the sidebar and keeps it open.';
+
+  @override
+  String get whats_new_501_popup =>
+      'After each update, Ares now shows you what changed.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Parallel workspace with tabs and side-by-side chats.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminals and the Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Gateway fleet, remote profiles, Bots and Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live voice.';
+
+  @override
+  String get whats_new_500_history =>
+      'Session history, rewind and export, plus message search.';
+
+  @override
+  String get whats_new_500_models =>
+      'Model picker settings to show or hide providers and models.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Notification taps open the right chat, and queued prompts no longer run twice.';
+
+  @override
+  String get whats_new_500_languages => 'Arabic and Traditional Chinese.';
 }

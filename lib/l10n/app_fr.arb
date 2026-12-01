@@ -7332,5 +7332,17 @@
   "model_picker_save_failed": "Impossible d’enregistrer les réglages du sélecteur de modèles.",
   "model_picker_no_providers": "Cette passerelle n’a déclaré aucun fournisseur.",
   "model_picker_all_hidden": "Tous les modèles sont masqués par vos réglages du sélecteur de modèles.",
-  "notification_connection_missing": "Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil."
+  "notification_connection_missing": "Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil.",
+  "whats_new_title": "Nouveautés d'Ares",
+  "whats_new_dismiss": "Compris",
+  "whats_new_501_sidebar": "Le geste de retour depuis le bord gauche ouvre désormais la barre latérale et la laisse ouverte.",
+  "whats_new_501_popup": "Après chaque mise à jour, Ares vous montre désormais ce qui a changé.",
+  "whats_new_500_workspace": "Espace de travail parallèle avec onglets et discussions côte à côte.",
+  "whats_new_500_terminals": "Terminaux et CLI Hermes.",
+  "whats_new_500_fleet": "Flotte de passerelles, profils distants, Bots et Kanban.",
+  "whats_new_500_voice": "Voix GPT-Live.",
+  "whats_new_500_history": "Historique des sessions, retour en arrière et export, plus la recherche de messages.",
+  "whats_new_500_models": "Réglages du sélecteur de modèles pour afficher ou masquer des fournisseurs et des modèles.",
+  "whats_new_500_fixes": "Toucher une notification ouvre la bonne discussion, et les prompts en file d'attente ne s'exécutent plus deux fois.",
+  "whats_new_500_languages": "Arabe et chinois traditionnel."
 }

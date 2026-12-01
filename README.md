@@ -27,10 +27,10 @@
 
 **[Watch the 80 second showcase](docs/video/ares-4.0-showcase.mp4).** No voiceover. The score is original synthwave written for this film. It was recorded on the production-signed [4.0.0-rc.7](https://github.com/rusty4444/hermes-android/releases/tag/v4.0.0-rc.7) build during the candidate cycle, with illustrative fixture chats. **5.0.0** is the current release, published first as a `v5.0.0-rc.N` prerelease. NextGen adapts the [Kyllene](https://github.com/Giton22/kyllene) design by Giton22 (MIT).
 
-# Ares - formerly Hermes Android v5.0.0
+# Ares - formerly Hermes Android v5.0.1
 
 > **Hermes Android is now Ares.** In 4.0.0 the app is called "Ares - formerly
-> Hermes Android", and the launcher label is Ares. **5.0.0** is the current
+> Hermes Android", and the launcher label is Ares. **5.0.1** is the current
 > release, for Android, iOS, macOS and Windows. The package
 > `com.hermesagent.hermes_android` and the signing key are unchanged, so the
 > update installs over the existing app. It still connects to
@@ -98,28 +98,29 @@ Emulator captures of production-signed **4.0.0-rc.7** (version code 30432). Clas
 
 ## Current release
 
-**5.0.0** (base build **5000**) is the current release, for Android, iOS,
+**5.0.1** (base build **5001**) is the current release, for Android, iOS,
 macOS and Windows. Linux is deferred to a later release; no Linux binaries are
-published for 5.0.0. Its ABI splits are `50001`, `50002` and `50003`, each
-above the highest published 4.0.19 split (`30753`). The production package and
-signer are unchanged. Install over the existing app; do not uninstall or clear
-app data. 5.0.0 adds the parallel workspace, terminals and the Hermes CLI, the
-gateway fleet, remote profiles, Bots and Kanban, GPT-Live voice, session
-history and rewind, Model picker settings and native Windows notifications.
+published for 5.0.1. Its ABI splits are `50011`, `50012` and `50013`, each
+above the 5.0.0 splits (`50003`). The production package and signer are
+unchanged. Install over the existing app; do not uninstall or clear app data.
+5.0.1 adds a What's new screen after each update and fixes the left-edge back
+swipe on Android. The 5.0 line adds the parallel workspace, terminals and the
+Hermes CLI, the gateway fleet, remote profiles, Bots and Kanban, GPT-Live
+voice, session history and rewind, Model picker settings and native Windows
+notifications.
 
-5.0.0 is published first as a `v5.0.0-rc.N` prerelease on the
-[releases page](https://github.com/rusty4444/ares/releases), not marked latest.
-The download links below work once the stable `v5.0.0` release is published;
+The download links below work once the stable `v5.0.1` release is published
+on the [releases page](https://github.com/rusty4444/ares/releases);
 until then the latest stable APKs are
 [4.0.19](https://github.com/rusty4444/ares/releases/tag/v4.0.19).
 
 | Download | Device | Version code |
 | --- | --- | --- |
-| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.0/app-arm64-v8a-release.apk) | Most current Android phones/tablets | `50002` |
-| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v5.0.0/app-armeabi-v7a-release.apk) | Older 32-bit ARM devices | `50001` |
-| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.0/app-x86_64-release.apk) | x86_64 Android devices/emulators | `50003` |
+| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.1/app-arm64-v8a-release.apk) | Most current Android phones/tablets | `50012` |
+| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v5.0.1/app-armeabi-v7a-release.apk) | Older 32-bit ARM devices | `50011` |
+| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.1/app-x86_64-release.apk) | x86_64 Android devices/emulators | `50013` |
 
-[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v5.0.0) · [5.0.0 release notes](docs/releases/5.0.0.md) · [Full changelog](CHANGELOG.md)
+[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v5.0.1) · [5.0.1 release notes](docs/releases/5.0.1.md) · [Full changelog](CHANGELOG.md)
 
 Debug builds use the separate `com.hermesagent.hermes_android.dev` package and Android debug certificate. Older production APKs have lower version codes; downgrading can require uninstalling and restoring a backup.
 
@@ -336,6 +337,16 @@ sanitized implementation and validation record.
 NextGen adapts [Kyllene](https://github.com/Giton22/kyllene) by Giton22 (MIT).
 See [4.0.0 release notes](docs/releases/4.0.0.md).
 
+## What's new in v5.0.1
+
+- **What's new after an update.** The first launch after an update shows what
+  changed, once, in Classic and NextGen and in every app language. The 5.0.1
+  screen also lists what 5.0.0 added.
+- **Left-edge back swipe on Android.** Swiping back from the left edge in
+  NextGen opened the sidebar and closed it again at once. It now stays open.
+
+See [5.0.1 release notes](docs/releases/5.0.1.md).
+
 ## What's new in v5.0.0
 
 - **One release for Android, iOS, macOS and Windows.** Linux is deferred; no
@@ -374,17 +385,6 @@ See [5.0.0 release notes](docs/releases/5.0.0.md).
   are unchanged.
 
 See [4.0.19 release notes](docs/releases/4.0.19.md).
-
-## What's new in v4.0.18
-
-- **No in-app updater (#379).** Ares no longer checks GitHub for a newer
-  version, prompts on launch, or downloads and installs an APK. Update through
-  the store you installed it from, or from the
-  [releases page](https://github.com/rusty4444/ares/releases). The Android
-  permission to install packages is gone, and the update controls have left
-  **Settings → About**.
-
-See [4.0.18 release notes](docs/releases/4.0.18.md).
 
 ## Features
 
@@ -927,7 +927,7 @@ centrally and are **not** performed here.
 
 Ares runs on Windows 10 (1809 or later) and Windows 11, x64, from the same
 Dart sources as the Android, iOS and macOS apps. The app is `ares.exe`,
-version `5.0.0`, packaged as an MSIX.
+version `5.0.1`, packaged as an MSIX.
 
 What is specific to Windows:
 
@@ -1010,7 +1010,7 @@ Pass them on the command line to both commands:
 --store --identity-name <Package/Identity/Name> `
   --publisher <Package/Identity/Publisher> `
   --publisher-display-name <PublisherDisplayName> `
-  --display-name "<reserved product name>" --version 5.0.0.0
+  --display-name "<reserved product name>" --version 5.0.1.0
 ```
 
 Between `msix:build` and `msix:pack`, edit `Release\AppxManifest.xml`:
@@ -1061,7 +1061,7 @@ cp build/app/outputs/flutter-apk/app-*-release.apk release-apks/
 block in `android/app/build.gradle.kts` derives per-ABI codes as
 `base * 10 + ABI code` (armeabi-v7a = 1, arm64-v8a = 2, x86_64 = 3), so the
 codes stay ordered armeabi-v7a < arm64-v8a < x86_64 as fdroiddata requires.
-For v5.0.0, base `5000` produces codes `50001`/`50002`/`50003`.
+For v5.0.1, base `5001` produces codes `50011`/`50012`/`50013`.
 Before publication, CI verifies all three actual APKs: package, version, ABI,
 effective code, production signer and required licence/source assets. Releases
 include checksums and exact-commit source/relink materials. Release-floor checks

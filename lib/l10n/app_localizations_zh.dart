@@ -14972,6 +14972,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notification_connection_missing => '此通知属于一个已不再保存在此设备上的连接。';
+
+  @override
+  String get whats_new_title => 'Ares 新功能';
+
+  @override
+  String get whats_new_dismiss => '知道了';
+
+  @override
+  String get whats_new_501_sidebar => '从左边缘滑动返回现在会打开侧边栏并保持打开。';
+
+  @override
+  String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_500_workspace => '并行工作区，支持标签页和并排聊天。';
+
+  @override
+  String get whats_new_500_terminals => '终端和 Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => '网关集群、远程配置文件、机器人和看板。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 语音。';
+
+  @override
+  String get whats_new_500_history => '会话历史、回退和导出，以及消息搜索。';
+
+  @override
+  String get whats_new_500_models => '模型选择器设置，可显示或隐藏提供商和模型。';
+
+  @override
+  String get whats_new_500_fixes => '点按通知会打开正确的聊天，排队的提示不再重复运行。';
+
+  @override
+  String get whats_new_500_languages => '阿拉伯语和繁体中文。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29942,6 +29978,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get notification_connection_missing => '此通知属于一个已不再保存在此设备上的连接。';
+
+  @override
+  String get whats_new_title => 'Ares 新功能';
+
+  @override
+  String get whats_new_dismiss => '知道了';
+
+  @override
+  String get whats_new_501_sidebar => '从左边缘滑动返回现在会打开侧边栏并保持打开。';
+
+  @override
+  String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_500_workspace => '并行工作区，支持标签页和并排聊天。';
+
+  @override
+  String get whats_new_500_terminals => '终端和 Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => '网关集群、远程配置文件、机器人和看板。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 语音。';
+
+  @override
+  String get whats_new_500_history => '会话历史、回退和导出，以及消息搜索。';
+
+  @override
+  String get whats_new_500_models => '模型选择器设置，可显示或隐藏提供商和模型。';
+
+  @override
+  String get whats_new_500_fixes => '点按通知会打开正确的聊天，排队的提示不再重复运行。';
+
+  @override
+  String get whats_new_500_languages => '阿拉伯语和繁体中文。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -44920,4 +44992,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get notification_connection_missing => '此通知屬於一個已不再儲存在此裝置上的連線。';
+
+  @override
+  String get whats_new_title => 'Ares 新功能';
+
+  @override
+  String get whats_new_dismiss => '知道了';
+
+  @override
+  String get whats_new_501_sidebar => '從左邊緣滑動返回現在會開啟側邊欄並保持開啟。';
+
+  @override
+  String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
+
+  @override
+  String get whats_new_500_workspace => '平行工作區，支援分頁和並排聊天。';
+
+  @override
+  String get whats_new_500_terminals => '終端機和 Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => '閘道機群、遠端設定檔、機器人和看板。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 語音。';
+
+  @override
+  String get whats_new_500_history => '工作階段記錄、倒回和匯出，以及訊息搜尋。';
+
+  @override
+  String get whats_new_500_models => '模型選擇器設定，可顯示或隱藏提供者和模型。';
+
+  @override
+  String get whats_new_500_fixes => '點按通知會開啟正確的聊天，排入佇列的提示不再重複執行。';
+
+  @override
+  String get whats_new_500_languages => '阿拉伯文和繁體中文。';
 }
