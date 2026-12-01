@@ -21,6 +21,26 @@ Publication correction: tag v4.0.6 has no published APK assets; its release
 workflow failed the identity gate because the tag preceded the version bump.
 The paging change it names (#284) first ships in the published 4.0.7 APKs.
 
+## [5.0.1] - 2026-12-01
+
+Patch release `5.0.1+5001`, with release APK codes `50011`, `50012` and
+`50013`. Each split exceeds the 5.0.0 splits (`50003`). Installs over the
+existing app. See the [5.0.1 release notes](docs/releases/5.0.1.md).
+
+### Added
+
+- **What's new after an update.** The first launch after an update shows what
+  changed, once, in Classic and NextGen and in every app language. The 5.0.1
+  screen also lists what 5.0.0 added. A fresh install is not shown it.
+
+### Fixed
+
+- **Left-edge back swipe on Android.** With gesture navigation, swiping back
+  from the left edge in NextGen opened the sidebar and closed it again at
+  once, because the same swipe also dragged the sidebar open before Back
+  arrived. Back alone now opens it. Three-button navigation keeps the edge
+  drag.
+
 ## [5.0.0] - 2026-11-29
 
 Major release `5.0.0+5000`, with release APK codes `50001`, `50002` and
