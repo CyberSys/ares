@@ -2020,6 +2020,7 @@ class _ChatScreenState extends State<ChatScreen>
       unawaited(_consumePathPaste(pathPaste));
     }
     if (!_restoringComposer && text != _lastComposerText) {
+      _draftWriter.draftHandle.newChat = _neverSentChat;
       _draftWriter.edit(_composerTextWithPastes(text));
     }
     _lastComposerText = text;
@@ -2115,7 +2116,45 @@ class _ChatScreenState extends State<ChatScreen>
         _textController.text.isNotEmpty) {
       return;
     }
+    if (draft.isEmpty) {
+      await _continueNewChatDraft(revision);
+      return;
+    }
     _setRestoredComposer(draft);
+  }
+
+  /// A chat nothing was ever sent in. Its unsent text follows the user into
+  /// the next new chat instead of staying behind under an ID nobody reopens.
+  bool get _neverSentChat =>
+      widget.session.isLocalDraft &&
+      !_hasStoredArchiveTarget &&
+      _messages.isEmpty &&
+      !_sending &&
+      !_streaming;
+
+  /// A new chat continues what was typed into the last never-sent chat, so
+  /// leaving a new chat for another one and coming back loses nothing.
+  Future<void> _continueNewChatDraft(int revision) async {
+    if (!_neverSentChat || widget.testComposerDraftReader != null) return;
+    final writer = _draftWriter;
+    final handle = writer.draftHandle..newChat = true;
+    final carried = await ComposerDraftStore.newChatDraftFor(handle);
+    if (carried == null ||
+        !mounted ||
+        !writer.isCurrent ||
+        !_neverSentChat ||
+        _composerRevision != revision ||
+        _textController.text.isNotEmpty) {
+      return;
+    }
+    // Set as an edit, not a restore: the text is now this chat's own draft.
+    _editComposerAsUser(carried.text);
+    await writer.flush();
+    await ComposerDraftStore.dropNewChatDraft(
+      handle,
+      source: carried.source,
+      text: carried.text,
+    );
   }
 
   void _setRestoredComposer(String text) {
