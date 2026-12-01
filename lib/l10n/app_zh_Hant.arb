@@ -8295,6 +8295,7 @@
   "whats_new_dismiss": "知道了",
   "whats_new_501_sidebar": "從左邊緣滑動返回現在會開啟側邊欄並保持開啟。",
   "whats_new_501_popup": "每次更新後，Ares 現在會顯示更新內容。",
+  "whats_new_502_drafts": "未傳送的文字會保存為草稿：切換到其他聊天再回來，或離開新聊天，輸入的內容仍然都在。",
   "whats_new_500_workspace": "平行工作區，支援分頁和並排聊天。",
   "whats_new_500_terminals": "終端機和 Hermes CLI。",
   "whats_new_500_fleet": "閘道機群、遠端設定檔、機器人和看板。",

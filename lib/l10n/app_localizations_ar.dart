@@ -15704,6 +15704,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعد كل تحديث، يعرض Ares الآن ما الذي تغيّر.';
 
   @override
+  String get whats_new_502_drafts =>
+      'يُحفظ النص غير المرسل كمسودة: انتقل إلى محادثة أخرى ثم عُد، أو اترك محادثة جديدة، وستجد ما كتبته كما هو.';
+
+  @override
   String get whats_new_500_workspace =>
       'مساحة عمل متوازية بعلامات تبويب ومحادثات جنبًا إلى جنب.';
 

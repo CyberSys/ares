@@ -15281,6 +15281,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get whats_new_501_popup => 'アップデートのたびに、変更点が表示されるようになりました。';
 
   @override
+  String get whats_new_502_drafts =>
+      '送信していないテキストは下書きとして保存されます。別のチャットに移って戻っても、新しいチャットを離れても、入力した内容は残ります。';
+
+  @override
   String get whats_new_500_workspace => 'タブと並列チャットに対応した並行ワークスペース。';
 
   @override

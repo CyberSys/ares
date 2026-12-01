@@ -21,6 +21,21 @@ Publication correction: tag v4.0.6 has no published APK assets; its release
 workflow failed the identity gate because the tag preceded the version bump.
 The paging change it names (#284) first ships in the published 4.0.7 APKs.
 
+## [5.0.2] - 2026-12-01
+
+Patch release `5.0.2+5002`, with release APK codes `50021`, `50022` and
+`50023`. Each split exceeds the 5.0.1 splits (`50013`). Installs over the
+existing app. See the [5.0.2 release notes](docs/releases/5.0.2.md).
+
+### Fixed
+
+- **Unsent text in a new chat.** Text typed into a chat is kept as a draft
+  when you switch to another chat and come back. A chat that had never been
+  sent had no way back to it: its draft stayed under a temporary ID and the
+  next new chat opened empty. A new chat now continues the last unsent
+  new-chat text, in Classic and NextGen, across restarts, and only for the
+  same connection, account and profile.
+
 ## [5.0.1] - 2026-12-01
 
 Patch release `5.0.1+5001`, with release APK codes `50011`, `50012` and

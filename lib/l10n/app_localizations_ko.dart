@@ -15289,6 +15289,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get whats_new_501_popup => '이제 업데이트할 때마다 변경된 내용을 보여 줍니다.';
 
   @override
+  String get whats_new_502_drafts =>
+      '보내지 않은 텍스트는 초안으로 보관됩니다. 다른 채팅으로 갔다가 돌아오거나 새 채팅을 벗어나도 입력한 내용이 그대로 남아 있습니다.';
+
+  @override
   String get whats_new_500_workspace => '탭과 나란히 보는 채팅을 지원하는 병렬 작업 공간.';
 
   @override
