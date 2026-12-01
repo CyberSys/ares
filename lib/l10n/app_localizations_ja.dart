@@ -15267,4 +15267,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notification_connection_missing => 'この通知は、このデバイスに保存されていない接続のものです。';
+
+  @override
+  String get whats_new_title => 'Ares の新機能';
+
+  @override
+  String get whats_new_dismiss => 'OK';
+
+  @override
+  String get whats_new_501_sidebar => '左端からの「戻る」スワイプでサイドバーが開き、そのまま開いた状態になります。';
+
+  @override
+  String get whats_new_501_popup => 'アップデートのたびに、変更点が表示されるようになりました。';
+
+  @override
+  String get whats_new_500_workspace => 'タブと並列チャットに対応した並行ワークスペース。';
+
+  @override
+  String get whats_new_500_terminals => 'ターミナルと Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => 'ゲートウェイフリート、リモートプロファイル、ボット、カンバン。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 音声。';
+
+  @override
+  String get whats_new_500_history => 'セッション履歴、巻き戻し、エクスポート、メッセージ検索。';
+
+  @override
+  String get whats_new_500_models => 'プロバイダーやモデルの表示・非表示を切り替えられるモデルピッカー設定。';
+
+  @override
+  String get whats_new_500_fixes =>
+      '通知をタップすると正しいチャットが開き、キューに入れたプロンプトが二重に実行されなくなりました。';
+
+  @override
+  String get whats_new_500_languages => 'アラビア語と繁体字中国語。';
 }

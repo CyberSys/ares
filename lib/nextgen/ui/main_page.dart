@@ -1096,6 +1096,10 @@ class _NgMainPageState extends State<_NgMainContent>
 
     final chatView = view;
 
+    final systemLeftBackGesture =
+        Theme.of(context).platform == TargetPlatform.android &&
+        MediaQuery.systemGestureInsetsOf(context).left > 0;
+
     // Back opens the sidebar; back again with the sidebar open closes it.
     // Pushed pages (settings, scheduled...) still pop normally first.
     return PopScope(
@@ -1104,6 +1108,11 @@ class _NgMainPageState extends State<_NgMainContent>
       child: Scaffold(
         key: _scaffold,
         drawerEdgeDragWidth: 48,
+        // Android gesture navigation uses the left edge for system Back. Leaving
+        // the drawer's open-drag recognizer active there lets a left-edge back
+        // swipe drag-open the drawer just before _onBack runs, which then sees
+        // isDrawerOpen == true and closes it immediately.
+        drawerEnableOpenDragGesture: !systemLeftBackGesture,
         onDrawerChanged: (open) {
           _sessions?.drawerOpen = open || docked;
           if (open) {

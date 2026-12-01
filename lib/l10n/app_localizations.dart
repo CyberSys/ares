@@ -25691,6 +25691,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This notification belongs to a connection that is no longer saved on this device.'**
   String get notification_connection_missing;
+
+  /// No description provided for @whats_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in Ares'**
+  String get whats_new_title;
+
+  /// No description provided for @whats_new_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get whats_new_dismiss;
+
+  /// No description provided for @whats_new_501_sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiping back from the left edge now opens the sidebar and keeps it open.'**
+  String get whats_new_501_sidebar;
+
+  /// No description provided for @whats_new_501_popup.
+  ///
+  /// In en, this message translates to:
+  /// **'After each update, Ares now shows you what changed.'**
+  String get whats_new_501_popup;
+
+  /// No description provided for @whats_new_500_workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel workspace with tabs and side-by-side chats.'**
+  String get whats_new_500_workspace;
+
+  /// No description provided for @whats_new_500_terminals.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminals and the Hermes CLI.'**
+  String get whats_new_500_terminals;
+
+  /// No description provided for @whats_new_500_fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway fleet, remote profiles, Bots and Kanban.'**
+  String get whats_new_500_fleet;
+
+  /// No description provided for @whats_new_500_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'GPT-Live voice.'**
+  String get whats_new_500_voice;
+
+  /// No description provided for @whats_new_500_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Session history, rewind and export, plus message search.'**
+  String get whats_new_500_history;
+
+  /// No description provided for @whats_new_500_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Model picker settings to show or hide providers and models.'**
+  String get whats_new_500_models;
+
+  /// No description provided for @whats_new_500_fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification taps open the right chat, and queued prompts no longer run twice.'**
+  String get whats_new_500_fixes;
+
+  /// No description provided for @whats_new_500_languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic and Traditional Chinese.'**
+  String get whats_new_500_languages;
 }
 
 class _AppLocalizationsDelegate

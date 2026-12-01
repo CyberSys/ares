@@ -7332,5 +7332,17 @@
   "model_picker_save_failed": "Einstellungen der Modellauswahl konnten nicht gespeichert werden.",
   "model_picker_no_providers": "Dieses Gateway hat keine Anbieter gemeldet.",
   "model_picker_all_hidden": "Alle Modelle sind durch deine Einstellungen der Modellauswahl ausgeblendet.",
-  "notification_connection_missing": "Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist."
+  "notification_connection_missing": "Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist.",
+  "whats_new_title": "Neu in Ares",
+  "whats_new_dismiss": "Verstanden",
+  "whats_new_501_sidebar": "Die Zurück-Geste vom linken Rand öffnet jetzt die Seitenleiste und lässt sie geöffnet.",
+  "whats_new_501_popup": "Nach jedem Update zeigt Ares jetzt, was sich geändert hat.",
+  "whats_new_500_workspace": "Paralleler Arbeitsbereich mit Tabs und Chats nebeneinander.",
+  "whats_new_500_terminals": "Terminals und die Hermes-CLI.",
+  "whats_new_500_fleet": "Gateway-Flotte, Remote-Profile, Bots und Kanban.",
+  "whats_new_500_voice": "GPT-Live-Sprache.",
+  "whats_new_500_history": "Sitzungsverlauf, Zurückspulen und Export sowie Nachrichtensuche.",
+  "whats_new_500_models": "Einstellungen der Modellauswahl zum Ein- und Ausblenden von Anbietern und Modellen.",
+  "whats_new_500_fixes": "Tippen auf eine Benachrichtigung öffnet den richtigen Chat, und eingereihte Prompts laufen nicht mehr doppelt.",
+  "whats_new_500_languages": "Arabisch und traditionelles Chinesisch."
 }

@@ -15931,6 +15931,49 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get notification_connection_missing =>
       'Esta notificação pertence a uma ligação que já não está guardada neste dispositivo.';
+
+  @override
+  String get whats_new_title => 'Novidades do Ares';
+
+  @override
+  String get whats_new_dismiss => 'Entendi';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'O gesto de voltar a partir da margem esquerda agora abre a barra lateral e mantém-na aberta.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Após cada atualização, o Ares mostra-lhe agora o que mudou.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Espaço de trabalho paralelo com separadores e conversas lado a lado.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminais e a CLI do Hermes.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Frota de gateways, perfis remotos, Bots e Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'Voz GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'Histórico de sessões, retroceder e exportar, além de pesquisa de mensagens.';
+
+  @override
+  String get whats_new_500_models =>
+      'Definições do seletor de modelos para mostrar ou ocultar fornecedores e modelos.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Tocar numa notificação abre a conversa certa, e os prompts em fila já não são executados duas vezes.';
+
+  @override
+  String get whats_new_500_languages => 'Árabe e chinês tradicional.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31834,4 +31877,47 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get notification_connection_missing =>
       'Esta notificação pertence a uma conexão que não está mais salva neste dispositivo.';
+
+  @override
+  String get whats_new_title => 'Novidades do Ares';
+
+  @override
+  String get whats_new_dismiss => 'Entendi';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'O gesto de voltar a partir da borda esquerda agora abre a barra lateral e a mantém aberta.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Após cada atualização, o Ares agora mostra o que mudou.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Espaço de trabalho paralelo com abas e conversas lado a lado.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminais e a CLI do Hermes.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Frota de gateways, perfis remotos, Bots e Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'Voz GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'Histórico de sessões, retroceder e exportar, além de busca de mensagens.';
+
+  @override
+  String get whats_new_500_models =>
+      'Configurações do seletor de modelos para mostrar ou ocultar provedores e modelos.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Tocar em uma notificação abre a conversa certa, e os prompts na fila não são mais executados duas vezes.';
+
+  @override
+  String get whats_new_500_languages => 'Árabe e chinês tradicional.';
 }
