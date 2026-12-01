@@ -381,20 +381,6 @@ See [5.0.1 release notes](docs/releases/5.0.1.md).
 
 See [5.0.0 release notes](docs/releases/5.0.0.md).
 
-## What's new in v4.0.19
-
-- **Chat model pickers list only configured providers (#381).** In both
-  Classic and NextGen, the picker now shows only the LLMs from providers you
-  actually configured on the gateway — on a typical gateway ~170 models across
-  five providers become the ~10 that are yours — instead of dumping the whole
-  provider catalog. A pinned provider/model pair stays visible and selected,
-  managed local-runtime and MoA rows stay visible, and the picker falls back
-  to the full list when the gateway sends no flags or the filter would leave
-  it empty. The cron picker, model management screen and NextGen models page
-  are unchanged.
-
-See [4.0.19 release notes](docs/releases/4.0.19.md).
-
 ## Features
 
 - **Hermes chat on Android** — browse sessions, create new chats, and send prompts to your Hermes Agent.
