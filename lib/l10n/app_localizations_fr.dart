@@ -15991,6 +15991,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après chaque mise à jour, Ares vous montre désormais ce qui a changé.';
 
   @override
+  String get whats_new_502_drafts =>
+      'Le texte non envoyé est conservé comme brouillon : passez à une autre discussion puis revenez, ou quittez une nouvelle discussion, et votre texte est toujours là.';
+
+  @override
   String get whats_new_500_workspace =>
       'Espace de travail parallèle avec onglets et discussions côte à côte.';
 

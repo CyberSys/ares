@@ -15947,6 +15947,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Após cada atualização, o Ares mostra-lhe agora o que mudou.';
 
   @override
+  String get whats_new_502_drafts =>
+      'O texto por enviar fica guardado como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que escreveu continua lá.';
+
+  @override
   String get whats_new_500_workspace =>
       'Espaço de trabalho paralelo com separadores e conversas lado a lado.';
 
@@ -31891,6 +31895,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get whats_new_501_popup =>
       'Após cada atualização, o Ares agora mostra o que mudou.';
+
+  @override
+  String get whats_new_502_drafts =>
+      'O texto não enviado fica salvo como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que você digitou continua lá.';
 
   @override
   String get whats_new_500_workspace =>

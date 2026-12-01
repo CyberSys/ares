@@ -25716,6 +25716,12 @@ abstract class AppLocalizations {
   /// **'After each update, Ares now shows you what changed.'**
   String get whats_new_501_popup;
 
+  /// No description provided for @whats_new_502_drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsent text is kept as a draft: switch to another chat and back, or leave a new chat, and what you typed is still there.'**
+  String get whats_new_502_drafts;
+
   /// No description provided for @whats_new_500_workspace.
   ///
   /// In en, this message translates to:

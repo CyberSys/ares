@@ -7337,6 +7337,7 @@
   "whats_new_dismiss": "Entendi",
   "whats_new_501_sidebar": "O gesto de voltar a partir da margem esquerda agora abre a barra lateral e mantém-na aberta.",
   "whats_new_501_popup": "Após cada atualização, o Ares mostra-lhe agora o que mudou.",
+  "whats_new_502_drafts": "O texto por enviar fica guardado como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que escreveu continua lá.",
   "whats_new_500_workspace": "Espaço de trabalho paralelo com separadores e conversas lado a lado.",
   "whats_new_500_terminals": "Terminais e a CLI do Hermes.",
   "whats_new_500_fleet": "Frota de gateways, perfis remotos, Bots e Kanban.",

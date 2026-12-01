@@ -15719,6 +15719,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'After each update, Ares now shows you what changed.';
 
   @override
+  String get whats_new_502_drafts =>
+      'Unsent text is kept as a draft: switch to another chat and back, or leave a new chat, and what you typed is still there.';
+
+  @override
   String get whats_new_500_workspace =>
       'Parallel workspace with tabs and side-by-side chats.';
 

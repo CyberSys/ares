@@ -377,6 +377,7 @@ class ComposerDraftWriter {
       _root._onBindingChanged = null;
     }
     _closed = true;
+    _token.release();
     return saved;
   }
 }
