@@ -14,9 +14,9 @@
   <a href="https://f-droid.org/packages/com.hermesagent.hermes_android/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60"></a>
 </p>
 <p align="center">
-  <a href="https://apps.apple.com/app/ares-hermes-client/id6838264591"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" height="44"></a>
+  <a href="https://apps.apple.com/app/ares-hermes-client/id6838264591"><img src="docs/images/badges/app-store.svg" alt="Download on the App Store" height="44"></a>
   &nbsp;
-  <a href="https://apps.apple.com/app/ares-hermes-client/id6838264591?platform=mac"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-mac-app-store/black/en-us" alt="Download on the Mac App Store" height="44"></a>
+  <a href="https://apps.apple.com/app/ares-hermes-client/id6838264591?platform=mac"><img src="docs/images/badges/mac-app-store.svg" alt="Download on the Mac App Store" height="44"></a>
   &nbsp;
   <a href="https://apps.microsoft.com/detail/9nc2ds1m30dd"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" height="44"></a>
 </p>
