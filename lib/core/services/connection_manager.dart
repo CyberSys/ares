@@ -2013,19 +2013,36 @@ class ApiClient {
 
   // API Server inventory uses its existing profile path prefix; legacy
   // Dashboard-compatible model routes additionally accept query/body profile.
-  String _modelEndpoint(String endpoint) => Uri(
-    path: 'api/model/$endpoint',
-    queryParameters: _gatewayProfile == null
-        ? null
-        : {'profile': _gatewayProfile},
-  ).toString();
+  String _modelEndpoint(String endpoint, {Map<String, String>? extraQuery}) {
+    final query = <String, String>{
+      if (_gatewayProfile != null) 'profile': _gatewayProfile,
+      ...?extraQuery,
+    };
+    return Uri(
+      path: 'api/model/$endpoint',
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+  }
 
   /// Legacy Dashboard-only profile metadata endpoint.
   Future<Map<String, dynamic>> getModelInfo() => apiGet(_modelEndpoint('info'));
 
   /// Model inventory exposed by both the Dashboard and API Server.
-  Future<Map<String, dynamic>> getModelOptions() =>
-      apiGet(_modelEndpoint('options'));
+  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) =>
+      apiGet(
+        _modelEndpoint(
+          'options',
+          extraQuery: explicitOnly
+              ? const {'explicit_only': '1', 'include_unconfigured': '0'}
+              : null,
+        ),
+      );
+
+  /// Whether [getModelOptions] with `explicitOnly` really filters. The Hermes
+  /// API server ignores `explicit_only` (it reads only `refresh` and
+  /// `include_unconfigured`) and has no schema saying otherwise, so its
+  /// `authenticated` rows can include another tool's credentials.
+  Future<bool> confirmsExplicitModelOptions() async => false;
 
   /// Persists a model lock for one API Server session.
   Future<Map<String, dynamic>> setSessionModel({
@@ -4320,8 +4337,82 @@ class DashboardClient {
 
   Future<Map<String, dynamic>> getModelInfo() =>
       apiGet('model/info', queryParameters: _modelQuery());
-  Future<Map<String, dynamic>> getModelOptions() =>
-      apiGet('model/options', queryParameters: _modelQuery());
+  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) {
+    final base = _modelQuery();
+    final query = explicitOnly
+        ? <String, String>{...?base, 'explicit_only': '1'}
+        : base;
+    return apiGet('model/options', queryParameters: query);
+  }
+
+  bool? _explicitModelOptions;
+  DateTime? _explicitModelOptionsCheckedAt;
+  Future<bool>? _explicitModelOptionsCheck;
+  static const _explicitModelOptionsTtl = Duration(minutes: 10);
+
+  /// Whether this dashboard honours `explicit_only` on `model/options`.
+  ///
+  /// Older dashboards ignore the query and still answer 200 with every
+  /// provider they can find credentials for, all marked `authenticated`, and
+  /// the answer has no field saying the filter ran. Only the producer's
+  /// declared contract proves it: the `GET /api/model/options` operation in
+  /// the root `/openapi.json` must declare a boolean `explicit_only` query.
+  /// Any failure means "not confirmed", so a picker falls back to its safe
+  /// default rather than trusting ambient credentials. A definite answer is
+  /// kept for a few minutes per client so each picker open does not refetch
+  /// the schema; failures are not kept.
+  Future<bool> confirmsExplicitModelOptions() {
+    final checkedAt = _explicitModelOptionsCheckedAt;
+    final known = _explicitModelOptions;
+    if (known != null &&
+        checkedAt != null &&
+        DateTime.now().difference(checkedAt) < _explicitModelOptionsTtl) {
+      return Future.value(known);
+    }
+    return _explicitModelOptionsCheck ??= _readExplicitModelOptions()
+        .whenComplete(() => _explicitModelOptionsCheck = null);
+  }
+
+  Future<bool> _readExplicitModelOptions({bool retried = false}) async {
+    try {
+      final generation = _authGeneration;
+      final headers = await _authHeaders();
+      // Same owned client, auth ladder and proxy prefix as the fallback
+      // capability check; the schema is global, so no profile is added.
+      final request = http.Request('GET', Uri.parse('$_baseUrl/openapi.json'))
+        ..followRedirects = false
+        ..headers.addAll(headers);
+      final response = await (() async => http.Response.fromStream(
+        await _http.send(request),
+      ))().timeout(ApiClient.requestTimeout);
+      if (response.statusCode == 401 && !retried && _deploymentToken == null) {
+        _resetAuth(ifGeneration: generation);
+        return _readExplicitModelOptions(retried: true);
+      }
+      if (response.statusCode != 200) return false;
+      final schema = jsonDecode(response.body);
+      if (schema is! Map || schema['paths'] is! Map) return false;
+      final path = (schema['paths'] as Map)['/api/model/options'];
+      final operation = path is Map ? path['get'] : null;
+      final parameters = operation is Map ? operation['parameters'] : null;
+      final declared =
+          parameters is List &&
+          parameters.whereType<Map>().any((parameter) {
+            final type = parameter['schema'];
+            return parameter['name'] == 'explicit_only' &&
+                parameter['in'] == 'query' &&
+                type is Map &&
+                type['type'] == 'boolean';
+          });
+      _explicitModelOptions = declared;
+      _explicitModelOptionsCheckedAt = DateTime.now();
+      return declared;
+    } catch (_) {
+      // Never surface schema, network or credential-bearing error text.
+      return false;
+    }
+  }
+
   Map<String, String>? _portalQuery([int? days]) => {
     if (days != null) 'days': '$days',
     'profile': ?_gatewayProfile,

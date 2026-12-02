@@ -82,6 +82,7 @@ String fleetUpdateStateLabel(AppLocalizations l10n, String state) {
     'Updated' => l10n.activity_updated,
     'Partially updated' => l10n.release_core_fleet_update_state_19,
     'Update failed' => l10n.release_core_fleet_update_state_20,
+    'Update refused' => l10n.release_core_fleet_update_state_refused,
     'Not confirmed' => l10n.release_core_fleet_update_state_21,
     _ => state,
   };

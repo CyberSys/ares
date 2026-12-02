@@ -402,7 +402,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'Попередній перегляд PDF доступний на Android. Ви можете зберегти цей файл або поділитися ним.';
+      'Попередній перегляд PDF недоступний на цій платформі. Ви можете зберегти цей файл або поділитися ним.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11694,6 +11694,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відкривайте кілька чатів у вкладках або поруч.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle =>
+      'Відкрити термінал і запустити hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Потрібне підключення до шлюзу через HTTPS або на цьому ж пристрої. Мережевий шлюз через звичайний HTTP не може відкрити термінал хоста.';
+
+  @override
   String get release_chat_unknown_model => 'невідомо';
 
   @override
@@ -14290,6 +14301,15 @@ class AppLocalizationsUk extends AppLocalizations {
       'Натисніть +, щоб відкрити термінал. Жодна оболонка не запускається автоматично.';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Запустіть оболонку на $host у типовій теці шлюзу, потім виконайте $command. Це не оболонка пристрою.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI не запущено. Натисніть +, щоб відкрити термінал.';
+
+  @override
   String get rel_ops_term_reason_stale => 'застаріле';
 
   @override
@@ -15716,4 +15736,197 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settings_danger => 'Небезпечні дії';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'Заблокувати $name?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Оновлення відхилено';
+
+  @override
+  String get git_review_discard_listed_title => 'Скасувати перелічені зміни?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Скасовуються лише перелічені тут файли: відстежувані файли повертаються до HEAD, а перелічені невідстежувані файли видаляються. Файли, що з’явилися після завантаження цього списку, зберігаються.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Змінені файли більше не збігаються з переглянутим списком. Список оновлено; перегляньте його та спробуйте ще раз.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Цей список містить цілу невідстежувану теку, файли якої не перелічено окремо. Спочатку проіндексуйте або скасуйте цю теку окремо.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Деякі змінені файли не вдалося показати, тому дії з усім списком недоступні. Обробляйте файли по одному.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'З\'єднання обірвалося під час надсилання запиту з черги. Ares перевіряє, чи отримав його Hermes, і не надсилатиме його повторно, доки це не з\'ясується.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Перевіряємо, чи отримано цей запит';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Можливо, цей запит уже дійшов до Hermes. Повторне надсилання може виконати його двічі.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Надіслати знову';
+
+  @override
+  String get model_picker_settings_title => 'Вибір моделі';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Оберіть, які провайдери й моделі показувати під час вибору моделі';
+
+  @override
+  String get model_picker_automatic => 'Автоматично';
+
+  @override
+  String get model_picker_show => 'Показувати';
+
+  @override
+  String get model_picker_hide => 'Приховувати';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'В автоматичному режимі показуються провайдери, які цей шлюз позначає як налаштовані для цього профілю.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'Цей сервер не підтверджує, які провайдери ви налаштували, тому в автоматичному режимі показуються лише власні, локальні та поточний провайдери. Оберіть «Показувати» для інших провайдерів, якими ви користуєтеся.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'Модель, яку використовує чат, завжди лишається у списку вибору.';
+
+  @override
+  String get model_picker_hint_configured => 'Налаштовано';
+
+  @override
+  String get model_picker_hint_custom => 'Власний ендпоінт';
+
+  @override
+  String get model_picker_hint_current => 'Поточний провайдер';
+
+  @override
+  String get model_picker_hint_local => 'Локальні моделі';
+
+  @override
+  String get model_picker_hint_routing => 'Режим маршрутизації';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Облікові дані знайдено, налаштування не підтверджено';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Вхід не виконано';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Моделей: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Автоматично: показано';
+
+  @override
+  String get model_picker_auto_hidden => 'Автоматично: приховано';
+
+  @override
+  String get model_picker_choose_models => 'Обрати моделі';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Приховано: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'Цей провайдер приховано, тому жодна з його моделей не показується під час вибору.';
+
+  @override
+  String get model_picker_missing_title =>
+      'Цей шлюз більше не повідомляє про нього';
+
+  @override
+  String get model_picker_forget => 'Забути';
+
+  @override
+  String get model_picker_reset => 'Скинути все на «Автоматично»';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'Не вдалося завантажити провайдерів: $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'Не вдалося зберегти налаштування вибору моделі.';
+
+  @override
+  String get model_picker_no_providers =>
+      'Цей шлюз не повідомив про жодного провайдера.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Усі моделі приховано вашими налаштуваннями вибору моделі.';
+
+  @override
+  String get notification_connection_missing =>
+      'Це сповіщення належить до підключення, яке більше не збережено на цьому пристрої.';
+
+  @override
+  String get whats_new_title => 'Що нового в Ares';
+
+  @override
+  String get whats_new_dismiss => 'Зрозуміло';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Жест «Назад» від лівого краю тепер відкриває бічну панель і залишає її відкритою.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Після кожного оновлення Ares тепер показує, що змінилося.';
+
+  @override
+  String get whats_new_502_drafts =>
+      'Ненадісланий текст зберігається як чернетка: перейдіть до іншого чату й поверніться або вийдіть із нового чату — набраний текст залишиться.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Паралельний робочий простір із вкладками та чатами поруч.';
+
+  @override
+  String get whats_new_500_terminals => 'Термінали та Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Парк шлюзів, віддалені профілі, боти та канбан.';
+
+  @override
+  String get whats_new_500_voice => 'Голос GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'Історія сесій, відкат і експорт, а також пошук у повідомленнях.';
+
+  @override
+  String get whats_new_500_models =>
+      'Налаштування вибору моделей: показуйте й приховуйте провайдерів і моделі.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Дотик до сповіщення відкриває потрібний чат, а запити з черги більше не виконуються двічі.';
+
+  @override
+  String get whats_new_500_languages => 'Арабська та традиційна китайська.';
 }

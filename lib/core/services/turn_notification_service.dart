@@ -220,6 +220,13 @@ String _choiceLabel(AppLocalizations strings, String suffix) =>
       _ => suffix,
     };
 
+/// iOS/macOS options for a notification's Approve/Deny buttons. `foreground`
+/// launches Ares into its live root (the same handler as a body tap) instead
+/// of a background isolate that cannot reach the gateway owner.
+const Set<DarwinNotificationActionOption> approvalActionOptions = {
+  DarwinNotificationActionOption.foreground,
+};
+
 /// The platform seam [TurnNotificationService] posts through.
 ///
 /// The production implementation is [PluginTurnNotificationSink]; tests supply
@@ -289,12 +296,24 @@ class PluginTurnNotificationSink
       requestSoundPermission: false,
       // Approve/Deny action buttons on iOS and macOS notifications. The
       // category id matches the channel used for attention notifications.
+      // Both actions must bring Ares forward: without the foreground option
+      // iOS delivers them to a background isolate handler, which Ares does
+      // not register, so the button press was silently dropped. Foreground
+      // actions also require an unlocked device before anything is sent.
       notificationCategories: [
         DarwinNotificationCategory(
           'hermes_approval',
           actions: [
-            DarwinNotificationAction.plain('approve', strings.approve),
-            DarwinNotificationAction.plain('reject', strings.deny),
+            DarwinNotificationAction.plain(
+              'approve',
+              strings.approve,
+              options: approvalActionOptions,
+            ),
+            DarwinNotificationAction.plain(
+              'reject',
+              strings.deny,
+              options: approvalActionOptions,
+            ),
           ],
         ),
       ],
@@ -1588,6 +1607,12 @@ class TurnNotificationService {
   Future<NotificationResponse?> takeInitialNotificationResponse() async {
     if (isParkedAutomotive || _initialLaunchConsumed) return null;
     _initialLaunchConsumed = true;
+    // Initialise first. On iOS the plugin stores a cold-start tap as launch
+    // details only while it is uninitialised and forwards later ones live;
+    // reading launch details before initialising leaves a window where a
+    // tap delivered between the read and initialisation is lost. Android
+    // reads the launch intent either way.
+    await ensureInitialized(refreshPermission: false);
     try {
       return await _sink.takeInitialLaunchResponse();
     } catch (_) {

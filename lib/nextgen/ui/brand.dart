@@ -167,6 +167,41 @@ class NgBrandMark extends StatelessWidget {
   }
 }
 
+/// The large Ares brand at the top of first-run setup, in either interface:
+/// logo above ARES, larger on tablets and desktops. Short windows (small or
+/// landscape phones, short desktop windows) get the one-line lockup so the
+/// setup form stays near the fold. Scaled down rather than overflowing a
+/// narrow window. The wordmark is a logo, so it ignores text scaling; the
+/// setup copy below it still scales.
+class NgSetupBrandHeader extends StatelessWidget {
+  const NgSetupBrandHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final NgBrandMark mark;
+        if (height < 700) {
+          mark = const NgBrandMark(
+            logoSize: 56,
+            wordSize: 34,
+            gap: 14,
+            horizontal: true,
+          );
+        } else if (constraints.maxWidth >= 600) {
+          mark = const NgBrandMark(logoSize: 128, wordSize: 48, gap: 18);
+        } else {
+          mark = const NgBrandMark(logoSize: 96, wordSize: 38, gap: 14);
+        }
+        return Center(
+          child: FittedBox(fit: BoxFit.scaleDown, child: mark),
+        );
+      },
+    );
+  }
+}
+
 /// The brand above a new chat's greeting, sized to the room it has: the
 /// stacked brand (logo 72, ARES 28) when there is space, a one-line lockup
 /// when the keyboard is up, nothing when even that would push the greeting

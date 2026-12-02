@@ -5,6 +5,7 @@
 // service token. Step 2 signs in with a username/password or in the browser,
 // picks a profile when the dashboard hosts several, and saves the connection.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import '../../core/services/hermes_sign_in.dart';
 import '../../core/services/lan_discovery_service.dart';
 import '../../core/widgets/setup_interface_choice.dart';
 import '../theme/nextgen_theme.dart';
+import 'brand.dart' show NgSetupBrandHeader;
 import 'certificate_picker.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
@@ -507,12 +509,21 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
   Widget _addressView(NgColors c) {
     final status = _status;
     final url = _url;
+    // Keep the form a readable column on wide windows; the list (and its
+    // scrollbar) still spans the window.
+    final width = MediaQuery.sizeOf(context).width;
+    final side = math.max(24.0, (width - 640) / 2);
     return ListView(
       key: const ValueKey('address'),
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+      padding: EdgeInsetsDirectional.fromSTEB(side, 8, side, 32),
       children: [
+        if (widget.firstRun) ...[
+          const NgSetupBrandHeader(key: ValueKey('setup-brand-header')),
+          const SizedBox(height: 24),
+        ],
         Text(
           widget.firstRun ? ngL.ng_welcome_to_hermes : ngL.ng_add_a_gateway,
+          textAlign: widget.firstRun ? TextAlign.center : null,
           style: NgType.display.copyWith(color: c.text),
         ),
         const SizedBox(height: 10),
@@ -520,6 +531,7 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
           widget.firstRun
               ? ngL.ng_connect_to_your_hermes_agent_dashboard
               : ngL.ng_connect_to_another_hermes_agent_dashboard,
+          textAlign: widget.firstRun ? TextAlign.center : null,
           style: NgType.body.copyWith(color: c.text2),
         ),
         if (widget.onUseClassic != null) ...[

@@ -375,7 +375,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attachment_pdf_failed => '无法预览此 PDF。请保存或分享原始文件。';
 
   @override
-  String get attachment_pdf_unavailable => 'PDF 预览仅在 Android 上可用。您仍可保存或分享此文件。';
+  String get attachment_pdf_unavailable => '此平台不支持 PDF 预览。您仍可保存或分享此文件。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11093,6 +11093,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_release_more_parallel_workspace_subtitle => '在标签页中或并排打开多个聊天。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => '打开终端并运行 hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      '需要通过 HTTPS 或本机连接网关。使用普通 HTTP 的网络网关无法打开主机终端。';
+
+  @override
   String get release_chat_unknown_model => '未知';
 
   @override
@@ -13516,6 +13526,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rel_ops_term_empty => '选择 + 以打开终端。不会自动启动任何命令行解释器。';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '在 $host 上网关的默认文件夹中启动命令行解释器，然后运行 $command。这不是设备本地的命令行解释器。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'Hermes CLI 尚未启动。选择 + 以打开终端。';
+
+  @override
   String get rel_ops_term_reason_stale => '已失效';
 
   @override
@@ -14819,6 +14837,181 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '锁定 $name？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新被拒绝';
+
+  @override
+  String get git_review_discard_listed_title => '放弃列出的更改？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '只会放弃此处列出的文件：已跟踪的文件恢复到 HEAD，列出的未跟踪文件将被删除。加载此列表后出现的文件会保留。';
+
+  @override
+  String get git_review_scope_changed => '已更改的文件与您审阅的列表不再一致。列表已刷新，请审阅后重试。';
+
+  @override
+  String get git_review_scope_folder =>
+      '此列表包含一个完整的未跟踪文件夹，其中的文件未逐一列出。请先单独暂存或放弃该文件夹。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在确认此提示是否已送达';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送达 Hermes。再次发送可能会使其运行两次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次发送';
+
+  @override
+  String get model_picker_settings_title => '模型选择器';
+
+  @override
+  String get model_picker_settings_subtitle => '选择模型选择器中显示哪些提供商和模型';
+
+  @override
+  String get model_picker_automatic => '自动';
+
+  @override
+  String get model_picker_show => '显示';
+
+  @override
+  String get model_picker_hide => '隐藏';
+
+  @override
+  String get model_picker_explain_confirmed => '自动模式会显示此网关报告为已为该配置档案配置的提供商。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '此服务器无法确认你配置了哪些提供商，因此自动模式只显示自定义、本地和当前提供商。对于你使用的其他提供商，请选择“显示”。';
+
+  @override
+  String get model_picker_pinned_note => '聊天正在使用的模型会始终保留在其选择器中。';
+
+  @override
+  String get model_picker_hint_configured => '已配置';
+
+  @override
+  String get model_picker_hint_custom => '自定义端点';
+
+  @override
+  String get model_picker_hint_current => '当前提供商';
+
+  @override
+  String get model_picker_hint_local => '本地模型';
+
+  @override
+  String get model_picker_hint_routing => '路由模式';
+
+  @override
+  String get model_picker_hint_unconfirmed => '已找到凭据，未确认是否已配置';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未登录';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '模型：$count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自动：显示';
+
+  @override
+  String get model_picker_auto_hidden => '自动：隐藏';
+
+  @override
+  String get model_picker_choose_models => '选择模型';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '已隐藏：$count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note => '此提供商已隐藏，因此其模型都不会出现在选择器中。';
+
+  @override
+  String get model_picker_missing_title => '此网关不再报告';
+
+  @override
+  String get model_picker_forget => '忘记';
+
+  @override
+  String get model_picker_reset => '全部重置为自动';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '无法加载提供商：$error';
+  }
+
+  @override
+  String get model_picker_save_failed => '无法保存模型选择器设置。';
+
+  @override
+  String get model_picker_no_providers => '此网关未报告任何提供商。';
+
+  @override
+  String get model_picker_all_hidden => '你的模型选择器设置隐藏了所有模型。';
+
+  @override
+  String get notification_connection_missing => '此通知属于一个已不再保存在此设备上的连接。';
+
+  @override
+  String get whats_new_title => 'Ares 新功能';
+
+  @override
+  String get whats_new_dismiss => '知道了';
+
+  @override
+  String get whats_new_501_sidebar => '从左边缘滑动返回现在会打开侧边栏并保持打开。';
+
+  @override
+  String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_502_drafts =>
+      '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
+
+  @override
+  String get whats_new_500_workspace => '并行工作区，支持标签页和并排聊天。';
+
+  @override
+  String get whats_new_500_terminals => '终端和 Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => '网关集群、远程配置文件、机器人和看板。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 语音。';
+
+  @override
+  String get whats_new_500_history => '会话历史、回退和导出，以及消息搜索。';
+
+  @override
+  String get whats_new_500_models => '模型选择器设置，可显示或隐藏提供商和模型。';
+
+  @override
+  String get whats_new_500_fixes => '点按通知会打开正确的聊天，排队的提示不再重复运行。';
+
+  @override
+  String get whats_new_500_languages => '阿拉伯语和繁体中文。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -15192,7 +15385,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get attachment_pdf_failed => '无法预览此 PDF。请保存或分享原始文件。';
 
   @override
-  String get attachment_pdf_unavailable => 'PDF 预览仅在 Android 上可用。您仍可保存或分享此文件。';
+  String get attachment_pdf_unavailable => '此平台不支持 PDF 预览。您仍可保存或分享此文件。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -25910,6 +26103,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ng_release_more_parallel_workspace_subtitle => '在标签页中或并排打开多个聊天。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => '打开终端并运行 hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      '需要通过 HTTPS 或本机连接网关。使用普通 HTTP 的网络网关无法打开主机终端。';
+
+  @override
   String get release_chat_unknown_model => '未知';
 
   @override
@@ -28333,6 +28536,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rel_ops_term_empty => '选择 + 以打开终端。不会自动启动任何命令行解释器。';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '在 $host 上网关的默认文件夹中启动命令行解释器，然后运行 $command。这不是设备本地的命令行解释器。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'Hermes CLI 尚未启动。选择 + 以打开终端。';
+
+  @override
   String get rel_ops_term_reason_stale => '已失效';
 
   @override
@@ -29636,6 +29847,181 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危险操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '锁定 $name？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新被拒绝';
+
+  @override
+  String get git_review_discard_listed_title => '放弃列出的更改？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '只会放弃此处列出的文件：已跟踪的文件恢复到 HEAD，列出的未跟踪文件将被删除。加载此列表后出现的文件会保留。';
+
+  @override
+  String get git_review_scope_changed => '已更改的文件与您审阅的列表不再一致。列表已刷新，请审阅后重试。';
+
+  @override
+  String get git_review_scope_folder =>
+      '此列表包含一个完整的未跟踪文件夹，其中的文件未逐一列出。请先单独暂存或放弃该文件夹。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '部分已更改的文件无法显示，因此无法对整个列表执行操作。请逐个处理文件。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '发送排队的提示时连接中断。Ares 正在确认 Hermes 是否已收到，在确认之前不会再次发送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在确认此提示是否已送达';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送达 Hermes。再次发送可能会使其运行两次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次发送';
+
+  @override
+  String get model_picker_settings_title => '模型选择器';
+
+  @override
+  String get model_picker_settings_subtitle => '选择模型选择器中显示哪些提供商和模型';
+
+  @override
+  String get model_picker_automatic => '自动';
+
+  @override
+  String get model_picker_show => '显示';
+
+  @override
+  String get model_picker_hide => '隐藏';
+
+  @override
+  String get model_picker_explain_confirmed => '自动模式会显示此网关报告为已为该配置档案配置的提供商。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '此服务器无法确认你配置了哪些提供商，因此自动模式只显示自定义、本地和当前提供商。对于你使用的其他提供商，请选择“显示”。';
+
+  @override
+  String get model_picker_pinned_note => '聊天正在使用的模型会始终保留在其选择器中。';
+
+  @override
+  String get model_picker_hint_configured => '已配置';
+
+  @override
+  String get model_picker_hint_custom => '自定义端点';
+
+  @override
+  String get model_picker_hint_current => '当前提供商';
+
+  @override
+  String get model_picker_hint_local => '本地模型';
+
+  @override
+  String get model_picker_hint_routing => '路由模式';
+
+  @override
+  String get model_picker_hint_unconfirmed => '已找到凭据，未确认是否已配置';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未登录';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '模型：$count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自动：显示';
+
+  @override
+  String get model_picker_auto_hidden => '自动：隐藏';
+
+  @override
+  String get model_picker_choose_models => '选择模型';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '已隐藏：$count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note => '此提供商已隐藏，因此其模型都不会出现在选择器中。';
+
+  @override
+  String get model_picker_missing_title => '此网关不再报告';
+
+  @override
+  String get model_picker_forget => '忘记';
+
+  @override
+  String get model_picker_reset => '全部重置为自动';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '无法加载提供商：$error';
+  }
+
+  @override
+  String get model_picker_save_failed => '无法保存模型选择器设置。';
+
+  @override
+  String get model_picker_no_providers => '此网关未报告任何提供商。';
+
+  @override
+  String get model_picker_all_hidden => '你的模型选择器设置隐藏了所有模型。';
+
+  @override
+  String get notification_connection_missing => '此通知属于一个已不再保存在此设备上的连接。';
+
+  @override
+  String get whats_new_title => 'Ares 新功能';
+
+  @override
+  String get whats_new_dismiss => '知道了';
+
+  @override
+  String get whats_new_501_sidebar => '从左边缘滑动返回现在会打开侧边栏并保持打开。';
+
+  @override
+  String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_502_drafts =>
+      '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
+
+  @override
+  String get whats_new_500_workspace => '并行工作区，支持标签页和并排聊天。';
+
+  @override
+  String get whats_new_500_terminals => '终端和 Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => '网关集群、远程配置文件、机器人和看板。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 语音。';
+
+  @override
+  String get whats_new_500_history => '会话历史、回退和导出，以及消息搜索。';
+
+  @override
+  String get whats_new_500_models => '模型选择器设置，可显示或隐藏提供商和模型。';
+
+  @override
+  String get whats_new_500_fixes => '点按通知会打开正确的聊天，排队的提示不再重复运行。';
+
+  @override
+  String get whats_new_500_languages => '阿拉伯语和繁体中文。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -30009,7 +30395,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get attachment_pdf_failed => '無法預覽此 PDF。請儲存或分享原始檔案。';
 
   @override
-  String get attachment_pdf_unavailable => 'PDF 預覽只在 Android 上可用。你仍可儲存或分享這個檔案。';
+  String get attachment_pdf_unavailable => '此平台不支援 PDF 預覽。你仍可儲存或分享這個檔案。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -40733,6 +41119,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ng_release_more_parallel_workspace_subtitle => '在分頁中或並排開啟多個聊天。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => '開啟終端機並執行 hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      '需要透過 HTTPS 或本機連線到閘道。使用一般 HTTP 的網路閘道無法開啟主機終端機。';
+
+  @override
   String get release_chat_unknown_model => '未知';
 
   @override
@@ -43157,6 +43553,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get rel_ops_term_empty => '選取 + 以開啟終端機。不會自動啟動任何命令殼層。';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '在 $host 上閘道的預設資料夾中啟動命令殼層，然後執行 $command。這不是裝置本機的命令殼層。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'Hermes CLI 尚未啟動。選取 + 以開啟終端機。';
+
+  @override
   String get rel_ops_term_reason_stale => '已失效';
 
   @override
@@ -44461,4 +44865,179 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_danger => '危險操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '鎖定 $name？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新遭拒絕';
+
+  @override
+  String get git_review_discard_listed_title => '捨棄列出的變更？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '只會捨棄此處列出的檔案：已追蹤的檔案還原到 HEAD，列出的未追蹤檔案將被刪除。載入此清單後出現的檔案會保留。';
+
+  @override
+  String get git_review_scope_changed => '已變更的檔案與您審閱的清單不再一致。清單已重新整理，請審閱後再試一次。';
+
+  @override
+  String get git_review_scope_folder =>
+      '此清單包含一個完整的未追蹤資料夾，其中的檔案未逐一列出。請先單獨暫存或捨棄該資料夾。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '部分已變更的檔案無法顯示，因此無法對整個清單執行操作。請逐一處理檔案。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '傳送排隊中的提示時連線中斷。Ares 正在確認 Hermes 是否已收到，在確認之前不會再次傳送。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '正在確認此提示是否已送達';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '此提示可能已送達 Hermes。再次傳送可能會使其執行兩次。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再次傳送';
+
+  @override
+  String get model_picker_settings_title => '模型選擇器';
+
+  @override
+  String get model_picker_settings_subtitle => '選擇模型選擇器中顯示哪些提供者和模型';
+
+  @override
+  String get model_picker_automatic => '自動';
+
+  @override
+  String get model_picker_show => '顯示';
+
+  @override
+  String get model_picker_hide => '隱藏';
+
+  @override
+  String get model_picker_explain_confirmed => '自動模式會顯示此閘道回報為已為該設定檔設定的提供者。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '此伺服器無法確認你設定了哪些提供者，因此自動模式只顯示自訂、本機和目前的提供者。對於你使用的其他提供者，請選擇「顯示」。';
+
+  @override
+  String get model_picker_pinned_note => '聊天正在使用的模型會一直保留在其選擇器中。';
+
+  @override
+  String get model_picker_hint_configured => '已設定';
+
+  @override
+  String get model_picker_hint_custom => '自訂端點';
+
+  @override
+  String get model_picker_hint_current => '目前的提供者';
+
+  @override
+  String get model_picker_hint_local => '本機模型';
+
+  @override
+  String get model_picker_hint_routing => '路由模式';
+
+  @override
+  String get model_picker_hint_unconfirmed => '已找到憑證，未確認是否已設定';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未登入';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '模型：$count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自動：顯示';
+
+  @override
+  String get model_picker_auto_hidden => '自動：隱藏';
+
+  @override
+  String get model_picker_choose_models => '選擇模型';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '已隱藏：$count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note => '此提供者已隱藏，因此其模型都不會出現在選擇器中。';
+
+  @override
+  String get model_picker_missing_title => '此閘道不再回報';
+
+  @override
+  String get model_picker_forget => '忘記';
+
+  @override
+  String get model_picker_reset => '全部重設為自動';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '無法載入提供者：$error';
+  }
+
+  @override
+  String get model_picker_save_failed => '無法儲存模型選擇器設定。';
+
+  @override
+  String get model_picker_no_providers => '此閘道未回報任何提供者。';
+
+  @override
+  String get model_picker_all_hidden => '你的模型選擇器設定隱藏了所有模型。';
+
+  @override
+  String get notification_connection_missing => '此通知屬於一個已不再儲存在此裝置上的連線。';
+
+  @override
+  String get whats_new_title => 'Ares 新功能';
+
+  @override
+  String get whats_new_dismiss => '知道了';
+
+  @override
+  String get whats_new_501_sidebar => '從左邊緣滑動返回現在會開啟側邊欄並保持開啟。';
+
+  @override
+  String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
+
+  @override
+  String get whats_new_502_drafts =>
+      '未傳送的文字會保存為草稿：切換到其他聊天再回來，或離開新聊天，輸入的內容仍然都在。';
+
+  @override
+  String get whats_new_500_workspace => '平行工作區，支援分頁和並排聊天。';
+
+  @override
+  String get whats_new_500_terminals => '終端機和 Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => '閘道機群、遠端設定檔、機器人和看板。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 語音。';
+
+  @override
+  String get whats_new_500_history => '工作階段記錄、倒回和匯出，以及訊息搜尋。';
+
+  @override
+  String get whats_new_500_models => '模型選擇器設定，可顯示或隱藏提供者和模型。';
+
+  @override
+  String get whats_new_500_fixes => '點按通知會開啟正確的聊天，排入佇列的提示不再重複執行。';
+
+  @override
+  String get whats_new_500_languages => '阿拉伯文和繁體中文。';
 }

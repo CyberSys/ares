@@ -744,4 +744,54 @@ void main() {
       'default',
     );
   });
+
+  testWidgets(
+    'profile-less update and memory-reset confirmations name the gateway default',
+    (tester) async {
+      _wide(tester);
+      final api = _Api((request) {
+        if (request.url.path.endsWith('/api/hermes/update/check')) {
+          return _eligibleUpdate();
+        }
+        return _hostDefaults(request);
+      });
+      final owner = _owner(api.client, null);
+      addTearDown(owner.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HostOperationsScreen(
+            owner: owner,
+            route: owner.route(),
+            connection: _connection,
+          ),
+        ),
+      );
+      await _settle(tester);
+      Text dialogBody() => tester.widget<Text>(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('the gateway default'),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('host-update')));
+      await tester.pumpAndSettle();
+      expect(dialogBody().data, contains('for the gateway default'));
+      expect(dialogBody().data, isNot(contains('null')));
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(api.posts('/api/hermes/update'), isEmpty);
+
+      await tester.ensureVisible(find.byKey(const Key('host-reset-memory')));
+      await tester.tap(find.byKey(const Key('host-reset-memory')));
+      await tester.pumpAndSettle();
+      expect(
+        dialogBody().data,
+        'Delete the memory memory file on the gateway default? '
+        'This cannot be undone from Ares.',
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+    },
+  );
 }

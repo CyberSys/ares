@@ -40,6 +40,29 @@ final class GitReviewList {
   final int omitted;
 }
 
+/// Why a whole-list Git action was refused before it changed anything the
+/// user had not reviewed.
+enum GitReviewScopeFailure {
+  /// The uncommitted rows differ from the reviewed list (added, removed,
+  /// restaged or with a different status).
+  changed,
+
+  /// A row is a whole untracked folder. Its files are never listed one by
+  /// one, so acting on it could touch files nobody reviewed.
+  untrackedFolder,
+
+  /// The list had rows that could not be shown, so it is not the full tree.
+  incomplete,
+}
+
+final class GitReviewScopeException implements Exception {
+  const GitReviewScopeException(this.reason);
+  final GitReviewScopeFailure reason;
+
+  @override
+  String toString() => 'GitReviewScopeException(${reason.name})';
+}
+
 final class GitRows<T> {
   const GitRows(this.rows, {this.omitted = 0});
   final List<T> rows;
@@ -204,6 +227,10 @@ String? _gitStatus(String status) {
   }
   return null;
 }
+
+/// Git porcelain reports a wholly untracked directory as one `dir/` row.
+bool _isFolderRow(GitReviewFile file) =>
+    file.path.endsWith('/') || file.path.endsWith('\\');
 
 bool _commitMessage(String message) {
   final trimmed = message.trim();
@@ -480,6 +507,85 @@ extension SessionGit on WorkspaceTarget {
       _mutate('review/commit', message: message, push: push);
 
   Future<void> gitPush() => _mutate('review/push');
+
+  /// Stages exactly the reviewed, unstaged paths, one `file` request each.
+  /// Never sends the no-file form, which runs `git add -A` on the gateway.
+  Future<void> gitStageReviewed(GitReviewList reviewed) async {
+    await _requireReviewed(reviewed);
+    for (final file in reviewed.files) {
+      if (!file.staged) await gitStage(file: file.path);
+    }
+  }
+
+  /// Discards exactly the reviewed paths, one `file` request each. The
+  /// no-file form runs `git checkout HEAD -- .` and `git clean -fd -- .`,
+  /// which would also delete untracked files created after the review.
+  Future<void> gitRevertReviewed(GitReviewList reviewed) async {
+    await _requireReviewed(reviewed);
+    for (final file in reviewed.files) {
+      await gitRevert(file: file.path);
+    }
+  }
+
+  /// Commits (and optionally pushes) only what was reviewed.
+  ///
+  /// The gateway commits the index, or runs `git add -A` when nothing is
+  /// staged. So when nothing is staged this stages each reviewed path by
+  /// name and then confirms the index holds exactly those paths before the
+  /// commit request leaves. A file that appears later stays untracked.
+  Future<void> gitCommitReviewed(
+    GitReviewList reviewed, {
+    required String message,
+    bool push = false,
+  }) async {
+    if (!_commitMessage(message)) _fail(WorkspaceFailure.invalid);
+    await _requireReviewed(reviewed);
+    if (!reviewed.files.any((file) => file.staged)) {
+      for (final file in reviewed.files) {
+        await gitStage(file: file.path);
+      }
+      final now = await gitReviewList(scope: GitReviewScope.uncommitted);
+      final paths = {for (final file in reviewed.files) file.path};
+      if (now.omitted > 0 ||
+          now.files.length != paths.length ||
+          !now.files.every(
+            (file) => file.staged && paths.contains(file.path),
+          )) {
+        throw const GitReviewScopeException(GitReviewScopeFailure.changed);
+      }
+    }
+    await gitCommit(message: message, push: push);
+  }
+
+  /// Re-reads the uncommitted list and refuses unless it still matches the
+  /// reviewed rows exactly (path, status and staged state).
+  Future<void> _requireReviewed(GitReviewList reviewed) async {
+    if (reviewed.omitted > 0) {
+      throw const GitReviewScopeException(GitReviewScopeFailure.incomplete);
+    }
+    if (reviewed.files.isEmpty) {
+      throw const GitReviewScopeException(GitReviewScopeFailure.changed);
+    }
+    if (reviewed.files.any(_isFolderRow)) {
+      throw const GitReviewScopeException(
+        GitReviewScopeFailure.untrackedFolder,
+      );
+    }
+    final now = await gitReviewList(scope: GitReviewScope.uncommitted);
+    if (now.omitted > 0) {
+      throw const GitReviewScopeException(GitReviewScopeFailure.incomplete);
+    }
+    String key(GitReviewFile file) =>
+        '${file.path}\u0000${file.status}\u0000${file.staged}';
+    final before = {for (final file in reviewed.files) key(file)};
+    final after = {for (final file in now.files) key(file)};
+    if (before.length != reviewed.files.length ||
+        after.length != now.files.length ||
+        before.length != after.length ||
+        !before.containsAll(after)) {
+      throw const GitReviewScopeException(GitReviewScopeFailure.changed);
+    }
+  }
 
   Future<String> gitCreatePullRequest() => _withOwner(() async {
     final ship = await gitShipInfo();

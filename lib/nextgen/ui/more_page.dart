@@ -35,6 +35,7 @@ import '../../core/services/dashboard_api_client.dart';
 import '../../core/services/remote_files_client.dart';
 import '../nextgen_preferences.dart';
 import '../theme/nextgen_theme.dart';
+import 'cli_page.dart';
 import 'models_page.dart';
 import 'nextgen_scope.dart';
 import 'parallel_workspace_page.dart';
@@ -107,6 +108,22 @@ class NgMorePage extends StatelessWidget {
                   subtitle: ngL.ng_release_more_parallel_workspace_subtitle,
                   onTap: openParallel,
                 ),
+                // Same origin rule as the gateway terminal itself: a
+                // plain-HTTP LAN gateway can never open a host shell.
+                if (scope.gateway.workspace.canOpenHostTerminal)
+                  NgRow(
+                    icon: Icons.terminal,
+                    title: ngL.ng_release_more_cli,
+                    subtitle: ngL.ng_release_more_cli_subtitle,
+                    onTap: () => push(NgCliPage(gateway: scope.gateway)),
+                  )
+                else
+                  NgRow(
+                    key: const ValueKey('ng-more-cli-unavailable'),
+                    icon: Icons.terminal,
+                    title: ngL.ng_release_more_cli,
+                    subtitle: ngL.ng_release_more_cli_insecure,
+                  ),
                 NgRow(
                   icon: Icons.folder_outlined,
                   title: ngL.ng_projects,

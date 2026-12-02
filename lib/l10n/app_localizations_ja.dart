@@ -391,7 +391,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDFのプレビューはAndroidで利用できます。このファイルは保存または共有できます。';
+      'このプラットフォームではPDFのプレビューを利用できません。このファイルは保存または共有できます。';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11290,6 +11290,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数のチャットをタブや横並びで開きます。';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'ターミナルを開いて hermes を実行します';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'HTTPS または同じデバイス上のゲートウェイ接続が必要です。通常の HTTP を使うネットワーク上のゲートウェイではホストのターミナルを開けません。';
+
+  @override
   String get release_chat_unknown_model => '不明';
 
   @override
@@ -13766,6 +13776,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rel_ops_term_empty => '+ を選択してターミナルを開いてください。シェルが自動的に起動することはありません。';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '$host 上のゲートウェイの既定フォルダーでシェルを起動し、$command を実行します。これはデバイスのシェルではありません。';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI は起動していません。+ を選択してターミナルを開いてください。';
+
+  @override
   String get rel_ops_term_reason_stale => '古い状態';
 
   @override
@@ -15110,4 +15129,183 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_danger => '重要な操作';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '$name をロックしますか？';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '更新が拒否されました';
+
+  @override
+  String get git_review_discard_listed_title => '一覧の変更を破棄しますか？';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'ここに一覧表示されたファイルのみ破棄されます。追跡中のファイルは HEAD に戻り、一覧にある未追跡ファイルは削除されます。この一覧の読み込み後に現れたファイルは保持されます。';
+
+  @override
+  String get git_review_scope_changed =>
+      '変更されたファイルが確認した一覧と一致しなくなりました。一覧を更新しました。確認してからもう一度お試しください。';
+
+  @override
+  String get git_review_scope_folder =>
+      'この一覧には、ファイルが個別に表示されない未追跡フォルダー全体が含まれています。先にそのフォルダーだけをステージまたは破棄してください。';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '一部の変更ファイルを表示できなかったため、一覧全体への操作は使用できません。ファイルを 1 つずつ操作してください。';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'キューに入れたプロンプトの送信中に接続が切れました。AresはHermesが受け取ったかどうかを確認しており、確認できるまで再送信しません。';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'このプロンプトが受信されたか確認しています';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'このプロンプトはすでにHermesに届いている可能性があります。再送信すると2回実行されるおそれがあります。';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '再送信';
+
+  @override
+  String get model_picker_settings_title => 'モデル選択';
+
+  @override
+  String get model_picker_settings_subtitle => 'モデル選択に表示するプロバイダーとモデルを選びます';
+
+  @override
+  String get model_picker_automatic => '自動';
+
+  @override
+  String get model_picker_show => '表示';
+
+  @override
+  String get model_picker_hide => '非表示';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      '自動では、このゲートウェイがこのプロファイルで設定済みと報告したプロバイダーを表示します。';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'このサーバーは設定済みのプロバイダーを確認できないため、自動ではカスタム、ローカル、現在のプロバイダーのみを表示します。他に使うプロバイダーは「表示」を選んでください。';
+
+  @override
+  String get model_picker_pinned_note => 'チャットで使用中のモデルは、常にそのモデル選択に残ります。';
+
+  @override
+  String get model_picker_hint_configured => '設定済み';
+
+  @override
+  String get model_picker_hint_custom => 'カスタムエンドポイント';
+
+  @override
+  String get model_picker_hint_current => '現在のプロバイダー';
+
+  @override
+  String get model_picker_hint_local => 'ローカルモデル';
+
+  @override
+  String get model_picker_hint_routing => 'ルーティングモード';
+
+  @override
+  String get model_picker_hint_unconfirmed => '認証情報あり（設定済みかは未確認）';
+
+  @override
+  String get model_picker_hint_not_signed_in => '未サインイン';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'モデル: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '自動: 表示';
+
+  @override
+  String get model_picker_auto_hidden => '自動: 非表示';
+
+  @override
+  String get model_picker_choose_models => 'モデルを選ぶ';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '非表示: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'このプロバイダーは非表示のため、そのモデルはモデル選択に表示されません。';
+
+  @override
+  String get model_picker_missing_title => 'このゲートウェイから報告されなくなりました';
+
+  @override
+  String get model_picker_forget => '削除';
+
+  @override
+  String get model_picker_reset => 'すべて自動に戻す';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'プロバイダーを読み込めませんでした: $error';
+  }
+
+  @override
+  String get model_picker_save_failed => 'モデル選択の設定を保存できませんでした。';
+
+  @override
+  String get model_picker_no_providers => 'このゲートウェイはプロバイダーを報告していません。';
+
+  @override
+  String get model_picker_all_hidden => 'モデル選択の設定により、すべてのモデルが非表示になっています。';
+
+  @override
+  String get notification_connection_missing => 'この通知は、このデバイスに保存されていない接続のものです。';
+
+  @override
+  String get whats_new_title => 'Ares の新機能';
+
+  @override
+  String get whats_new_dismiss => 'OK';
+
+  @override
+  String get whats_new_501_sidebar => '左端からの「戻る」スワイプでサイドバーが開き、そのまま開いた状態になります。';
+
+  @override
+  String get whats_new_501_popup => 'アップデートのたびに、変更点が表示されるようになりました。';
+
+  @override
+  String get whats_new_502_drafts =>
+      '送信していないテキストは下書きとして保存されます。別のチャットに移って戻っても、新しいチャットを離れても、入力した内容は残ります。';
+
+  @override
+  String get whats_new_500_workspace => 'タブと並列チャットに対応した並行ワークスペース。';
+
+  @override
+  String get whats_new_500_terminals => 'ターミナルと Hermes CLI。';
+
+  @override
+  String get whats_new_500_fleet => 'ゲートウェイフリート、リモートプロファイル、ボット、カンバン。';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 音声。';
+
+  @override
+  String get whats_new_500_history => 'セッション履歴、巻き戻し、エクスポート、メッセージ検索。';
+
+  @override
+  String get whats_new_500_models => 'プロバイダーやモデルの表示・非表示を切り替えられるモデルピッカー設定。';
+
+  @override
+  String get whats_new_500_fixes =>
+      '通知をタップすると正しいチャットが開き、キューに入れたプロンプトが二重に実行されなくなりました。';
+
+  @override
+  String get whats_new_500_languages => 'アラビア語と繁体字中国語。';
 }

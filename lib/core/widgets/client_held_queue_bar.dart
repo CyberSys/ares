@@ -9,11 +9,16 @@ class ClientHeldQueueRow {
     required this.id,
     required this.text,
     this.canEdit = true,
+    this.deliveryUncertain = false,
   });
 
   final String id;
   final String text;
   final bool canEdit;
+
+  /// The send of this row lost its acknowledgement and recovery has not yet
+  /// said whether it ran. Its send asks for confirmation first.
+  final bool deliveryUncertain;
 }
 
 /// The composer strip Desktop shows for prompts that have not been admitted.
@@ -78,20 +83,46 @@ class ClientHeldQueueBar extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    row.text,
-                    key: ValueKey('client-held-queue-text-${row.id}'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        row.text,
+                        key: ValueKey('client-held-queue-text-${row.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      if (row.deliveryUncertain)
+                        Text(
+                          context
+                              .sharedL10n
+                              .release_core_client_held_queue_bar_delivery_uncertain,
+                          key: ValueKey(
+                            'client-held-queue-uncertain-${row.id}',
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: context
-                      .sharedL10n
-                      .release_core_client_held_queue_bar_send_queued_prompt,
-                  icon: const Icon(Icons.send, size: 16),
+                  tooltip: row.deliveryUncertain
+                      ? context
+                            .sharedL10n
+                            .release_core_client_held_queue_bar_delivery_uncertain
+                      : context
+                            .sharedL10n
+                            .release_core_client_held_queue_bar_send_queued_prompt,
+                  icon: Icon(
+                    row.deliveryUncertain ? Icons.help_outline : Icons.send,
+                    size: 16,
+                  ),
                   onPressed: () => onSend(row.id),
                 ),
                 if (onEdit != null)

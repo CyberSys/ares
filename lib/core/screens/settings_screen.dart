@@ -8,6 +8,7 @@ import '../parked_automotive.dart';
 import '../settings/settings_browser.dart';
 import '../services/theme_preference.dart';
 import 'model_management_screen.dart';
+import 'model_picker_settings_screen.dart';
 import '../services/app_licenses.dart';
 import '../utils/platform_capabilities.dart';
 import '../widgets/completion_sound_settings.dart';
@@ -444,6 +445,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+        SettingsItem(
+          id: 'models.picker',
+          category: SettingsCategory.connections,
+          scope: SettingsScope.classic,
+          title: (l) => l.model_picker_settings_title,
+          terms: (l) => l.model_picker_settings_subtitle,
+          builder: (context) => Card(
+            child: ListTile(
+              key: const ValueKey('model-picker-settings'),
+              leading: const Icon(Icons.visibility_outlined),
+              title: Text(context.l10n.model_picker_settings_title),
+              subtitle: Text(context.l10n.model_picker_settings_subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              // Discovery starts only when the page opens, never here.
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ModelPickerSettingsScreen(
+                    connection: widget.connection,
+                    preferences: prefs,
+                    dashboardClient: widget.dashboardClient,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         SettingsItem(
           id: 'provider.oauth',
           category: SettingsCategory.connections,

@@ -28,6 +28,19 @@ extension FleetUpdates on GatewayFleet {
   }
 }
 
+/// Receipt states that end an update request. Once one of these arrives the
+/// request is settled, so the installation reservation is released and the
+/// next [FleetUpdates.checkUpdates] offers a fresh row. Ambiguous states
+/// (no receipt yet, not confirmed, unreachable) keep the reservation so the
+/// request is never resent automatically.
+const fleetUpdateTerminalStates = <String>{
+  'Updated',
+  'Updated; follow-up required',
+  'Partially updated',
+  'Update failed',
+  'Update refused',
+};
+
 final class FleetUpdateRow {
   FleetUpdateRow._(this.host, this._operations, this._busy);
   final FleetHost host;
@@ -96,7 +109,7 @@ final class FleetUpdateRow {
       if (hasReceipt) await refreshReceipt();
     } on FleetUpdateHeld {
       // Nothing was sent. Release the reservation so a later check can retry.
-      if (identical(_operations[host], this)) _operations.remove(host);
+      _release();
       _handedOff = false;
       state = 'Skipped: a chat on this installation is running';
     } catch (_) {
@@ -113,8 +126,15 @@ final class FleetUpdateRow {
         return;
       }
       state = await t.fleetUpdateOutcome(_action!, _offer!.install);
+      if (fleetUpdateTerminalStates.contains(state)) _release();
     } catch (_) {
       state = 'Receipt unavailable';
     }
+  }
+
+  /// Drops this row's installation reservation. The row itself stays handed
+  /// off, so it can never send again; a later check builds a fresh row.
+  void _release() {
+    if (identical(_operations[host], this)) _operations.remove(host);
   }
 }

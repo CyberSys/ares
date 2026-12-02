@@ -325,18 +325,34 @@ void main() {
     );
   }
   testWidgets(
-    'NextGen cold restart: each never-sent draft keeps its own local key',
+    'NextGen cold restart: drafts left by a build without the new-chat carry keep their own local keys',
     (tester) async {
+      // Since 5.0.2 a new chat continues the last never-sent draft by itself
+      // (new_chat_draft_carry_test.dart). Older builds left one orphan per
+      // new chat and no pointer to the newest; those stay in the picker.
+      Future<void> forgetNewest() async {
+        final prefs = await SharedPreferences.getInstance();
+        for (final key in prefs.getKeys().toList()) {
+          if (key.startsWith('composer_new_chat_draft.')) {
+            await prefs.remove(key);
+          }
+        }
+      }
+
+      final zero = _Routes(true, tester);
+      await zero.open('a', fresh: true);
+      final a = zero.currentKey;
+      await tester.enterText(zero.field, 'unsent A');
+      await zero.close();
+      await forgetNewest();
       final first = _Routes(true, tester);
-      await first.open('a', fresh: true);
-      final a = first.currentKey;
-      await tester.enterText(first.field, 'unsent A');
       await first.open('b', fresh: true);
       final b = first.currentKey;
       expect(b, isNot(a));
       expect(first.text, isEmpty);
       await tester.enterText(first.field, 'unsent B');
       await first.close();
+      await forgetNewest();
       final prefs = await SharedPreferences.getInstance();
       SharedPreferences.setMockInitialValues({
         for (final key in prefs.getKeys()) key: prefs.get(key)!,

@@ -782,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @attachment_pdf_unavailable.
   ///
   /// In en, this message translates to:
-  /// **'PDF previews are available on Android. You can still save or share this file.'**
+  /// **'PDF previews aren\'t available on this platform. You can still save or share this file.'**
   String get attachment_pdf_unavailable;
 
   /// No description provided for @attachment_pdf_page.
@@ -18974,6 +18974,24 @@ abstract class AppLocalizations {
   /// **'Open multiple chats in tabs or side by side.'**
   String get ng_release_more_parallel_workspace_subtitle;
 
+  /// NextGen More menu entry for the Hermes CLI terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes CLI'**
+  String get ng_release_more_cli;
+
+  /// NextGen More menu subtitle for the Hermes CLI terminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a terminal and run hermes'**
+  String get ng_release_more_cli_subtitle;
+
+  /// NextGen More menu: why the Hermes CLI row is unavailable on a plain-HTTP, non-loopback gateway connection. Keep 'HTTPS' and 'HTTP' untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs an HTTPS or same-device gateway connection. A plain-HTTP network gateway cannot open a host terminal.'**
+  String get ng_release_more_cli_insecure;
+
   /// Fallback model name in the chat model picker's profile-default summary.
   ///
   /// In en, this message translates to:
@@ -23220,6 +23238,18 @@ abstract class AppLocalizations {
   /// **'Choose + to open a terminal. No shell starts automatically.'**
   String get rel_ops_term_empty;
 
+  /// Hermes CLI page: confirmation body before opening the session-less gateway shell. Keep the command placeholder literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a shell on {host} in the gateway\'s default folder, then run {command}. This is not a device shell.'**
+  String rel_ops_term_open_cli_body(String host, String command);
+
+  /// Hermes CLI page: empty state after the CLI shell was cancelled or could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes CLI has not started. Choose + to open a terminal.'**
+  String get rel_ops_term_cli_empty;
+
   /// Terminal failure reason; English preserves the existing enum-name wording.
   ///
   /// In en, this message translates to:
@@ -25421,6 +25451,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Danger zone'**
   String get settings_danger;
+
+  /// Browser Vault: confirmation before locking an unlocked password source. No password is asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {name}?'**
+  String browser_vault_lock_source(String name);
+
+  /// Fleet update state: the host update receipt says the update was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Update refused'**
+  String get release_core_fleet_update_state_refused;
+
+  /// Git review: title of the confirmation for discarding every listed file.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the listed changes?'**
+  String get git_review_discard_listed_title;
+
+  /// Git review: body of the discard-listed confirmation; only the reviewed paths are touched.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the files listed here are discarded: tracked files return to HEAD and listed untracked files are removed. Files that appear after this list was loaded are kept.'**
+  String get git_review_discard_listed_body;
+
+  /// Git review: a whole-list action was refused because the changed files differ from the reviewed list.
+  ///
+  /// In en, this message translates to:
+  /// **'The changed files no longer match the list you reviewed. The list has been refreshed; review it and try again.'**
+  String get git_review_scope_changed;
+
+  /// Git review: a whole-list action was refused because a row is an untracked folder.
+  ///
+  /// In en, this message translates to:
+  /// **'This list includes a whole untracked folder whose files are not listed one by one. Stage or discard that folder on its own first.'**
+  String get git_review_scope_folder;
+
+  /// Git review: a whole-list action was refused because some rows could not be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changed files could not be shown, so actions on the whole list are unavailable. Act on files one at a time.'**
+  String get git_review_scope_incomplete;
+
+  /// Classic chat notice when a queued prompt was sent but the connection dropped before Hermes acknowledged it; the prompt is held, not resent, until recovery shows whether it ran.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped while a queued prompt was being sent. Ares is checking whether Hermes received it and will not send it again until that is known.'**
+  String get release_chat_queued_prompt_delivery_uncertain;
+
+  /// Queued-prompt row status and disabled send tooltip while Ares checks whether an interrupted send reached Hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether this prompt was received'**
+  String get release_core_client_held_queue_bar_delivery_uncertain;
+
+  /// Confirmation before re-sending a queued prompt whose earlier send lost its acknowledgement.
+  ///
+  /// In en, this message translates to:
+  /// **'This prompt may already have reached Hermes. Sending it again could run it twice.'**
+  String get release_chat_queued_prompt_resend_uncertain;
+
+  /// Confirm button that re-sends a queued prompt whose delivery is uncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get release_chat_queued_prompt_send_again;
+
+  /// No description provided for @model_picker_settings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Model picker'**
+  String get model_picker_settings_title;
+
+  /// No description provided for @model_picker_settings_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which providers and models the model pickers show'**
+  String get model_picker_settings_subtitle;
+
+  /// No description provided for @model_picker_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get model_picker_automatic;
+
+  /// No description provided for @model_picker_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get model_picker_show;
+
+  /// No description provided for @model_picker_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get model_picker_hide;
+
+  /// No description provided for @model_picker_explain_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic shows the providers this gateway reports as configured for this profile.'**
+  String get model_picker_explain_confirmed;
+
+  /// No description provided for @model_picker_explain_unconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t confirm which providers you configured, so Automatic shows only custom, local and current providers. Choose Show for any other provider you use.'**
+  String get model_picker_explain_unconfirmed;
+
+  /// No description provided for @model_picker_pinned_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The model a chat is using always stays in its picker.'**
+  String get model_picker_pinned_note;
+
+  /// No description provided for @model_picker_hint_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get model_picker_hint_configured;
+
+  /// No description provided for @model_picker_hint_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom endpoint'**
+  String get model_picker_hint_custom;
+
+  /// No description provided for @model_picker_hint_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current provider'**
+  String get model_picker_hint_current;
+
+  /// No description provided for @model_picker_hint_local.
+  ///
+  /// In en, this message translates to:
+  /// **'Local models'**
+  String get model_picker_hint_local;
+
+  /// No description provided for @model_picker_hint_routing.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing mode'**
+  String get model_picker_hint_routing;
+
+  /// No description provided for @model_picker_hint_unconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials found, not confirmed as configured'**
+  String get model_picker_hint_unconfirmed;
+
+  /// No description provided for @model_picker_hint_not_signed_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get model_picker_hint_not_signed_in;
+
+  /// No description provided for @model_picker_model_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Models: {count}'**
+  String model_picker_model_count(int count);
+
+  /// No description provided for @model_picker_auto_shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: shown'**
+  String get model_picker_auto_shown;
+
+  /// No description provided for @model_picker_auto_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: hidden'**
+  String get model_picker_auto_hidden;
+
+  /// No description provided for @model_picker_choose_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose models'**
+  String get model_picker_choose_models;
+
+  /// No description provided for @model_picker_hidden_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden: {count}'**
+  String model_picker_hidden_count(int count);
+
+  /// No description provided for @model_picker_provider_hidden_note.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider is hidden, so none of its models appear in the pickers.'**
+  String get model_picker_provider_hidden_note;
+
+  /// No description provided for @model_picker_missing_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer reported by this gateway'**
+  String get model_picker_missing_title;
+
+  /// No description provided for @model_picker_forget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get model_picker_forget;
+
+  /// No description provided for @model_picker_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all to Automatic'**
+  String get model_picker_reset;
+
+  /// No description provided for @model_picker_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load providers: {error}'**
+  String model_picker_load_failed(Object error);
+
+  /// No description provided for @model_picker_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save model picker settings.'**
+  String get model_picker_save_failed;
+
+  /// No description provided for @model_picker_no_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway didn\'t report any providers.'**
+  String get model_picker_no_providers;
+
+  /// No description provided for @model_picker_all_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Every model is hidden by your Model picker settings.'**
+  String get model_picker_all_hidden;
+
+  /// Snackbar when a tapped notification names a saved connection that has since been removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This notification belongs to a connection that is no longer saved on this device.'**
+  String get notification_connection_missing;
+
+  /// No description provided for @whats_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in Ares'**
+  String get whats_new_title;
+
+  /// No description provided for @whats_new_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get whats_new_dismiss;
+
+  /// No description provided for @whats_new_501_sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiping back from the left edge now opens the sidebar and keeps it open.'**
+  String get whats_new_501_sidebar;
+
+  /// No description provided for @whats_new_501_popup.
+  ///
+  /// In en, this message translates to:
+  /// **'After each update, Ares now shows you what changed.'**
+  String get whats_new_501_popup;
+
+  /// No description provided for @whats_new_502_drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsent text is kept as a draft: switch to another chat and back, or leave a new chat, and what you typed is still there.'**
+  String get whats_new_502_drafts;
+
+  /// No description provided for @whats_new_500_workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel workspace with tabs and side-by-side chats.'**
+  String get whats_new_500_workspace;
+
+  /// No description provided for @whats_new_500_terminals.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminals and the Hermes CLI.'**
+  String get whats_new_500_terminals;
+
+  /// No description provided for @whats_new_500_fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway fleet, remote profiles, Bots and Kanban.'**
+  String get whats_new_500_fleet;
+
+  /// No description provided for @whats_new_500_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'GPT-Live voice.'**
+  String get whats_new_500_voice;
+
+  /// No description provided for @whats_new_500_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Session history, rewind and export, plus message search.'**
+  String get whats_new_500_history;
+
+  /// No description provided for @whats_new_500_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Model picker settings to show or hide providers and models.'**
+  String get whats_new_500_models;
+
+  /// No description provided for @whats_new_500_fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification taps open the right chat, and queued prompts no longer run twice.'**
+  String get whats_new_500_fixes;
+
+  /// No description provided for @whats_new_500_languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic and Traditional Chinese.'**
+  String get whats_new_500_languages;
 }
 
 class _AppLocalizationsDelegate

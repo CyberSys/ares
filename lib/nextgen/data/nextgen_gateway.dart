@@ -800,7 +800,9 @@ class NextGenGateway extends ChangeNotifier {
     _voiceLiveMode?.dispose();
     _voiceLiveMode = null;
     SystemSleepGate.instance.removeListener(_onSystemSleep);
-    workspace.close();
+    // Retained host shells are closed through the dashboard; keep it open
+    // until those close requests settle.
+    final releasing = workspace.close();
     draftPresentation.close();
     _projects?.close();
     stop();
@@ -813,8 +815,17 @@ class NextGenGateway extends ChangeNotifier {
     _requests.close();
     _reconnected.close();
     _withdrawn.close();
-    api.close();
-    dashboard.close();
+    if (releasing == null) {
+      api.close();
+      dashboard.close();
+    } else {
+      unawaited(
+        releasing.whenComplete(() {
+          api.close();
+          dashboard.close();
+        }),
+      );
+    }
     super.dispose();
   }
 }
