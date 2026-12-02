@@ -14986,6 +14986,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_503_dictation =>
+      '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
+
+  @override
   String get whats_new_502_drafts =>
       '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
 
@@ -15012,6 +15016,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => '阿拉伯语和繁体中文。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29996,6 +30003,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_503_dictation =>
+      '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
+
+  @override
   String get whats_new_502_drafts =>
       '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
 
@@ -30022,6 +30033,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get whats_new_500_languages => '阿拉伯语和繁体中文。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -45014,6 +45028,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
 
   @override
+  String get whats_new_503_dictation =>
+      '語音輸入結束後，文字會保留在草稿中。選擇「繼續」來補充內容，準備好後再傳送。語音服務仍可能在短暫停頓後停止。';
+
+  @override
   String get whats_new_502_drafts =>
       '未傳送的文字會保存為草稿：切換到其他聊天再回來，或離開新聊天，輸入的內容仍然都在。';
 
@@ -45040,4 +45058,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get whats_new_500_languages => '阿拉伯文和繁體中文。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '聽寫已暫停 — 點一下繼續';
 }

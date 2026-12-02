@@ -15719,6 +15719,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'After each update, Ares now shows you what changed.';
 
   @override
+  String get whats_new_503_dictation =>
+      'When dictation ends, your text stays in the draft. Choose Continue to add more, then send when you\'re ready. Your speech service may still stop after a short pause.';
+
+  @override
   String get whats_new_502_drafts =>
       'Unsent text is kept as a draft: switch to another chat and back, or leave a new chat, and what you typed is still there.';
 
@@ -15750,4 +15754,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Arabic and Traditional Chinese.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Dictation paused — tap to continue';
 }

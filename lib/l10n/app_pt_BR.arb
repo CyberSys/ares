@@ -7337,6 +7337,7 @@
   "whats_new_dismiss": "Entendi",
   "whats_new_501_sidebar": "O gesto de voltar a partir da borda esquerda agora abre a barra lateral e a mantém aberta.",
   "whats_new_501_popup": "Após cada atualização, o Ares agora mostra o que mudou.",
+  "whats_new_503_dictation": "Quando o ditado termina, o texto fica no rascunho. Escolha Continuar para adicionar mais e envie quando quiser. O serviço de voz ainda pode parar após uma pausa curta.",
   "whats_new_502_drafts": "O texto não enviado fica salvo como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que você digitou continua lá.",
   "whats_new_500_workspace": "Espaço de trabalho paralelo com abas e conversas lado a lado.",
   "whats_new_500_terminals": "Terminais e a CLI do Hermes.",
@@ -7345,5 +7346,6 @@
   "whats_new_500_history": "Histórico de sessões, retroceder e exportar, além de busca de mensagens.",
   "whats_new_500_models": "Configurações do seletor de modelos para mostrar ou ocultar provedores e modelos.",
   "whats_new_500_fixes": "Tocar em uma notificação abre a conversa certa, e os prompts na fila não são mais executados duas vezes.",
-  "whats_new_500_languages": "Árabe e chinês tradicional."
+  "whats_new_500_languages": "Árabe e chinês tradicional.",
+  "dictation_paused_tap_to_continue": "Ditado pausado — toque para continuar"
 }

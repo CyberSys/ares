@@ -15991,6 +15991,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après chaque mise à jour, Ares vous montre désormais ce qui a changé.';
 
   @override
+  String get whats_new_503_dictation =>
+      'À la fin de la dictée, votre texte reste dans le brouillon. Choisissez Continuer pour en ajouter, puis envoyez quand vous êtes prêt. Le service vocal peut toujours s’arrêter après une courte pause.';
+
+  @override
   String get whats_new_502_drafts =>
       'Le texte non envoyé est conservé comme brouillon : passez à une autre discussion puis revenez, ou quittez une nouvelle discussion, et votre texte est toujours là.';
 
@@ -16022,4 +16026,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Arabe et chinois traditionnel.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Dictée en pause — appuyez pour continuer';
 }

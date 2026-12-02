@@ -7337,6 +7337,7 @@
   "whats_new_dismiss": "Compris",
   "whats_new_501_sidebar": "Le geste de retour depuis le bord gauche ouvre désormais la barre latérale et la laisse ouverte.",
   "whats_new_501_popup": "Après chaque mise à jour, Ares vous montre désormais ce qui a changé.",
+  "whats_new_503_dictation": "À la fin de la dictée, votre texte reste dans le brouillon. Choisissez Continuer pour en ajouter, puis envoyez quand vous êtes prêt. Le service vocal peut toujours s’arrêter après une courte pause.",
   "whats_new_502_drafts": "Le texte non envoyé est conservé comme brouillon : passez à une autre discussion puis revenez, ou quittez une nouvelle discussion, et votre texte est toujours là.",
   "whats_new_500_workspace": "Espace de travail parallèle avec onglets et discussions côte à côte.",
   "whats_new_500_terminals": "Terminaux et CLI Hermes.",
@@ -7345,5 +7346,6 @@
   "whats_new_500_history": "Historique des sessions, retour en arrière et export, plus la recherche de messages.",
   "whats_new_500_models": "Réglages du sélecteur de modèles pour afficher ou masquer des fournisseurs et des modèles.",
   "whats_new_500_fixes": "Toucher une notification ouvre la bonne discussion, et les prompts en file d'attente ne s'exécutent plus deux fois.",
-  "whats_new_500_languages": "Arabe et chinois traditionnel."
+  "whats_new_500_languages": "Arabe et chinois traditionnel.",
+  "dictation_paused_tap_to_continue": "Dictée en pause — appuyez pour continuer"
 }

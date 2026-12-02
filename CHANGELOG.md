@@ -21,6 +21,21 @@ Publication correction: tag v4.0.6 has no published APK assets; its release
 workflow failed the identity gate because the tag preceded the version bump.
 The paging change it names (#284) first ships in the published 4.0.7 APKs.
 
+## [5.0.3] - 2026-12-03
+
+Patch release `5.0.3+5003`, with release APK codes `50031`, `50032` and
+`50033`. Each split exceeds the 5.0.2 splits (`50023`). Installs over the
+existing app. See the [5.0.3 release notes](docs/releases/5.0.3.md).
+
+### Fixed
+
+- **Continue dictation.** When speech recognition ends after you speak, the
+  text stays in the draft and an explicit **Continue** action lets you add
+  more. Ares asks for up to eight seconds of pause instead of three, but the
+  speech service may ignore that request and end sooner. Nothing restarts or
+  sends automatically, and this change adds no recording upload.
+- The What's new screen includes 5.0.3 in every app language.
+
 ## [5.0.2] - 2026-12-01
 
 Patch release `5.0.2+5002`, with release APK codes `50021`, `50022` and

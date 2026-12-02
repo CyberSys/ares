@@ -18,6 +18,8 @@ class VoiceComposerController extends ChangeNotifier {
   bool _needsTrailingSeparator = false;
   bool _available = false;
   bool _listening = false;
+  bool _paused = false;
+  bool _receivedSpeech = false;
   bool _acceptResults = false;
   bool _stopping = false;
   bool _disposed = false;
@@ -42,8 +44,15 @@ class VoiceComposerController extends ChangeNotifier {
 
   bool get available => _available;
   bool get listening => _listening;
+  bool get paused => _paused;
   Duration get elapsed => _elapsed;
   String? get status => _status;
+
+  void clearPaused() {
+    if (_disposed || !_paused) return;
+    _paused = false;
+    _notify();
+  }
 
   Future<bool> initialize({bool requestPermission = false}) async {
     try {
@@ -69,6 +78,10 @@ class VoiceComposerController extends ChangeNotifier {
   Future<bool> start({String? localeId}) {
     if (_disposed || _listening || starting) return Future.value(false);
     final generation = ++_generation;
+    if (_paused) {
+      _paused = false;
+      _notify();
+    }
     final flight = _start(generation, localeId);
     _pendingStart = flight;
     return flight.whenComplete(() {
@@ -85,6 +98,8 @@ class VoiceComposerController extends ChangeNotifier {
     _startValue = textController.value;
     final insertion = _validSelectionOrEnd(_startValue!);
     _configureReplacement(_startValue!, insertion);
+    _receivedSpeech = false;
+    _paused = false;
     _acceptResults = true;
     _listening = true;
     _status = 'Listening';
@@ -92,7 +107,13 @@ class VoiceComposerController extends ChangeNotifier {
     _notify();
 
     try {
-      await adapter.listen(onResult: _handleResult, localeId: localeId);
+      await adapter.listen(
+        onResult: ({required transcript, required isFinal}) {
+          if (_disposed || generation != _generation) return;
+          _handleResult(transcript: transcript, isFinal: isFinal);
+        },
+        localeId: localeId,
+      );
       return !_disposed && generation == _generation;
     } catch (error) {
       if (!_disposed && generation == _generation) {
@@ -129,8 +150,12 @@ class VoiceComposerController extends ChangeNotifier {
     _finishListening(status: null);
     if (snapshot != null) textController.value = snapshot;
     _clearSession();
+    final previousRelease = _release;
     try {
-      final release = _release = adapter.cancel();
+      final release = _release = Future.wait([
+        ?previousRelease,
+        adapter.cancel(),
+      ]).then((_) {});
       await release;
       await _pendingStart;
     } catch (error) {
@@ -144,8 +169,20 @@ class VoiceComposerController extends ChangeNotifier {
   void _handleResult({required String transcript, required bool isFinal}) {
     if (_disposed || !_acceptResults) return;
     final recognized = transcript.trim();
-    if (recognized.isEmpty) return;
+    if (recognized.isEmpty) {
+      if (isFinal && !_stopping) {
+        final generation = _generation;
+        final shouldPause = _receivedSpeech;
+        _acceptResults = false;
+        _finishListening(status: null, paused: shouldPause);
+        _clearSession();
+        _release = _stopAdapterAfterFinal(generation);
+        unawaited(_release);
+      }
+      return;
+    }
 
+    _receivedSpeech = true;
     final value = textController.value;
     var start = _replacementStart;
     var end = _replacementEnd;
@@ -185,10 +222,11 @@ class VoiceComposerController extends ChangeNotifier {
         _notify();
         return;
       }
+      final generation = _generation;
       _acceptResults = false;
-      _finishListening(status: 'Dictation ready to edit');
+      _finishListening(status: 'Dictation ready to edit', paused: true);
       _clearSession();
-      _release = _stopAdapterAfterFinal();
+      _release = _stopAdapterAfterFinal(generation);
       unawaited(_release);
     } else {
       _status = 'Listening';
@@ -196,11 +234,12 @@ class VoiceComposerController extends ChangeNotifier {
     }
   }
 
-  Future<void> _stopAdapterAfterFinal() async {
+  Future<void> _stopAdapterAfterFinal(int generation) async {
     try {
       await adapter.stop();
     } catch (error) {
-      if (!_disposed) {
+      if (!_disposed && generation == _generation) {
+        _paused = false;
         _status = error.toString();
         _notify();
       }
@@ -217,19 +256,27 @@ class VoiceComposerController extends ChangeNotifier {
       _notify();
       return;
     }
-    if (normalized == 'done' || normalized == 'notlistening') {
+    if (normalized == 'stopped' || normalized == 'canceled') {
       if (_stopping || !_listening) return;
       _acceptResults = false;
-      _finishListening(status: null);
+      _finishListening(status: null, paused: false);
+      _clearSession();
+      return;
+    }
+    if (normalized == 'done' || normalized == 'notlistening') {
+      if (_stopping || !_listening) return;
+      final shouldPause = _receivedSpeech;
+      _acceptResults = false;
+      _finishListening(status: null, paused: shouldPause);
       _clearSession();
     }
   }
 
   void _handleError(String message) {
-    if (_disposed) return;
+    if (_disposed || (!_listening && !_acceptResults)) return;
     _acceptResults = false;
     _stopping = false;
-    _finishListening(status: message);
+    _finishListening(status: message, paused: false);
     _clearSession();
   }
 
@@ -276,11 +323,12 @@ class VoiceComposerController extends ChangeNotifier {
     });
   }
 
-  void _finishListening({required String? status}) {
+  void _finishListening({required String? status, bool paused = false}) {
     _elapsedTimer?.cancel();
     _elapsedTimer = null;
     _elapsed = Duration.zero;
     _listening = false;
+    _paused = paused;
     _status = status;
     _notify();
   }
@@ -291,6 +339,7 @@ class VoiceComposerController extends ChangeNotifier {
     _replacementEnd = null;
     _needsLeadingSeparator = false;
     _needsTrailingSeparator = false;
+    _receivedSpeech = false;
   }
 
   void _notify() {
@@ -305,6 +354,8 @@ class VoiceComposerController extends ChangeNotifier {
     _acceptResults = false;
     _stopping = false;
     _listening = false;
+    _paused = false;
+    _receivedSpeech = false;
     _elapsedTimer?.cancel();
     _elapsedTimer = null;
     _elapsed = Duration.zero;
