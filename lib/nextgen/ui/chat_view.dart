@@ -498,7 +498,8 @@ class _NgChatViewState extends State<NgChatView>
     _wake.setPausedForVoice(
       _listening ||
           _startingDictation ||
-          (_voiceComposerBound && _voiceComposer.starting) ||
+          (_voiceComposerBound &&
+              (_voiceComposer.starting || _voiceComposer.releasing)) ||
           _readAloud.readingKey != null ||
           (_liveEngine?.active ?? false) ||
           (_liveEngine?.holdsMicrophone ?? false),
@@ -1085,9 +1086,15 @@ class _NgChatViewState extends State<NgChatView>
     // Classic settles dictation before reading a reply aloud; do not let
     // the mic keep listening to the engine's own playback.
     if (_readAloud.readingKey != null) {
-      if (_voiceComposer.listening || _voiceComposer.starting) {
+      if (_voiceComposer.listening ||
+          _voiceComposer.starting ||
+          _startingDictation) {
         _dictationIntent++;
-        unawaited(_voiceComposer.stop());
+        if (_voiceComposer.listening) {
+          unawaited(_voiceComposer.stop());
+        } else if (_voiceComposer.starting) {
+          unawaited(_voiceComposer.cancel());
+        }
       } else if (_voiceComposer.paused) {
         _voiceComposer.clearPaused();
       }
@@ -2298,6 +2305,7 @@ class _NgChatViewState extends State<NgChatView>
         _startingDictation ||
         _voiceComposer.listening ||
         _voiceComposer.starting ||
+        _voiceComposer.releasing ||
         _liveEngine?.active == true) {
       return;
     }
@@ -3589,7 +3597,10 @@ class _NgChatViewState extends State<NgChatView>
                       _voiceComposer.paused &&
                       _liveEngine?.active != true)
                     VoiceComposerPausedIndicator(
-                      enabled: !_startingDictation && !_voiceComposer.starting,
+                      enabled:
+                          !_startingDictation &&
+                          !_voiceComposer.starting &&
+                          !_voiceComposer.releasing,
                       onContinue: () => unawaited(_startDictation()),
                       onDismiss: _voiceComposer.clearPaused,
                     ),
@@ -3753,7 +3764,11 @@ class _NgChatViewState extends State<NgChatView>
                             _listening ? Icons.mic : Icons.mic_none,
                             color: _listening ? c.accent : c.text2,
                           ),
-                          onPressed: _startingDictation
+                          onPressed:
+                              _startingDictation ||
+                                  (!_listening &&
+                                      (_voiceComposer.starting ||
+                                          _voiceComposer.releasing))
                               ? null
                               : _toggleDictation,
                         ),
@@ -3761,7 +3776,9 @@ class _NgChatViewState extends State<NgChatView>
                           _voiceMode.hasStatus &&
                           !chat.running &&
                           !hasText &&
-                          !_listening)
+                          !_listening &&
+                          !_voiceComposer.starting &&
+                          !_voiceComposer.releasing)
                         GestureDetector(
                           onLongPress: () => unawaited(
                             showVoiceEngineSheet(

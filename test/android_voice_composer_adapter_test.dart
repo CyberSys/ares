@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/controllers/voice_composer_controller.dart';
@@ -354,12 +356,498 @@ void main() {
       expect(composer.paused, isTrue);
     },
   );
+
+  group('real SpeechToText 7.5.0 method-channel ordering', () {
+    testWidgets(
+      'partial -> notListening -> corrected final -> done preserves owned replacement and pauses without reentering stop',
+      (tester) async {
+        final channel = _MockSpeechToTextChannel()..attach();
+        addTearDown(channel.detach);
+        final stt = SpeechToText.withMethodChannel();
+        final adapter = SpeechToTextVoiceComposerAdapter(speechToText: stt);
+        final text = TextEditingController.fromValue(
+          const TextEditingValue(
+            text: 'Alpha old omega',
+            selection: TextSelection(baseOffset: 6, extentOffset: 9),
+          ),
+        );
+        final composer = VoiceComposerController(
+          textController: text,
+          adapter: adapter,
+        );
+        addTearDown(() {
+          composer.dispose();
+          text.dispose();
+        });
+
+        expect(await composer.start(localeId: 'en_AU'), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('hel lo', isFinal: false);
+        expect(text.text, 'Alpha hel lo omega');
+
+        // Swift speechRecognitionTaskFinishedReadingAudio emits notListening
+        // before didFinishRecognition delivers the final transcript.
+        await channel.emitStatus('notListening');
+        await tester.pump();
+        expect(composer.listening, isTrue);
+        expect(composer.paused, isFalse);
+        expect(await composer.start(), isFalse); // Capture cannot reopen yet.
+
+        await channel.emitResult('hello world', isFinal: true);
+        await channel.emitStatus('done');
+        await tester.pump();
+        await composer.settle();
+
+        expect(text.text, 'Alpha hello world omega');
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isTrue);
+        expect(channel.listenCalls, 1);
+        expect(channel.stopCalls, 1);
+
+        // Extra stop after natural final must not deadlock or reenter plugin stop.
+        await adapter.stop();
+        await composer.stop();
+        expect(channel.stopCalls, 1);
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets(
+      'no partial -> notListening -> final -> done inserts final transcript cleanly',
+      (tester) async {
+        final channel = _MockSpeechToTextChannel()..attach();
+        addTearDown(channel.detach);
+        final stt = SpeechToText.withMethodChannel();
+        final adapter = SpeechToTextVoiceComposerAdapter(speechToText: stt);
+        final text = TextEditingController.fromValue(
+          const TextEditingValue(
+            text: 'Draft:',
+            selection: TextSelection.collapsed(offset: 6),
+          ),
+        );
+        final composer = VoiceComposerController(
+          textController: text,
+          adapter: adapter,
+        );
+        addTearDown(() {
+          composer.dispose();
+          text.dispose();
+        });
+
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitStatus('notListening');
+        await tester.pump();
+        expect(composer.listening, isTrue);
+        expect(text.text, 'Draft:');
+
+        await channel.emitResult('only final words', isFinal: true);
+        await channel.emitStatus('done');
+        await tester.pump();
+        await composer.settle();
+
+        expect(text.text, 'Draft: only final words');
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isTrue);
+        expect(channel.listenCalls, 1);
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets(
+      'explicit Stop waits past platform Stop ACK for delayed corrected final and no-partial final',
+      (tester) async {
+        final channel = _MockSpeechToTextChannel()..attach();
+        addTearDown(channel.detach);
+        final stt = SpeechToText.withMethodChannel();
+        final adapter = SpeechToTextVoiceComposerAdapter(speechToText: stt);
+        final text = TextEditingController.fromValue(
+          const TextEditingValue(
+            text: 'Base',
+            selection: TextSelection.collapsed(offset: 4),
+          ),
+        );
+        final composer = VoiceComposerController(
+          textController: text,
+          adapter: adapter,
+        );
+        addTearDown(() {
+          composer.dispose();
+          text.dispose();
+        });
+
+        // 1) Partial -> explicit Stop -> platform stop ACK + notListening + done (held by plugin) -> delayed corrected final.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('interim', isFinal: false);
+        expect(text.text, 'Base interim');
+
+        var stopDone = false;
+        final stopFuture = composer.stop().then((_) => stopDone = true);
+        await tester.pump();
+        // Platform stop ACK already returned, but final has not arrived yet.
+        expect(channel.stopCalls, 1);
+        expect(stopDone, isFalse);
+        expect(composer.listening, isTrue);
+        expect(await composer.start(), isFalse);
+
+        // Concurrent Stop must join without reentering plugin stop.
+        final secondStop = composer.stop();
+        await tester.pump();
+        expect(channel.stopCalls, 1);
+
+        await channel.emitStatus('notListening');
+        await channel.emitStatus('done'); // Real plugin holds done until final.
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(stopDone, isFalse);
+
+        await channel.emitResult('corrected final', isFinal: true);
+        await stopFuture;
+        await secondStop;
+        await tester.pump();
+
+        expect(stopDone, isTrue);
+        expect(text.text, 'Base corrected final');
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+
+        // 2) No partial -> explicit Stop -> platform stop ACK -> delayed final.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        stopDone = false;
+        final stopNoPartial = composer.stop().then((_) => stopDone = true);
+        await tester.pump();
+        expect(stopDone, isFalse);
+
+        await channel.emitStatus('notListening');
+        await channel.emitStatus('done');
+        await tester.pump(const Duration(milliseconds: 100));
+        await channel.emitResult('late solo final', isFinal: true);
+        await stopNoPartial;
+        await tester.pump();
+
+        expect(stopDone, isTrue);
+        expect(text.text, 'Base corrected final late solo final');
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
+
+    testWidgets(
+      'cancellation/generation revocation rejects old result while new turn is active',
+      (tester) async {
+        final channel = _MockSpeechToTextChannel()..attach();
+        addTearDown(channel.detach);
+        final stt = SpeechToText.withMethodChannel();
+        final adapter = SpeechToTextVoiceComposerAdapter(speechToText: stt);
+        final text = TextEditingController.fromValue(
+          const TextEditingValue(
+            text: 'Keep',
+            selection: TextSelection.collapsed(offset: 4),
+          ),
+        );
+        final composer = VoiceComposerController(
+          textController: text,
+          adapter: adapter,
+        );
+        addTearDown(() {
+          composer.dispose();
+          text.dispose();
+        });
+
+        // Turn 1 enters pending-final via notListening, then is cancelled.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('turn one draft', isFinal: false);
+        await channel.emitStatus('notListening');
+        await tester.pump();
+        expect(text.text, 'Keep turn one draft');
+
+        await composer.cancel();
+        expect(text.text, 'Keep');
+        expect(composer.listening, isFalse);
+
+        // Late result from cancelled Turn 1 is rejected.
+        await channel.emitResult('stale turn one', isFinal: true);
+        await tester.pump();
+        expect(text.text, 'Keep');
+
+        // Turn 2 starts; stale adapter callback from Turn 1 cannot touch Turn 2.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('turn two', isFinal: false);
+        expect(text.text, 'Keep turn two');
+        await channel.emitResult('turn two final', isFinal: true);
+        await channel.emitStatus('done');
+        await tester.pump();
+        await composer.settle();
+        expect(text.text, 'Keep turn two final');
+        expect(composer.paused, isTrue);
+        await tester.pump(const Duration(seconds: 4));
+
+        // Direct SpeechToTextVoiceComposerAdapter generation isolation:
+        // stale Turn 1 plugin result callback firing during active Turn 2 is rejected.
+        final retainingStt = _FakeSpeechToText();
+        final isolatedAdapter = SpeechToTextVoiceComposerAdapter(
+          speechToText: retainingStt,
+        );
+        final isolatedText = TextEditingController(text: 'Base');
+        final isolatedComposer = VoiceComposerController(
+          textController: isolatedText,
+          adapter: isolatedAdapter,
+        );
+        addTearDown(() {
+          isolatedComposer.dispose();
+          isolatedText.dispose();
+        });
+
+        expect(await isolatedComposer.start(), isTrue);
+        final turn1Callback = retainingStt.callbacks.last;
+        turn1Callback(
+          SpeechRecognitionResult(
+            [SpeechRecognitionWords('gen1 partial', null, 1.0)],
+            ResultType.partial.value,
+          ),
+        );
+        retainingStt.emitStatus('notListening');
+        await isolatedComposer.cancel();
+        expect(isolatedText.text, 'Base');
+
+        expect(await isolatedComposer.start(), isTrue);
+        // Fire stale Turn 1 final while Turn 2 is active.
+        turn1Callback(
+          SpeechRecognitionResult(
+            [SpeechRecognitionWords('stale gen1 final', null, 1.0)],
+            ResultType.finalResult.value,
+          ),
+        );
+        await tester.pump();
+        expect(isolatedComposer.listening, isTrue);
+        expect(isolatedText.text, 'Base');
+
+        retainingStt.emitResult('fresh gen2 final', isFinal: true);
+        await tester.pump();
+        await isolatedComposer.settle();
+        expect(isolatedText.text, 'Base fresh gen2 final');
+        expect(isolatedComposer.paused, isTrue);
+      },
+    );
+
+    testWidgets(
+      'bounded terminal failure cleanup handles no-result, stalled partial, error, and held plugin stop + cancel/dispose',
+      (tester) async {
+        final channel = _MockSpeechToTextChannel()..attach();
+        addTearDown(channel.detach);
+        final stt = SpeechToText.withMethodChannel();
+        final adapter = SpeechToTextVoiceComposerAdapter(speechToText: stt);
+        final text = TextEditingController.fromValue(
+          const TextEditingValue(
+            text: 'Manual',
+            selection: TextSelection.collapsed(offset: 6),
+          ),
+        );
+        final composer = VoiceComposerController(
+          textController: text,
+          adapter: adapter,
+        );
+        addTearDown(() {
+          composer.dispose();
+          text.dispose();
+        });
+
+        // 1) No partial -> notListening -> neither final nor done arrives -> bounded cleanup manufactures nothing.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitStatus('notListening');
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(composer.listening, isTrue);
+
+        await tester.pump(const Duration(seconds: 3));
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+        expect(text.text, 'Manual');
+        await channel.emitResult('too late', isFinal: true);
+        expect(text.text, 'Manual');
+
+        // 2) Explicit Stop with no partial and doneNoResult resolves immediately.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        var stopDone = false;
+        final stopNoResult = composer.stop().then((_) => stopDone = true);
+        await tester.pump();
+        expect(stopDone, isFalse);
+        await channel.emitStatus('doneNoResult');
+        await stopNoResult;
+        await tester.pump();
+        expect(stopDone, isTrue);
+        expect(text.text, 'Manual');
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+
+        // 3) Partial -> notListening -> error resolves immediately without waiting for deadline.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('partial kept', isFinal: false);
+        await channel.emitStatus('notListening');
+        await channel.emitError('error_network', permanent: true);
+        await tester.pump();
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+        expect(composer.status, 'error_network');
+        expect(text.text, 'Manual partial kept');
+
+        // 4) Held plugin stop + cancel does not deadlock and restores snapshot.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('discard me', isFinal: false);
+        final stopGate = Completer<void>();
+        channel.stopGate = stopGate;
+        var heldStopCompleted = false;
+        final heldStop = composer.stop().then((_) => heldStopCompleted = true);
+        await tester.pump();
+        expect(heldStopCompleted, isFalse);
+
+        await composer.cancel();
+        await heldStop;
+        await tester.pump();
+        expect(heldStopCompleted, isTrue);
+        expect(text.text, 'Manual partial kept');
+        expect(composer.listening, isFalse);
+        stopGate.complete();
+        channel.stopGate = null;
+
+        // 5) Explicit Stop -> platform Stop ACK -> no final and no done -> bounded cleanup completes Stop cleanly.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        var stalledStopDone = false;
+        final stalledStop = composer.stop().then((_) => stalledStopDone = true);
+        await tester.pump();
+        expect(stalledStopDone, isFalse);
+        await tester.pump(const Duration(seconds: 3));
+        await stalledStop;
+        expect(stalledStopDone, isTrue);
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+        expect(text.text, 'Manual partial kept');
+
+        // 6) Stalled partial -> notListening -> no final/done -> bounded cleanup keeps partial editable and rejects late final.
+        expect(await composer.start(), isTrue);
+        await channel.emitStatus('listening');
+        await channel.emitResult('stalled draft', isFinal: false);
+        await channel.emitStatus('notListening');
+        await tester.pump(const Duration(seconds: 3));
+        expect(composer.listening, isFalse);
+        expect(composer.paused, isFalse);
+        expect(text.text, 'Manual partial kept stalled draft');
+        await channel.emitResult('too late after stalled partial', isFinal: true);
+        expect(text.text, 'Manual partial kept stalled draft');
+
+        // 7) Dispose during held plugin stop unblocks stop cleanly even if plugin stop later rejects.
+        final disposeStopGate = Completer<void>();
+        channel.stopGate = disposeStopGate;
+        final disposeText = TextEditingController(text: 'Temp');
+        final disposeStt = SpeechToText.withMethodChannel();
+        final disposeAdapter = SpeechToTextVoiceComposerAdapter(
+          speechToText: disposeStt,
+        );
+        final disposeComposer = VoiceComposerController(
+          textController: disposeText,
+          adapter: disposeAdapter,
+        );
+        addTearDown(disposeText.dispose);
+        expect(await disposeComposer.start(), isTrue);
+        await channel.emitStatus('listening');
+        var disposedStopCompleted = false;
+        final disposedStop = disposeComposer.stop().then(
+          (_) => disposedStopCompleted = true,
+        );
+        await tester.pump();
+        expect(disposedStopCompleted, isFalse);
+
+        disposeComposer.dispose();
+        await disposedStop;
+        expect(disposedStopCompleted, isTrue);
+        disposeStopGate.completeError(PlatformException(code: 'late_stop_err'));
+        channel.stopGate = null;
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
+  });
+}
+
+class _MockSpeechToTextChannel {
+  static const _channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
+
+  int listenCalls = 0;
+  int stopCalls = 0;
+  int cancelCalls = 0;
+  Completer<void>? stopGate;
+
+  void attach() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          switch (call.method) {
+            case 'has_permission':
+              return true;
+            case 'initialize':
+              return true;
+            case 'listen':
+              listenCalls += 1;
+              return true;
+            case 'stop':
+              stopCalls += 1;
+              final gate = stopGate;
+              if (gate != null) await gate.future;
+              return true;
+            case 'cancel':
+              cancelCalls += 1;
+              return true;
+            default:
+              return null;
+          }
+        });
+  }
+
+  void detach() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, null);
+  }
+
+  Future<void> emitStatus(String status) => _send('notifyStatus', status);
+
+  Future<void> emitResult(String words, {required bool isFinal}) => _send(
+    'textRecognition',
+    jsonEncode({
+      'alternates': [
+        {'recognizedWords': words, 'confidence': 0.95},
+      ],
+      'finalResult': isFinal,
+      'resultType': isFinal
+          ? ResultType.finalResult.value
+          : ResultType.partial.value,
+    }),
+  );
+
+  Future<void> emitError(String message, {bool permanent = true}) => _send(
+    'notifyError',
+    jsonEncode({'errorMsg': message, 'permanent': permanent}),
+  );
+
+  Future<void> _send(String method, Object? arguments) async {
+    final data = const StandardMethodCodec().encodeMethodCall(
+      MethodCall(method, arguments),
+    );
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(_channel.name, data, (_) {});
+  }
 }
 
 class _FakeSpeechToText implements SpeechToText {
   SpeechListenOptions? lastOptions;
   SpeechStatusListener? _onStatus;
   SpeechResultListener? _onResult;
+  final callbacks = <SpeechResultListener>[];
   int listenCount = 0;
   int stopCount = 0;
   int cancelCount = 0;
@@ -396,6 +884,7 @@ class _FakeSpeechToText implements SpeechToText {
     listenCount += 1;
     lastOptions = listenOptions;
     _onResult = onResult;
+    if (onResult != null) callbacks.add(onResult);
     _onStatus?.call('listening');
   }
 
@@ -409,6 +898,10 @@ class _FakeSpeechToText implements SpeechToText {
   Future<void> cancel() async {
     cancelCount += 1;
     _onStatus?.call('notListening');
+  }
+
+  void emitStatus(String status) {
+    _onStatus?.call(status);
   }
 
   void emitResult(String words, {required bool isFinal}) {
