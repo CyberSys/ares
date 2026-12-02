@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/controllers/hands_free_conversation_controller.dart'
+    show HandsFreeSpeechOutcome;
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/services/android_voice_composer_adapter.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/hands_free_speech.dart';
 import 'package:hermes_android/core/services/remote_workspace.dart';
 import 'package:hermes_android/core/services/voice_composer_adapter.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
@@ -10,6 +16,7 @@ import 'package:hermes_android/core/widgets/voice_composer_controls.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:hermes_android/nextgen/data/chat_controller.dart';
 import 'package:hermes_android/nextgen/data/nextgen_gateway.dart';
+import 'package:hermes_android/nextgen/data/read_aloud.dart';
 import 'package:hermes_android/nextgen/nextgen_preferences.dart';
 import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
 import 'package:hermes_android/nextgen/ui/chat_view.dart';
@@ -63,6 +70,8 @@ Future<_RecordingChatController> _pumpNextGen(
   WidgetTester tester, {
   required VoiceComposerAdapter voice,
   double textScale = 1,
+  List<Map<String, dynamic>> history = const [],
+  NgReadAloud Function()? readAloudFactory,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -75,6 +84,9 @@ Future<_RecordingChatController> _pumpNextGen(
   );
   final gateway = _StubGateway(conn);
   final chat = _RecordingChatController(gateway, sessionId: 's1');
+  if (history.isNotEmpty) {
+    chat.debugApplyHistory(history);
+  }
   addTearDown(() {
     chat.dispose();
     gateway.dispose();
@@ -107,6 +119,7 @@ Future<_RecordingChatController> _pumpNextGen(
             onOpenSidebar: () {},
             onNewChat: () {},
             voiceComposerAdapter: voice,
+            readAloudFactory: readAloudFactory,
           ),
         ),
       ),
@@ -304,4 +317,155 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets(
+    'NextGen read-aloud revokes pending Dictate initialize/permission without mic acquisition and preserves active Stop semantics',
+    (tester) async {
+      const ttsChannel = MethodChannel('flutter_tts');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(ttsChannel, (call) async {
+        return switch (call.method) {
+          'getMaxSpeechInputLength' => 4000,
+          _ => 1,
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(ttsChannel, null));
+
+      final initGate = Completer<bool>();
+      final voice = _HeldInitializeVoiceAdapter(initGate: initGate);
+      final speaker = _GatedReplySpeaker();
+      final readAloud = NgReadAloud(speaker: speaker);
+
+      await _pumpNextGen(
+        tester,
+        voice: voice,
+        history: const [
+          {'role': 'user', 'content': 'Hi'},
+          {'role': 'assistant', 'content': 'Read this reply aloud.'},
+        ],
+        readAloudFactory: () => readAloud,
+      );
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('ng-composer-field')),
+      );
+
+      // 1) Hold initialize/permission, start Dictate, edit draft, start read-aloud, release initialize.
+      await tester.enterText(
+        find.byKey(const ValueKey('ng-composer-field')),
+        'Initial draft',
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Dictate'));
+      await tester.pump();
+      expect(voice.initializeCount, 1);
+      expect(voice.listenCount, 0);
+
+      // Newer draft typed while permission/initialize is pending must never be overwritten.
+      await tester.enterText(
+        find.byKey(const ValueKey('ng-composer-field')),
+        'Newer manual draft',
+      );
+      await tester.pump();
+
+      // Start read-aloud (readingKey notification fires _onReadAloud).
+      await tester.tap(find.byTooltip('Read aloud'));
+      await tester.pump();
+      await tester.pump();
+      expect(readAloud.readingKey, isNotNull);
+      expect(speaker.spoken, ['Read this reply aloud.']);
+
+      // Release delayed initialize: must NOT acquire mic or call listen.
+      initGate.complete(true);
+      await tester.pump();
+      await tester.pump();
+
+      expect(voice.listenCount, 0);
+      expect(readAloud.readingKey, isNotNull);
+      expect(find.byKey(VoiceComposerIndicator.indicatorKey), findsNothing);
+      expect(field.controller!.text, 'Newer manual draft');
+
+      // Stop read-aloud before verifying active dictation Stop semantics.
+      await tester.tap(find.byTooltip('Stop'));
+      await tester.pump();
+      await tester.pump();
+      expect(readAloud.readingKey, isNull);
+
+      // 2) Active dictation session interrupted by read-aloud preserves Stop semantics (keeps dictated draft).
+      voice.initGate = null;
+      voice.finalTranscriptOnStop = 'kept on stop';
+      await tester.tap(find.byTooltip('Dictate'));
+      await tester.pump();
+      expect(voice.listenCount, 1);
+      expect(find.byKey(VoiceComposerIndicator.indicatorKey), findsOneWidget);
+
+      voice.emitPartial('interim words');
+      await tester.pump();
+      expect(field.controller!.text, 'Newer manual draft interim words');
+
+      final cancelsBefore = voice.cancelCount;
+      await tester.tap(find.byTooltip('Read aloud'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(readAloud.readingKey, isNotNull);
+      expect(voice.stopCount, 1);
+      expect(voice.cancelCount, cancelsBefore);
+      expect(field.controller!.text, 'Newer manual draft kept on stop');
+      expect(find.byKey(VoiceComposerIndicator.indicatorKey), findsNothing);
+      expect(
+        find.byKey(VoiceComposerPausedIndicator.indicatorKey),
+        findsNothing,
+      );
+
+      // Cleanly unmount so NgChatView disposes its owned readAloud controller.
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+}
+
+class _HeldInitializeVoiceAdapter extends FakeVoiceComposerAdapter {
+  Completer<bool>? initGate;
+
+  _HeldInitializeVoiceAdapter({this.initGate});
+
+  @override
+  Future<bool> initialize({
+    required VoiceStatusCallback onStatus,
+    required VoiceErrorCallback onError,
+  }) async {
+    await super.initialize(onStatus: onStatus, onError: onError);
+    final gate = initGate;
+    if (gate != null) return gate.future;
+    return true;
+  }
+}
+
+class _GatedReplySpeaker implements VoiceReplySpeaker {
+  final spoken = <String>[];
+  Completer<HandsFreeSpeechOutcome>? gate;
+
+  @override
+  Future<bool> prepare() async => true;
+
+  @override
+  Future<HandsFreeSpeechOutcome> speak(
+    String text, {
+    required bool Function() isCurrent,
+  }) {
+    spoken.add(text);
+    if (!isCurrent()) return Future.value(HandsFreeSpeechOutcome.canceled);
+    final c = gate = Completer<HandsFreeSpeechOutcome>();
+    return c.future;
+  }
+
+  @override
+  Future<void> stop() async {
+    final c = gate;
+    gate = null;
+    if (c != null && !c.isCompleted) {
+      c.complete(HandsFreeSpeechOutcome.canceled);
+    }
+  }
 }

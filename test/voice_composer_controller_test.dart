@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/controllers/voice_composer_controller.dart';
+import 'package:hermes_android/core/services/voice_composer_adapter.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 
@@ -370,6 +373,142 @@ void main() {
       expect(controller.paused, isTrue);
     },
   );
+
+  testWidgets(
+    'notListening keeps owned replacement open until corrected final or bounded cleanup',
+    (tester) async {
+      final editor = TextEditingController.fromValue(
+        const TextEditingValue(
+          text: 'Before old after',
+          selection: TextSelection(baseOffset: 7, extentOffset: 10),
+        ),
+      );
+      final adapter = FakeVoiceComposerAdapter();
+      final controller = VoiceComposerController(
+        textController: editor,
+        adapter: adapter,
+      );
+      addTearDown(controller.dispose);
+      addTearDown(editor.dispose);
+
+      expect(await controller.start(), isTrue);
+      adapter.emitPartial('interim');
+      expect(editor.text, 'Before interim after');
+
+      // notListening stops capture without discarding owned range or reopening start.
+      adapter.emitStatus('notListening');
+      await tester.pump();
+      expect(controller.listening, isTrue);
+      expect(controller.paused, isFalse);
+      expect(await controller.start(), isFalse);
+      // Stale listening status after notListening cannot reopen capture.
+      adapter.emitStatus('listening');
+      adapter.emitFinal('corrected');
+      await tester.pump();
+
+      expect(editor.text, 'Before corrected after');
+      expect(controller.listening, isFalse);
+      expect(controller.paused, isTrue);
+
+      // Stalled notListening after partial cleans up at bounded deadline without auto-sending or manufacturing speech.
+      editor.selection = TextSelection.collapsed(offset: editor.text.length);
+      expect(await controller.start(), isTrue);
+      adapter.emitPartial('partial kept');
+      adapter.emitStatus('notListening');
+      await tester.pump(const Duration(seconds: 4));
+
+      expect(controller.listening, isFalse);
+      expect(controller.paused, isFalse);
+      expect(editor.text, 'Before corrected after partial kept');
+      adapter.emitFinal('late after deadline');
+      expect(editor.text, 'Before corrected after partial kept');
+    },
+  );
+
+  testWidgets(
+    'old held stop cannot clobber a newer turn after cancel and stop revokes pending start without clobbering newer draft',
+    (tester) async {
+      final editor = TextEditingController(text: 'Initial');
+      final initGate = Completer<bool>();
+      final stopGate = Completer<void>();
+      final adapter = _GatedAdapter(initGate: initGate, stopGate: stopGate);
+      final controller = VoiceComposerController(
+        textController: editor,
+        adapter: adapter,
+      );
+      addTearDown(controller.dispose);
+      addTearDown(editor.dispose);
+
+      // 1) stop() during pending initialize revokes start without restoring stale snapshot over newer draft.
+      final pendingStart = controller.start();
+      await tester.pump();
+      expect(controller.starting, isTrue);
+      expect(controller.listening, isFalse);
+
+      editor.text = 'User typed newer draft';
+      final revokedStop = controller.stop();
+      initGate.complete(true);
+      expect(await pendingStart, isFalse);
+      await revokedStop;
+      expect(adapter.listenCount, 0);
+      expect(editor.text, 'User typed newer draft');
+      expect(controller.listening, isFalse);
+
+      // 2) Cancel during held stop isolates generation so resolving old stop cannot clobber Turn 2.
+      adapter.initGate = null;
+      expect(await controller.start(), isTrue);
+      adapter.emitPartial('turn 1');
+      final heldStop = controller.stop();
+      await tester.pump();
+      await controller.cancel();
+      expect(editor.text, 'User typed newer draft');
+
+      // Start Turn 2 while Turn 1's adapter.stop is still held.
+      adapter.stopGate = null;
+      expect(await controller.start(), isTrue);
+      expect(controller.listening, isTrue);
+
+      // Release Turn 1's held stop: Turn 2 must stay active and accept its final.
+      stopGate.complete();
+      await heldStop;
+      await tester.pump();
+      expect(controller.listening, isTrue);
+
+      adapter.emitFinal('turn 2');
+      await tester.pump();
+      expect(editor.text, 'User typed newer draft turn 2');
+      expect(controller.paused, isTrue);
+    },
+  );
+}
+
+class _GatedAdapter extends FakeVoiceComposerAdapter {
+  Completer<bool>? initGate;
+  Completer<void>? stopGate;
+
+  _GatedAdapter({this.initGate, this.stopGate});
+
+  @override
+  Future<bool> initialize({
+    required VoiceStatusCallback onStatus,
+    required VoiceErrorCallback onError,
+  }) async {
+    await super.initialize(onStatus: onStatus, onError: onError);
+    final gate = initGate;
+    if (gate != null) return gate.future;
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCount += 1;
+    final gate = stopGate;
+    if (gate != null) {
+      await gate.future;
+      return;
+    }
+    emitStatus('done');
+  }
 }
 
 class _RetainingResultAdapter extends FakeVoiceComposerAdapter {

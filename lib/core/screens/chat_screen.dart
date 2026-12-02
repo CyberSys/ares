@@ -3883,6 +3883,7 @@ class _ChatScreenState extends State<ChatScreen>
       _voiceReplyEnabled &&
       !_voiceComposer.listening &&
       !_voiceComposer.starting &&
+      !_voiceComposer.releasing &&
       _textController.text.isEmpty &&
       _attachmentDrafts.isEmpty &&
       !_transcriptLoadBlocksComposer &&
@@ -4263,7 +4264,9 @@ class _ChatScreenState extends State<ChatScreen>
     // Wake stays silent while the mic is owned by dictation, so the engine
     // never hears its own playback and a wake word cannot start a second mic.
     if (_wake case final wake?) {
-      if (_voiceComposer.listening || _voiceComposer.starting) {
+      if (_voiceComposer.listening ||
+          _voiceComposer.starting ||
+          _voiceComposer.releasing) {
         unawaited(wake.pauseForVoice());
       } else {
         wake.setPausedForVoice(false);
@@ -11563,6 +11566,8 @@ class _ChatScreenState extends State<ChatScreen>
                             !_transcriptLoadBlocksComposer &&
                             !_preparingPaste &&
                             !_startingVoiceInput &&
+                            !_voiceComposer.starting &&
+                            !_voiceComposer.releasing &&
                             !_streaming &&
                             !_sending &&
                             !_pendingReattachResync,
@@ -11776,6 +11781,8 @@ class _ChatScreenState extends State<ChatScreen>
                               !_transcriptLoadBlocksComposer &&
                               !_preparingPaste &&
                               !_startingVoiceInput &&
+                              !_voiceComposer.starting &&
+                              !_voiceComposer.releasing &&
                               !_streaming &&
                               !_sending &&
                               !_pendingReattachResync,
