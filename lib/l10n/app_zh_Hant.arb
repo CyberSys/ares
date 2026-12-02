@@ -8304,5 +8304,6 @@
   "whats_new_500_history": "工作階段記錄、倒回和匯出，以及訊息搜尋。",
   "whats_new_500_models": "模型選擇器設定，可顯示或隱藏提供者和模型。",
   "whats_new_500_fixes": "點按通知會開啟正確的聊天，排入佇列的提示不再重複執行。",
-  "whats_new_500_languages": "阿拉伯文和繁體中文。"
+  "whats_new_500_languages": "阿拉伯文和繁體中文。",
+  "dictation_paused_tap_to_continue": "聽寫已暫停 — 點一下繼續"
 }

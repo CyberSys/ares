@@ -7346,5 +7346,6 @@
   "whats_new_500_history": "Histórico de sessões, retroceder e exportar, além de busca de mensagens.",
   "whats_new_500_models": "Configurações do seletor de modelos para mostrar ou ocultar provedores e modelos.",
   "whats_new_500_fixes": "Tocar em uma notificação abre a conversa certa, e os prompts na fila não são mais executados duas vezes.",
-  "whats_new_500_languages": "Árabe e chinês tradicional."
+  "whats_new_500_languages": "Árabe e chinês tradicional.",
+  "dictation_paused_tap_to_continue": "Ditado pausado — toque para continuar"
 }

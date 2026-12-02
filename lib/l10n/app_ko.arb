@@ -7346,5 +7346,6 @@
   "whats_new_500_history": "세션 기록, 되감기, 내보내기, 메시지 검색.",
   "whats_new_500_models": "제공자와 모델을 표시하거나 숨기는 모델 선택기 설정.",
   "whats_new_500_fixes": "알림을 탭하면 올바른 채팅이 열리고, 대기 중인 프롬프트가 더 이상 두 번 실행되지 않습니다.",
-  "whats_new_500_languages": "아랍어와 중국어 번체."
+  "whats_new_500_languages": "아랍어와 중국어 번체.",
+  "dictation_paused_tap_to_continue": "받아쓰기 일시 중지됨 — 탭하여 계속하기"
 }

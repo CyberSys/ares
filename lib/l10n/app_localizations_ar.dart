@@ -15739,4 +15739,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'العربية والصينية التقليدية.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'توقّف الإملاء مؤقتًا — اضغط للمتابعة';
 }

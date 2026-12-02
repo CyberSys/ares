@@ -15016,6 +15016,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => '阿拉伯语和繁体中文。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30030,6 +30033,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get whats_new_500_languages => '阿拉伯语和繁体中文。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -45052,4 +45058,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get whats_new_500_languages => '阿拉伯文和繁體中文。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '聽寫已暫停 — 點一下繼續';
 }

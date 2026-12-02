@@ -15982,6 +15982,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Árabe e chinês tradicional.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Ditado em pausa — toque para continuar';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31936,4 +31940,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get whats_new_500_languages => 'Árabe e chinês tradicional.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Ditado pausado — toque para continuar';
 }

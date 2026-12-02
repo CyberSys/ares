@@ -15320,4 +15320,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => '아랍어와 중국어 번체.';
+
+  @override
+  String get dictation_paused_tap_to_continue => '받아쓰기 일시 중지됨 — 탭하여 계속하기';
 }

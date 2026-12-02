@@ -15312,4 +15312,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'アラビア語と繁体字中国語。';
+
+  @override
+  String get dictation_paused_tap_to_continue => '音声入力を一時停止しました — タップして続ける';
 }

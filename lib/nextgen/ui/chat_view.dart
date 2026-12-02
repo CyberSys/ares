@@ -71,6 +71,7 @@ import '../../core/widgets/session_files_view.dart';
 import '../../core/widgets/session_history_page.dart';
 import '../../core/widgets/git_review_pane.dart';
 import '../../core/models/turn_changed_files.dart';
+import '../../core/controllers/voice_composer_controller.dart';
 import '../../core/services/android_voice_composer_adapter.dart';
 import '../../core/services/auto_speak_replies.dart';
 import '../../core/services/client_direct_voice.dart';
@@ -84,6 +85,7 @@ import '../../core/services/wake_voice_request.dart';
 import '../../core/utils/voice_stop_word.dart';
 import '../../core/widgets/barge_in_indicator.dart';
 import '../../core/widgets/gateway_wake_controls.dart';
+import '../../core/widgets/voice_composer_controls.dart';
 import '../../core/widgets/voice_live_controls.dart';
 import '../../core/services/attachment_controller.dart' show attachmentMimeType;
 import '../../core/services/attachment_draft_service.dart';
@@ -127,6 +129,7 @@ class NgChatView extends StatefulWidget {
     this.wakeController,
     this.voiceModeController,
     this.voiceLiveEngineFactory,
+    this.voiceComposerAdapter,
     this.screenCapture,
     this.initialSharedPayload,
   });
@@ -165,6 +168,10 @@ class NgChatView extends StatefulWidget {
   @visibleForTesting
   final VoiceLiveEngine Function(GptLiveTransport transport)?
   voiceLiveEngineFactory;
+
+  /// Test hook: overrides the per-chat manual dictation adapter.
+  @visibleForTesting
+  final VoiceComposerAdapter? voiceComposerAdapter;
 
   /// Desktop screen capture; tests pass a fake-channel controller.
   final ScreenCaptureController? screenCapture;
@@ -369,6 +376,12 @@ class _NgChatViewState extends State<NgChatView>
       unawaited(_consumePaste(paste));
     }
     final text = _input.text;
+    if (_voiceComposerBound &&
+        !_voiceComposer.listening &&
+        _voiceComposer.paused &&
+        text.trim().isEmpty) {
+      _voiceComposer.clearPaused();
+    }
     if (text == _lastText) return;
     _lastText = text;
     if (_hydrating || !chat.draftOwnerCurrent) return;
@@ -418,9 +431,12 @@ class _NgChatViewState extends State<NgChatView>
   bool _preparing = false;
   final _imagePicker = ImagePicker();
 
-  VoiceComposerAdapter? _voice;
-  bool _listening = false;
-  String _beforeDictation = '';
+  late final VoiceComposerController _voiceComposer;
+  bool _voiceComposerBound = false;
+  bool _startingDictation = false;
+  bool _wasDictating = false;
+  int _dictationIntent = 0;
+  bool get _listening => _voiceComposerBound && _voiceComposer.listening;
 
   VoiceLiveEngine? _liveEngine;
   VoiceLiveModeController? _boundVoiceMode;
@@ -481,6 +497,8 @@ class _NgChatViewState extends State<NgChatView>
     // its goodbye (or the 15 s fallback): wake resumes only once it is free.
     _wake.setPausedForVoice(
       _listening ||
+          _startingDictation ||
+          (_voiceComposerBound && _voiceComposer.starting) ||
           _readAloud.readingKey != null ||
           (_liveEngine?.active ?? false) ||
           (_liveEngine?.holdsMicrophone ?? false),
@@ -599,6 +617,11 @@ class _NgChatViewState extends State<NgChatView>
     WidgetsBinding.instance.addObserver(this);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
     _openDraft();
+    _voiceComposer = VoiceComposerController(
+      textController: _input,
+      adapter: widget.voiceComposerAdapter ?? createVoiceComposerAdapter(),
+    )..addListener(_onVoiceComposerChanged);
+    _voiceComposerBound = true;
     _input.addListener(_onDraftEdit);
     // Validated deep-link prefill: one-shot, never sent — it only populates
     // the composer, which the user still edits before anything is sent. It
@@ -677,6 +700,7 @@ class _NgChatViewState extends State<NgChatView>
     // a menu), it may not keep a live microphone behind it.
     if (ModalRoute.isCurrentOf(context) == false) {
       _teardownLiveVoice('routeChanged');
+      _cancelDictation();
     }
   }
 
@@ -709,6 +733,7 @@ class _NgChatViewState extends State<NgChatView>
       _autoReadTurnSeen = chat.running;
       _markBottomReplySpoken();
       _bindWake();
+      _cancelDictation();
       _disposeLiveEngine();
       _bindLiveEngine();
       WidgetsBinding.instance.addPostFrameCallback(
@@ -905,6 +930,7 @@ class _NgChatViewState extends State<NgChatView>
       if (_liveEngine == null) _bindLiveEngine();
       final engine = _liveEngine;
       if (mode.liveAvailable && engine != null) {
+        _cancelDictation();
         await _wake.pauseForVoice();
         if (!mounted) return;
         final teardowns = _liveTeardowns;
@@ -1058,10 +1084,13 @@ class _NgChatViewState extends State<NgChatView>
     if (!mounted) return;
     // Classic settles dictation before reading a reply aloud; do not let
     // the mic keep listening to the engine's own playback.
-    if (_readAloud.readingKey != null && _listening) {
-      _listening = false;
-      final voice = _voice;
-      if (voice != null) unawaited(voice.stop());
+    if (_readAloud.readingKey != null) {
+      if (_voiceComposer.listening || _voiceComposer.starting) {
+        _dictationIntent++;
+        unawaited(_voiceComposer.stop());
+      } else if (_voiceComposer.paused) {
+        _voiceComposer.clearPaused();
+      }
     }
     _syncWakeVoicePause();
     setState(() {});
@@ -1199,11 +1228,15 @@ class _NgChatViewState extends State<NgChatView>
     _readAloud.removeListener(_onReadAloud);
     _readAloud.dispose();
     _ticker?.cancel();
+    _dictationIntent++;
+    _voiceComposerBound = false;
+    _voiceComposer
+      ..removeListener(_onVoiceComposerChanged)
+      ..dispose();
     _input.dispose();
     _slashCatalog.dispose();
     _focus.dispose();
     _scroll.dispose();
-    _voice?.dispose();
     _disposeLiveEngine();
     // Unsent picks only live in the app cache.
     if (_drafts.isNotEmpty) {
@@ -1232,6 +1265,7 @@ class _NgChatViewState extends State<NgChatView>
       // one: the OS microphone prompt on first use puts the app there while
       // the session it is granting is still starting.
       _teardownLiveVoice('background');
+      _cancelDictation();
       if (chat.running) _companionLeftDuringTurn = true;
     } else if (state == AppLifecycleState.resumed &&
         _companionLeftDuringTurn &&
@@ -1472,7 +1506,13 @@ class _NgChatViewState extends State<NgChatView>
   bool _decidingCommand = false;
 
   Future<void> _send() async {
-    if (_decidingCommand) return;
+    if (_decidingCommand ||
+        _listening ||
+        _startingDictation ||
+        (_voiceComposerBound && _voiceComposer.starting)) {
+      return;
+    }
+    if (_voiceComposerBound) _voiceComposer.clearPaused();
     final l10n = context.sharedL10n;
     final text = _input.text.trim();
     if (text.isEmpty && _drafts.isEmpty) {
@@ -2218,54 +2258,81 @@ class _NgChatViewState extends State<NgChatView>
     );
   }
 
+  void _onVoiceComposerChanged() {
+    if (!mounted) return;
+    final listening = _voiceComposer.listening;
+    final status = _voiceComposer.status;
+    if (_wasDictating &&
+        !listening &&
+        !_voiceComposer.paused &&
+        status != null &&
+        status != 'Dictation ready to edit') {
+      ngToast(context, ngL.ng_dictation_stopped(status));
+    }
+    _wasDictating = listening;
+    _syncWakeVoicePause();
+    setState(() {});
+  }
+
+  void _cancelDictation() {
+    _dictationIntent++;
+    if (!_voiceComposerBound) return;
+    if (_voiceComposer.listening || _voiceComposer.starting) {
+      unawaited(_voiceComposer.cancel());
+    } else if (_voiceComposer.paused) {
+      _voiceComposer.clearPaused();
+    }
+  }
+
   Future<void> _toggleDictation() async {
     if (isParkedAutomotive) return;
-    if (_listening) {
-      await _voice?.stop();
-      setState(() => _listening = false);
-      _syncWakeVoicePause();
+    if (_voiceComposer.listening) {
+      await _voiceComposer.stop();
       return;
     }
-    await _wake.pauseForVoice();
-    final voice = _voice ??= createVoiceComposerAdapter();
-    final ok = await voice.initialize(
-      onStatus: (status) {
-        if ((status == 'done' || status == 'notListening') && mounted) {
-          setState(() => _listening = false);
-          _syncWakeVoicePause();
-        }
-      },
-      onError: (message) {
-        if (!mounted) return;
-        setState(() => _listening = false);
-        _syncWakeVoicePause();
-        ngToast(context, ngL.ng_dictation_stopped(message));
-      },
-    );
-    if (!ok) {
-      _syncWakeVoicePause();
-      if (mounted) ngToast(context, ngL.ng_speech_recognition_isn_t_available);
+    await _startDictation();
+  }
+
+  Future<void> _startDictation() async {
+    if (isParkedAutomotive ||
+        _startingDictation ||
+        _voiceComposer.listening ||
+        _voiceComposer.starting ||
+        _liveEngine?.active == true) {
       return;
     }
-    _beforeDictation = _input.text.trim();
-    setState(() => _listening = true);
+    final intent = ++_dictationIntent;
+    final owner = chat;
+    setState(() => _startingDictation = true);
     _syncWakeVoicePause();
-    await voice.listen(
-      onResult: ({required transcript, required isFinal}) {
-        final joined = [
-          if (_beforeDictation.isNotEmpty) _beforeDictation,
-          transcript,
-        ].join(' ');
-        _input.value = TextEditingValue(
-          text: joined,
-          selection: TextSelection.collapsed(offset: joined.length),
+    try {
+      await _wake.pauseForVoice();
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      final backgrounded =
+          lifecycle == AppLifecycleState.paused ||
+          lifecycle == AppLifecycleState.hidden ||
+          lifecycle == AppLifecycleState.detached;
+      if (!mounted ||
+          intent != _dictationIntent ||
+          !identical(owner, chat) ||
+          ModalRoute.isCurrentOf(context) == false ||
+          backgrounded) {
+        return;
+      }
+      final started = await _voiceComposer.start();
+      if (!started && mounted && intent == _dictationIntent) {
+        final status = _voiceComposer.status;
+        ngToast(
+          context,
+          status == null || status == 'Speech recognition is unavailable'
+              ? ngL.ng_speech_recognition_isn_t_available
+              : ngL.ng_dictation_stopped(status),
         );
-        if (isFinal && mounted) {
-          setState(() => _listening = false);
-          _syncWakeVoicePause();
-        }
-      },
-    );
+      }
+    } finally {
+      if (mounted) setState(() => _startingDictation = false);
+      _syncWakeVoicePause();
+    }
   }
 
   String _subtitle(NgConnectionState state) {
@@ -3368,7 +3435,11 @@ class _NgChatViewState extends State<NgChatView>
 
   Widget _composer(NgColors c, NgConnectionState state) {
     final hasText = _input.text.trim().isNotEmpty;
-    final canSend = hasText || (_drafts.isNotEmpty && !chat.running);
+    final canSend =
+        !_listening &&
+        !_startingDictation &&
+        !_voiceComposer.starting &&
+        (hasText || (_drafts.isNotEmpty && !chat.running));
     final modelLabel = [
       chat.model == null ? ngL.ng_default_model : _shortModel(chat.model!),
       if (chat.reasoningEffort != null && chat.reasoningEffort!.isNotEmpty)
@@ -3508,13 +3579,28 @@ class _NgChatViewState extends State<NgChatView>
                       ),
                     ),
                   ),
+                  if (!isParkedAutomotive && _voiceComposer.listening)
+                    VoiceComposerIndicator(
+                      controller: _voiceComposer,
+                      onStop: () => unawaited(_voiceComposer.stop()),
+                      onCancel: () => unawaited(_voiceComposer.cancel()),
+                    )
+                  else if (!isParkedAutomotive &&
+                      _voiceComposer.paused &&
+                      _liveEngine?.active != true)
+                    VoiceComposerPausedIndicator(
+                      enabled: !_startingDictation && !_voiceComposer.starting,
+                      onContinue: () => unawaited(_startDictation()),
+                      onDismiss: _voiceComposer.clearPaused,
+                    ),
                 ],
                 editor: SendOnEnter(
                   enabled:
-                      _input.text.trim().isNotEmpty ||
-                      (!_listening &&
-                          _drafts.isEmpty &&
-                          chat.queued.isNotEmpty),
+                      !_listening &&
+                      !_startingDictation &&
+                      !_voiceComposer.starting &&
+                      (_input.text.trim().isNotEmpty ||
+                          (_drafts.isEmpty && chat.queued.isNotEmpty)),
                   onNavigate: (event) =>
                       !chat.draftOwnerCurrent ||
                           !_draftWriter.isCurrent ||
@@ -3667,7 +3753,9 @@ class _NgChatViewState extends State<NgChatView>
                             _listening ? Icons.mic : Icons.mic_none,
                             color: _listening ? c.accent : c.text2,
                           ),
-                          onPressed: _toggleDictation,
+                          onPressed: _startingDictation
+                              ? null
+                              : _toggleDictation,
                         ),
                       if (!isParkedAutomotive &&
                           _voiceMode.hasStatus &&

@@ -7346,5 +7346,6 @@
   "whats_new_500_history": "Historial de sesiones, rebobinado y exportación, además de búsqueda de mensajes.",
   "whats_new_500_models": "Ajustes del selector de modelos para mostrar u ocultar proveedores y modelos.",
   "whats_new_500_fixes": "Al tocar una notificación se abre el chat correcto, y los prompts en cola ya no se ejecutan dos veces.",
-  "whats_new_500_languages": "Árabe y chino tradicional."
+  "whats_new_500_languages": "Árabe y chino tradicional.",
+  "dictation_paused_tap_to_continue": "Dictado en pausa: toca para continuar"
 }

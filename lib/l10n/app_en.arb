@@ -12982,5 +12982,6 @@
   "whats_new_500_history": "Session history, rewind and export, plus message search.",
   "whats_new_500_models": "Model picker settings to show or hide providers and models.",
   "whats_new_500_fixes": "Notification taps open the right chat, and queued prompts no longer run twice.",
-  "whats_new_500_languages": "Arabic and Traditional Chinese."
+  "whats_new_500_languages": "Arabic and Traditional Chinese.",
+  "dictation_paused_tap_to_continue": "Dictation paused — tap to continue"
 }

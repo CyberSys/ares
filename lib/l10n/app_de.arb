@@ -7346,5 +7346,6 @@
   "whats_new_500_history": "Sitzungsverlauf, Zurückspulen und Export sowie Nachrichtensuche.",
   "whats_new_500_models": "Einstellungen der Modellauswahl zum Ein- und Ausblenden von Anbietern und Modellen.",
   "whats_new_500_fixes": "Tippen auf eine Benachrichtigung öffnet den richtigen Chat, und eingereihte Prompts laufen nicht mehr doppelt.",
-  "whats_new_500_languages": "Arabisch und traditionelles Chinesisch."
+  "whats_new_500_languages": "Arabisch und traditionelles Chinesisch.",
+  "dictation_paused_tap_to_continue": "Diktat pausiert — zum Fortfahren tippen"
 }
