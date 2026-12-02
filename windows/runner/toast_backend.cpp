@@ -1,6 +1,6 @@
 #include "toast_backend.h"
 #include "toast_identity.h"
-#include <shlwapi.h>
+#include "toast_registration.h"
 #include <winrt/Windows.Data.Xml.Dom.h>
 #include <winrt/Windows.UI.Notifications.h>
 
@@ -11,16 +11,14 @@ using namespace Windows::UI::Notifications;
 namespace {
 constexpr wchar_t kGroup[] = L"AresTurns";
 
-// Portable copies do not own the Inno installation's protocol handler. Never
-// post from one under someone else's AUMID, even if both builds are present.
+// A direct toast is only clickable when Windows has a handler for its URI.
+// EnsureDirectIdentity registers this copy at startup when none (or a broken
+// one) exists. A handler naming another existing copy also works: warm clicks
+// reach this window through the shared single-instance class and cold clicks
+// open that copy, which reads the same per-user ticket ledger. Previously any
+// copy that was not the exact registered executable refused to post at all.
 bool OwnsProtocol() {
-  if (!Family().empty()) return true;
-  wchar_t handler[32768], exe[32768];
-  DWORD count = ARRAYSIZE(handler);
-  return SUCCEEDED(AssocQueryStringW(ASSOCF_IS_PROTOCOL, ASSOCSTR_EXECUTABLE,
-      L"ares-notification", L"open", handler, &count)) &&
-      GetModuleFileNameW(nullptr, exe, ARRAYSIZE(exe)) &&
-      _wcsicmp(handler, exe) == 0;
+  return !Family().empty() || FileExists(RegisteredHandlerExe());
 }
 ToastNotifier Notifier() {
   if (!OwnsProtocol()) throw hresult_error(E_ACCESSDENIED);

@@ -184,6 +184,101 @@ void main() {
     }),
   );
 
+  Future<(GatewayFleet, FleetFixture, FleetHost)> directHost() async {
+    final manager = ConnectionManager(
+      await SharedPreferences.getInstance(),
+      credentialStore: MemoryCredentials(),
+      nativePushSupported: false,
+    );
+    final fleet = GatewayFleet(manager);
+    final a = await FleetFixture.start('A');
+    final c = a.connection;
+    final saved = await manager.saveSingleLoginConnection(
+      url: GatewayUrl.parse(c.desktopGatewayUrl!),
+      signInMethod: 'password',
+      username: 'test',
+      password: c.dashboardPassword,
+      profile: 'work',
+      fleetKind: 'direct',
+    );
+    final h = await fleet.attach(saved.id);
+    await _until(() => h.target != null);
+    return (fleet, a, h);
+  }
+
+  for (final (outcome, shown) in const [
+    ('success', 'Updated'),
+    ('partial', 'Partially updated'),
+    ('failed', 'Update failed'),
+    ('refused', 'Update refused'),
+  ]) {
+    test(
+      'a $outcome receipt releases the installation for a later update',
+      () => withPlatformTrust(() async {
+        final (fleet, a, _) = await directHost();
+        try {
+          a.receiptOutcome = outcome;
+          final first = (await fleet.checkUpdates()).single;
+          expect(first.canStart, true);
+          await first.start();
+          expect(_updatePosts(a), 1);
+          expect(first.state, 'Awaiting matching receipt');
+
+          // Still pending: the reservation holds and nothing is resent.
+          final pending = (await fleet.checkUpdates()).single;
+          expect(pending, same(first));
+          expect(pending.canStart, false);
+          await pending.start();
+          expect(_updatePosts(a), 1);
+
+          // The matching receipt settles the request; this check shows it.
+          a.receipt = '1' * 32;
+          final settled = (await fleet.checkUpdates()).single;
+          expect(settled, same(first));
+          expect(settled.state, shown);
+          expect(settled.canStart, false);
+
+          // The next check offers a fresh row that can be sent again.
+          final again = (await fleet.checkUpdates()).single;
+          expect(again, isNot(same(first)));
+          expect(again.canStart, true);
+          await again.start();
+          expect(_updatePosts(a), 2);
+          // The handed-off settled row can never send on its own.
+          await first.start();
+          expect(_updatePosts(a), 2);
+        } finally {
+          fleet.dispose();
+          await a.close();
+        }
+      }),
+    );
+  }
+
+  test(
+    'an unrecognised receipt outcome keeps the reservation and never resends',
+    () => withPlatformTrust(() async {
+      final (fleet, a, _) = await directHost();
+      try {
+        a.receiptOutcome = 'interrupted';
+        final first = (await fleet.checkUpdates()).single;
+        await first.start();
+        a.receipt = '1' * 32;
+        final row = (await fleet.checkUpdates()).single;
+        expect(row, same(first));
+        expect(row.state, 'Not confirmed');
+        final later = (await fleet.checkUpdates()).single;
+        expect(later, same(first));
+        expect(later.canStart, false);
+        await later.start();
+        expect(_updatePosts(a), 1);
+      } finally {
+        fleet.dispose();
+        await a.close();
+      }
+    }),
+  );
+
   testWidgets('NextGen primary startup does not replace last-used routing', (
     t,
   ) async {

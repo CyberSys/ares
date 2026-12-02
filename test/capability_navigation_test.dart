@@ -209,6 +209,7 @@ void main() {
           await tester.pageBack();
           await tester.pumpAndSettle();
           await tester.ensureVisible(find.text('Browser vault').first);
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Browser vault').first);
           await tester.pump();
           await waitFor(find.text('Fixture login'));

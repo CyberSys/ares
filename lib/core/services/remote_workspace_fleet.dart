@@ -186,6 +186,7 @@ extension FleetWorkspace on WorkspaceTarget {
           'success' => 'Updated',
           'partial' => 'Partially updated',
           'failed' => 'Update failed',
+          'refused' => 'Update refused',
           _ => 'Not confirmed',
         };
       });

@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME} WIN32
   "screen_capture.cpp"
   "toast_channel.cpp"
   "toast_backend.cpp"
+  "toast_registration.cpp"
   "flutter_window.cpp"
   "main.cpp"
   "utils.cpp"

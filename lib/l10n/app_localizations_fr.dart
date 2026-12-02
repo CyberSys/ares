@@ -404,7 +404,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'Les aperçus PDF sont disponibles sur Android. Vous pouvez toujours enregistrer ou partager ce fichier.';
+      'Les aperçus PDF ne sont pas disponibles sur cette plateforme. Vous pouvez toujours enregistrer ou partager ce fichier.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11738,6 +11738,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez plusieurs discussions dans des onglets ou côte à côte.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle =>
+      'Ouvrir un terminal et exécuter hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Nécessite une connexion à la passerelle en HTTPS ou sur cet appareil. Une passerelle réseau en HTTP simple ne peut pas ouvrir de terminal sur l’hôte.';
+
+  @override
   String get release_chat_unknown_model => 'inconnu';
 
   @override
@@ -14371,6 +14382,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez + pour ouvrir un terminal. Aucun interpréteur de commandes ne démarre automatiquement.';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Lancez un interpréteur de commandes sur $host dans le dossier par défaut de la passerelle, puis exécutez $command. Il ne s’agit pas d’un interpréteur de commandes sur l’appareil.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI n’a pas démarré. Choisissez + pour ouvrir un terminal.';
+
+  @override
   String get rel_ops_term_reason_stale => 'périmé';
 
   @override
@@ -15808,4 +15828,198 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_danger => 'Zone de danger';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'Verrouiller $name ?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Mise à jour refusée';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'Annuler les modifications listées ?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Seuls les fichiers listés ici sont annulés : les fichiers suivis reviennent à HEAD et les fichiers non suivis listés sont supprimés. Les fichiers apparus après le chargement de cette liste sont conservés.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Les fichiers modifiés ne correspondent plus à la liste que vous avez examinée. La liste a été actualisée ; examinez-la et réessayez.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Cette liste contient un dossier entier non suivi dont les fichiers ne sont pas listés un par un. Indexez ou annulez d’abord ce dossier séparément.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Certains fichiers modifiés n’ont pas pu être affichés : les actions sur toute la liste sont donc indisponibles. Traitez les fichiers un par un.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'La connexion a été coupée pendant l\'envoi d\'un message en file d\'attente. Ares vérifie si Hermes l\'a reçu et ne le renverra pas tant que ce n\'est pas établi.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Vérification de la réception de ce message';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Ce message est peut-être déjà parvenu à Hermes. Le renvoyer pourrait l\'exécuter deux fois.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Renvoyer';
+
+  @override
+  String get model_picker_settings_title => 'Sélecteur de modèles';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Choisissez les fournisseurs et modèles affichés par les sélecteurs de modèles';
+
+  @override
+  String get model_picker_automatic => 'Automatique';
+
+  @override
+  String get model_picker_show => 'Afficher';
+
+  @override
+  String get model_picker_hide => 'Masquer';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'Automatique affiche les fournisseurs que cette passerelle déclare configurés pour ce profil.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'Ce serveur ne confirme pas quels fournisseurs vous avez configurés : Automatique n’affiche donc que les fournisseurs personnalisés, locaux et actuel. Choisissez Afficher pour tout autre fournisseur que vous utilisez.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'Le modèle utilisé par une conversation reste toujours dans son sélecteur.';
+
+  @override
+  String get model_picker_hint_configured => 'Configuré';
+
+  @override
+  String get model_picker_hint_custom => 'Point de terminaison personnalisé';
+
+  @override
+  String get model_picker_hint_current => 'Fournisseur actuel';
+
+  @override
+  String get model_picker_hint_local => 'Modèles locaux';
+
+  @override
+  String get model_picker_hint_routing => 'Mode de routage';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Identifiants trouvés, configuration non confirmée';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Non connecté';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Modèles : $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Automatique : affiché';
+
+  @override
+  String get model_picker_auto_hidden => 'Automatique : masqué';
+
+  @override
+  String get model_picker_choose_models => 'Choisir les modèles';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Masqués : $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'Ce fournisseur est masqué : aucun de ses modèles n’apparaît dans les sélecteurs.';
+
+  @override
+  String get model_picker_missing_title =>
+      'N’est plus déclaré par cette passerelle';
+
+  @override
+  String get model_picker_forget => 'Oublier';
+
+  @override
+  String get model_picker_reset => 'Tout remettre en Automatique';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'Impossible de charger les fournisseurs : $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'Impossible d’enregistrer les réglages du sélecteur de modèles.';
+
+  @override
+  String get model_picker_no_providers =>
+      'Cette passerelle n’a déclaré aucun fournisseur.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Tous les modèles sont masqués par vos réglages du sélecteur de modèles.';
+
+  @override
+  String get notification_connection_missing =>
+      'Cette notification appartient à une connexion qui n’est plus enregistrée sur cet appareil.';
+
+  @override
+  String get whats_new_title => 'Nouveautés d\'Ares';
+
+  @override
+  String get whats_new_dismiss => 'Compris';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Le geste de retour depuis le bord gauche ouvre désormais la barre latérale et la laisse ouverte.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Après chaque mise à jour, Ares vous montre désormais ce qui a changé.';
+
+  @override
+  String get whats_new_502_drafts =>
+      'Le texte non envoyé est conservé comme brouillon : passez à une autre discussion puis revenez, ou quittez une nouvelle discussion, et votre texte est toujours là.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Espace de travail parallèle avec onglets et discussions côte à côte.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminaux et CLI Hermes.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Flotte de passerelles, profils distants, Bots et Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'Voix GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'Historique des sessions, retour en arrière et export, plus la recherche de messages.';
+
+  @override
+  String get whats_new_500_models =>
+      'Réglages du sélecteur de modèles pour afficher ou masquer des fournisseurs et des modèles.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Toucher une notification ouvre la bonne discussion, et les prompts en file d\'attente ne s\'exécutent plus deux fois.';
+
+  @override
+  String get whats_new_500_languages => 'Arabe et chinois traditionnel.';
 }

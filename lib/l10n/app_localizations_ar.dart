@@ -402,7 +402,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'تتوفر معاينة ملفات PDF على Android. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.';
+      'معاينة ملفات PDF غير متاحة على هذا النظام. لا يزال بإمكانك حفظ هذا الملف أو مشاركته.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11577,6 +11577,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتح عدة محادثات في علامات تبويب أو جنبًا إلى جنب.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => 'افتح طرفية وشغّل hermes';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'يتطلب اتصال بوابة عبر HTTPS أو على الجهاز نفسه. لا يمكن لبوابة شبكة عبر HTTP العادي فتح طرفية على المضيف.';
+
+  @override
   String get release_chat_unknown_model => 'غير معروف';
 
   @override
@@ -14135,6 +14145,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر + لفتح طرفية. لا تبدأ أي صدفة تلقائيًا.';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'ابدأ صدفة على $host في المجلد الافتراضي للبوابة، ثم شغّل $command. هذه ليست صدفة على الجهاز المحلي.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty => 'لم يبدأ Hermes CLI. اختر + لفتح طرفية.';
+
+  @override
   String get rel_ops_term_reason_stale => 'متقادم';
 
   @override
@@ -15526,4 +15544,195 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_danger => 'إجراءات حساسة';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return 'هل تريد قفل $name؟';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'تم رفض التحديث';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'هل تريد تجاهل التغييرات المدرجة؟';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'يتم تجاهل الملفات المدرجة هنا فقط: تعود الملفات المتتبَّعة إلى HEAD وتُحذف الملفات غير المتتبَّعة المدرجة. تبقى الملفات التي تظهر بعد تحميل هذه القائمة.';
+
+  @override
+  String get git_review_scope_changed =>
+      'لم تعد الملفات المتغيرة تطابق القائمة التي راجعتها. تم تحديث القائمة؛ راجعها وحاول مرة أخرى.';
+
+  @override
+  String get git_review_scope_folder =>
+      'تتضمن هذه القائمة مجلدًا كاملًا غير متتبَّع لا تُدرج ملفاته واحدًا تلو الآخر. أدرج هذا المجلد أو تجاهله بمفرده أولًا.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'تعذّر عرض بعض الملفات المتغيرة، لذا لا تتوفر الإجراءات على القائمة بأكملها. نفّذ الإجراءات على الملفات واحدًا تلو الآخر.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'انقطع الاتصال أثناء إرسال طلب في قائمة الانتظار. يتحقق Ares مما إذا كان Hermes قد استلمه، ولن يرسله مرة أخرى حتى يتأكد من ذلك.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'جارٍ التحقق مما إذا كان هذا الطلب قد استُلم';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'ربما وصل هذا الطلب إلى Hermes بالفعل. قد يؤدي إرساله مرة أخرى إلى تنفيذه مرتين.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'إرسال مرة أخرى';
+
+  @override
+  String get model_picker_settings_title => 'منتقي النماذج';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'اختر المزوّدين والنماذج التي تعرضها منتقيات النماذج';
+
+  @override
+  String get model_picker_automatic => 'تلقائي';
+
+  @override
+  String get model_picker_show => 'إظهار';
+
+  @override
+  String get model_picker_hide => 'إخفاء';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'يعرض الوضع التلقائي المزوّدين الذين تُبلغ هذه البوابة أنهم مُعدّون لهذا الملف الشخصي.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'لا يؤكد هذا الخادم المزوّدين الذين أعددتهم، لذا يعرض الوضع التلقائي المزوّدين المخصّصين والمحليين والحالي فقط. اختر «إظهار» لأي مزوّد آخر تستخدمه.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'يبقى النموذج الذي تستخدمه المحادثة دائمًا في منتقيها.';
+
+  @override
+  String get model_picker_hint_configured => 'مُعدّ';
+
+  @override
+  String get model_picker_hint_custom => 'نقطة نهاية مخصّصة';
+
+  @override
+  String get model_picker_hint_current => 'المزوّد الحالي';
+
+  @override
+  String get model_picker_hint_local => 'نماذج محلية';
+
+  @override
+  String get model_picker_hint_routing => 'وضع التوجيه';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'عُثر على بيانات اعتماد، ولم يُؤكَّد الإعداد';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'لم يتم تسجيل الدخول';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'النماذج: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'تلقائي: ظاهر';
+
+  @override
+  String get model_picker_auto_hidden => 'تلقائي: مخفي';
+
+  @override
+  String get model_picker_choose_models => 'اختيار النماذج';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'المخفية: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'هذا المزوّد مخفي، لذا لا يظهر أي من نماذجه في المنتقيات.';
+
+  @override
+  String get model_picker_missing_title => 'لم تعد هذه البوابة تُبلغ عنه';
+
+  @override
+  String get model_picker_forget => 'نسيان';
+
+  @override
+  String get model_picker_reset => 'إعادة تعيين الكل إلى تلقائي';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'تعذّر تحميل المزوّدين: $error';
+  }
+
+  @override
+  String get model_picker_save_failed => 'تعذّر حفظ إعدادات منتقي النماذج.';
+
+  @override
+  String get model_picker_no_providers => 'لم تُبلغ هذه البوابة عن أي مزوّد.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'جميع النماذج مخفية بسبب إعدادات منتقي النماذج.';
+
+  @override
+  String get notification_connection_missing =>
+      'ينتمي هذا الإشعار إلى اتصال لم يعد محفوظًا على هذا الجهاز.';
+
+  @override
+  String get whats_new_title => 'الجديد في Ares';
+
+  @override
+  String get whats_new_dismiss => 'حسنًا';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'السحب للرجوع من الحافة اليسرى يفتح الآن الشريط الجانبي ويبقيه مفتوحًا.';
+
+  @override
+  String get whats_new_501_popup =>
+      'بعد كل تحديث، يعرض Ares الآن ما الذي تغيّر.';
+
+  @override
+  String get whats_new_502_drafts =>
+      'يُحفظ النص غير المرسل كمسودة: انتقل إلى محادثة أخرى ثم عُد، أو اترك محادثة جديدة، وستجد ما كتبته كما هو.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'مساحة عمل متوازية بعلامات تبويب ومحادثات جنبًا إلى جنب.';
+
+  @override
+  String get whats_new_500_terminals => 'الطرفيات وواجهة Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'أسطول البوابات، الملفات الشخصية البعيدة، الروبوتات وكانبان.';
+
+  @override
+  String get whats_new_500_voice => 'صوت GPT-Live.';
+
+  @override
+  String get whats_new_500_history =>
+      'سجل الجلسات والإرجاع والتصدير، مع البحث في الرسائل.';
+
+  @override
+  String get whats_new_500_models =>
+      'إعدادات منتقي النماذج لإظهار المزوّدين والنماذج أو إخفائهم.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'النقر على الإشعار يفتح المحادثة الصحيحة، والطلبات في قائمة الانتظار لم تعد تُنفَّذ مرتين.';
+
+  @override
+  String get whats_new_500_languages => 'العربية والصينية التقليدية.';
 }

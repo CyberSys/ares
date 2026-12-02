@@ -68,6 +68,9 @@ class _Tab {
   final String Function(BuildContext context) label;
   final TerminalChatAttachment? source;
   final String? process;
+
+  /// Typed once into this gateway shell when it first comes up (Hermes CLI).
+  String? autoCommand;
   final emulator = _ReviewedTerminal();
   final selection = TerminalController();
   DeviceTerminal? device;
@@ -105,12 +108,44 @@ class _TerminalPageState extends State<TerminalPage> {
   String Function(BuildContext context)? message;
   bool busy = false;
   int serial = 0;
+  bool _cliAttempted = false;
   remote.WorkspacePane? monitorPane;
   void Function()? stopMonitoring;
   bool get current => mounted && widget.target.current();
   TerminalChatAttachment? get source => widget.target.chatLink?.attachment;
+
+  /// The More → Hermes CLI launch. Only a target with no chat and no session
+  /// may use it; anything else keeps the chat-linked terminal contract.
+  HostCliLaunch? get cli {
+    final target = widget.target;
+    return target.session == null && target.chatLink == null
+        ? target.cli
+        : null;
+  }
+
+  remote.RemoteWorkspaceOwner? get _owner => cli?.owner ?? source?.owner;
   String get gatewayLabel =>
-      Uri.tryParse(source?.owner?.expectedBaseUrl ?? '')?.authority ?? '';
+      Uri.tryParse(_owner?.expectedBaseUrl ?? '')?.authority ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (cli != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startCli());
+    }
+  }
+
+  /// The CLI row asks for one gateway shell running `hermes`. It still goes
+  /// through the host confirmation, and the command belongs to that one tab:
+  /// a cancelled or failed attempt is not retried and never types it into a
+  /// later local, SSH or gateway shell.
+  void _startCli() {
+    final launch = cli;
+    if (!mounted || launch == null || _cliAttempted) return;
+    _cliAttempted = true;
+    unawaited(run(() => _startGateway(command: launch.command)));
+  }
+
   void check(_Tab tab) {
     if (!current ||
         !tabs.contains(tab) ||
@@ -324,32 +359,52 @@ class _TerminalPageState extends State<TerminalPage> {
     }
   }
 
-  Future<void> startGateway() async {
-    final origin = widget.target, chat = source, owner = source?.owner;
-    if (owner == null || chat == null || !chat.current()) {
+  /// On the CLI page every gateway shell is a Hermes CLI shell: the
+  /// confirmation says so and the command goes into that new tab only.
+  Future<void> startGateway() => _startGateway(command: cli?.command);
+
+  Future<void> _startGateway({String? command}) async {
+    final origin = widget.target, chat = source, launch = cli;
+    final owner = launch?.owner ?? chat?.owner;
+    if (owner == null ||
+        (launch == null && (chat == null || !chat.current()))) {
       show((context) => context.sharedL10n.rel_ops_term_no_owner);
       return;
     }
-    final route = owner.route(storedSessionId: origin.session!.id);
+    final route = owner.route(
+      storedSessionId: launch == null ? origin.session!.id : null,
+    );
     if (!await confirm(
       context.sharedL10n.rel_ops_term_open_gateway_title,
-      context.sharedL10n.rel_ops_term_open_gateway_body(gatewayLabel),
+      launch == null
+          ? context.sharedL10n.rel_ops_term_open_gateway_body(gatewayLabel)
+          : context.sharedL10n.rel_ops_term_open_cli_body(
+              gatewayLabel,
+              launch.command,
+            ),
     )) {
       return;
     }
-    if (!current || !origin.current() || !chat.current()) return;
+    if (!current || !origin.current() || (launch == null && !chat!.current())) {
+      return;
+    }
     final host = gatewayLabel;
     final number = ++serial;
     final t = add(
       (context) => context.sharedL10n.rel_ops_term_gateway_tab(host, number),
     );
+    t.autoCommand = command;
     try {
       final p = t.pane = owner.pane();
       final target = await p.bind(route);
       check(t);
-      t.gateway = target.terminal(checkPane: () => check(t));
+      t.gateway = target.terminal(
+        checkPane: () => check(t),
+        hostDefault: launch != null,
+      );
       await connect(t);
     } catch (_) {
+      t.autoCommand = null;
       if (t.gateway?.retained != true) remove(t);
       rethrow;
     }
@@ -378,6 +433,9 @@ class _TerminalPageState extends State<TerminalPage> {
       t.live = true;
       t.status = (context) => context.sharedL10n.rel_ops_term_gateway_shell;
     });
+    final command = t.autoCommand;
+    t.autoCommand = null;
+    if (command != null) t.gateway!.write('$command\r');
     // A trimmed replay can begin inside a full-screen program. Step one row
     // away and back so that program sees a size change, matching the host.
     final cols = t.emulator.viewWidth;
@@ -525,10 +583,13 @@ class _TerminalPageState extends State<TerminalPage> {
       // Closing the workspace tab ends a retained host shell. Hiding the
       // pane never reaches dispose, so that shell keeps its connection.
       if (gateway != null && gateway.retained) {
+        // If the owner is already closing, its own release closes the
+        // shell; this attempt then fails stale and is not an app error.
         unawaited(
-          gateway.closeShell(requirePane: false).whenComplete(() {
-            gateway.dispose();
-          }),
+          gateway
+              .closeShell(requirePane: false)
+              .then<void>((_) {}, onError: (Object _) {})
+              .whenComplete(gateway.dispose),
         );
         t.gateway = null;
       }
@@ -738,7 +799,13 @@ class _TerminalPageState extends State<TerminalPage> {
         if (busy) const LinearProgressIndicator(),
         if (t == null)
           Expanded(
-            child: Center(child: Text(context.sharedL10n.rel_ops_term_empty)),
+            child: Center(
+              child: Text(
+                cli != null
+                    ? context.sharedL10n.rel_ops_term_cli_empty
+                    : context.sharedL10n.rel_ops_term_empty,
+              ),
+            ),
           )
         else ...[
           Text(

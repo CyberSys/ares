@@ -1020,11 +1020,96 @@ class _BrowserVaultScreenState extends State<BrowserVaultScreen> {
   final _cvc = TextEditingController();
   String _kind = 'login';
 
+  /// True while a vault change (or its confirmation) is in progress. Every
+  /// mutating control is disabled meanwhile, so a repeated tap cannot send a
+  /// duplicate `vault.*` request.
+  bool _busy = false;
+
   @override
   void initState() {
     super.initState();
     _load();
   }
+
+  /// Runs one vault change under the busy guard. [action] returns false when
+  /// the user cancelled before anything was sent. A failure is shown in the
+  /// vault error line, and the inventory is re-read after any attempt so the
+  /// screen reflects what the gateway actually holds.
+  Future<void> _run(Future<bool> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    Object? failure;
+    var attempted = false;
+    try {
+      attempted = await action();
+    } catch (error) {
+      attempted = true;
+      failure = error;
+    }
+    if (attempted && mounted) await _load();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (failure != null) _error = _capabilityError(context, failure);
+    });
+  }
+
+  Future<void> _remove(VaultItem item) => _run(() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.sharedL10n.rel_ops_cap_delete_this_item),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.sharedL10n.cancel),
+          ),
+          TextButton(
+            key: const Key('confirm-vault-remove'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.sharedL10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return false;
+    await widget.admin.removeVaultItem(item.id);
+    return true;
+  });
+
+  /// Locking needs no secret: a plain confirmation, never a password field.
+  Future<void> _lock(VaultSource source) => _run(() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.sharedL10n.browser_vault_lock_source(source.label)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.sharedL10n.cancel),
+          ),
+          TextButton(
+            key: const Key('confirm-lock'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.sharedL10n.rel_ops_cap_lock),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return false;
+    await widget.admin.lockVaultSource(source.name);
+    return true;
+  });
+
+  Future<void> _unlock(VaultSource source) => _run(() async {
+    final secret = await showDialog<String>(
+      context: context,
+      builder: (context) => _VaultUnlockDialog(label: source.label),
+    );
+    if (secret == null || !mounted) return false;
+    await widget.admin.unlockVaultSource(source.name, secret);
+    return true;
+  });
 
   @override
   void dispose() {
@@ -1129,32 +1214,7 @@ class _BrowserVaultScreenState extends State<BrowserVaultScreen> {
                         key: Key('vault-remove-${item.id}'),
                         tooltip:
                             context.sharedL10n.rel_ops_cap_remove_saved_item,
-                        onPressed: () async {
-                          final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text(
-                                context.sharedL10n.rel_ops_cap_delete_this_item,
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () =>
-                                      Navigator.pop(context, false),
-                                  child: Text(context.sharedL10n.cancel),
-                                ),
-                                TextButton(
-                                  key: const Key('confirm-vault-remove'),
-                                  onPressed: () => Navigator.pop(context, true),
-                                  child: Text(context.sharedL10n.delete),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (confirmed == true) {
-                            await widget.admin.removeVaultItem(item.id);
-                            await _load();
-                          }
-                        },
+                        onPressed: _busy ? null : () => _remove(item),
                         icon: const Icon(Icons.delete_outline),
                       )
                     : null,
@@ -1172,68 +1232,27 @@ class _BrowserVaultScreenState extends State<BrowserVaultScreen> {
                       : context.sharedL10n.rel_ops_cap_not_detected,
                 ),
                 value: source.enabled,
-                onChanged: source.installed
-                    ? (enabled) async {
+                onChanged: source.installed && !_busy
+                    ? (enabled) => _run(() async {
                         await widget.admin.setVaultSourceEnabled(
                           source.name,
                           enabled,
                         );
-                        await _load();
-                      }
+                        return true;
+                      })
                     : null,
                 secondary: source.needsUnlock
                     ? TextButton(
-                        key: Key('vault-unlock-${source.name}'),
-                        onPressed: () async {
-                          final password = TextEditingController();
-                          final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text(
-                                context.sharedL10n.rel_ops_cap_unlock_source(
-                                  source.label,
-                                ),
-                              ),
-                              content: TextField(
-                                key: const Key('vault-master'),
-                                controller: password,
-                                obscureText: true,
-                                decoration: InputDecoration(
-                                  hintText: context
-                                      .sharedL10n
-                                      .rel_ops_cap_master_password,
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () =>
-                                      Navigator.pop(context, false),
-                                  child: Text(context.sharedL10n.cancel),
-                                ),
-                                TextButton(
-                                  key: const Key('confirm-unlock'),
-                                  onPressed: () => Navigator.pop(context, true),
-                                  child: Text(
-                                    context.sharedL10n.rel_ops_cap_unlock,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                          final secret = password.text;
-                          password.dispose();
-                          if (confirmed == true) {
-                            if (source.unlocked) {
-                              await widget.admin.lockVaultSource(source.name);
-                            } else {
-                              await widget.admin.unlockVaultSource(
-                                source.name,
-                                secret,
-                              );
-                            }
-                            await _load();
-                          }
-                        },
+                        key: Key(
+                          source.unlocked
+                              ? 'vault-lock-${source.name}'
+                              : 'vault-unlock-${source.name}',
+                        ),
+                        onPressed: _busy
+                            ? null
+                            : () => source.unlocked
+                                  ? _lock(source)
+                                  : _unlock(source),
                         child: Text(
                           source.unlocked
                               ? context.sharedL10n.rel_ops_cap_lock
@@ -1367,25 +1386,65 @@ class _BrowserVaultScreenState extends State<BrowserVaultScreen> {
           ],
           TextButton(
             key: const Key('vault-save'),
-            onPressed: () async {
-              try {
-                await widget.admin.addVaultItem(_draft());
-                _clearSecrets();
-                await _load();
-              } on VaultFormException catch (error) {
-                if (mounted) {
-                  setState(() => _error = _capabilityError(context, error));
-                }
-              } catch (error) {
-                if (mounted) {
-                  setState(() => _error = _capabilityError(context, error));
-                }
-              }
-            },
+            onPressed: _busy
+                ? null
+                : () => _run(() async {
+                    await widget.admin.addVaultItem(_draft());
+                    _clearSecrets();
+                    return true;
+                  }),
             child: Text(context.sharedL10n.save),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks for a vault source's master password. The dialog owns its
+/// controller, so the field is never rebuilt against a disposed controller
+/// while the route animates out. Pops the typed password, or null on cancel.
+class _VaultUnlockDialog extends StatefulWidget {
+  const _VaultUnlockDialog({required this.label});
+
+  final String label;
+
+  @override
+  State<_VaultUnlockDialog> createState() => _VaultUnlockDialogState();
+}
+
+class _VaultUnlockDialogState extends State<_VaultUnlockDialog> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.sharedL10n.rel_ops_cap_unlock_source(widget.label)),
+      content: TextField(
+        key: const Key('vault-master'),
+        controller: _password,
+        obscureText: true,
+        decoration: InputDecoration(
+          hintText: context.sharedL10n.rel_ops_cap_master_password,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.sharedL10n.cancel),
+        ),
+        TextButton(
+          key: const Key('confirm-unlock'),
+          onPressed: () => Navigator.pop(context, _password.text),
+          child: Text(context.sharedL10n.rel_ops_cap_unlock),
+        ),
+      ],
     );
   }
 }

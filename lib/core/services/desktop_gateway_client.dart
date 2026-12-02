@@ -1842,8 +1842,12 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
   /// names or providers from the OpenAI-compatible API.
   Future<Map<String, dynamic>> getModelInfo() => _dashboard.getModelInfo();
 
-  Future<Map<String, dynamic>> getModelOptions() =>
-      _dashboard.getModelOptions();
+  Future<Map<String, dynamic>> getModelOptions({bool explicitOnly = false}) =>
+      _dashboard.getModelOptions(explicitOnly: explicitOnly);
+
+  /// See [DashboardClient.confirmsExplicitModelOptions].
+  Future<bool> confirmsExplicitModelOptions() =>
+      _dashboard.confirmsExplicitModelOptions();
 
   Future<Map<String, dynamic>> getPortal() => _dashboard.getPortal();
   Future<Map<String, dynamic>> getAnalytics({int days = 30}) =>
@@ -1913,7 +1917,9 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
     unawaited(_gatewayEvents.close());
     unawaited(_socketReady.close());
     SystemSleepGate.instance.removeListener(_onSystemSleep);
-    workspace.close();
+    // Retained host shells are closed through the dashboard; keep it open
+    // until those close requests settle.
+    final releasing = workspace.close();
     slashRefusals.reset();
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -1953,7 +1959,11 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
       final closing = turnCoordinatorRegistry.closeAll();
       unawaited(closing.then<void>((_) {}, onError: (_, _) {}));
     }
-    _dashboard.close();
+    if (releasing == null) {
+      _dashboard.close();
+    } else {
+      unawaited(releasing.whenComplete(_dashboard.close));
+    }
   }
 }
 

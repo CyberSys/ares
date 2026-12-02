@@ -403,7 +403,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDF-Vorschauen sind unter Android verfügbar. Diese Datei kann weiterhin gespeichert oder geteilt werden.';
+      'PDF-Vorschauen sind auf dieser Plattform nicht verfügbar. Diese Datei kann weiterhin gespeichert oder geteilt werden.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11716,6 +11716,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mehrere Chats in Tabs oder nebeneinander öffnen.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle =>
+      'Ein Terminal öffnen und hermes ausführen';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'Erfordert eine HTTPS- oder lokale Gateway-Verbindung. Ein Netzwerk-Gateway über einfaches HTTP kann kein Host-Terminal öffnen.';
+
+  @override
   String get release_chat_unknown_model => 'unbekannt';
 
   @override
@@ -14317,6 +14328,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle +, um ein Terminal zu öffnen. Es wird keine Shell automatisch gestartet.';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return 'Starte eine Shell auf $host im Standardordner des Gateways und führe dann $command aus. Dies ist keine Geräte-Shell.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI wurde nicht gestartet. Wähle +, um ein Terminal zu öffnen.';
+
+  @override
   String get rel_ops_term_reason_stale => 'veraltet';
 
   @override
@@ -15747,4 +15767,199 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_danger => 'Gefahrenbereich';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '$name sperren?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => 'Update abgelehnt';
+
+  @override
+  String get git_review_discard_listed_title =>
+      'Aufgelistete Änderungen verwerfen?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      'Nur die hier aufgelisteten Dateien werden verworfen: Versionierte Dateien kehren zu HEAD zurück und aufgelistete unversionierte Dateien werden entfernt. Dateien, die nach dem Laden dieser Liste erscheinen, bleiben erhalten.';
+
+  @override
+  String get git_review_scope_changed =>
+      'Die geänderten Dateien stimmen nicht mehr mit der geprüften Liste überein. Die Liste wurde aktualisiert; prüfe sie und versuche es erneut.';
+
+  @override
+  String get git_review_scope_folder =>
+      'Diese Liste enthält einen ganzen unversionierten Ordner, dessen Dateien nicht einzeln aufgeführt sind. Stage oder verwirf diesen Ordner zuerst einzeln.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      'Einige geänderte Dateien konnten nicht angezeigt werden, daher sind Aktionen für die ganze Liste nicht verfügbar. Bearbeite die Dateien einzeln.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      'Die Verbindung brach ab, während ein eingereihter Prompt gesendet wurde. Ares prüft, ob Hermes ihn erhalten hat, und sendet ihn erst wieder, wenn das feststeht.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      'Es wird geprüft, ob dieser Prompt angekommen ist';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      'Dieser Prompt ist möglicherweise schon bei Hermes angekommen. Erneutes Senden könnte ihn zweimal ausführen.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => 'Erneut senden';
+
+  @override
+  String get model_picker_settings_title => 'Modellauswahl';
+
+  @override
+  String get model_picker_settings_subtitle =>
+      'Wähle, welche Anbieter und Modelle die Modellauswahl anzeigt';
+
+  @override
+  String get model_picker_automatic => 'Automatisch';
+
+  @override
+  String get model_picker_show => 'Anzeigen';
+
+  @override
+  String get model_picker_hide => 'Ausblenden';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      'Automatisch zeigt die Anbieter, die dieses Gateway für dieses Profil als eingerichtet meldet.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      'Dieser Server bestätigt nicht, welche Anbieter du eingerichtet hast. Automatisch zeigt daher nur eigene, lokale und aktuelle Anbieter. Wähle „Anzeigen“ für jeden anderen Anbieter, den du nutzt.';
+
+  @override
+  String get model_picker_pinned_note =>
+      'Das Modell, das ein Chat gerade nutzt, bleibt immer in seiner Auswahl.';
+
+  @override
+  String get model_picker_hint_configured => 'Eingerichtet';
+
+  @override
+  String get model_picker_hint_custom => 'Eigener Endpunkt';
+
+  @override
+  String get model_picker_hint_current => 'Aktueller Anbieter';
+
+  @override
+  String get model_picker_hint_local => 'Lokale Modelle';
+
+  @override
+  String get model_picker_hint_routing => 'Routing-Modus';
+
+  @override
+  String get model_picker_hint_unconfirmed =>
+      'Zugangsdaten gefunden, Einrichtung nicht bestätigt';
+
+  @override
+  String get model_picker_hint_not_signed_in => 'Nicht angemeldet';
+
+  @override
+  String model_picker_model_count(int count) {
+    return 'Modelle: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => 'Automatisch: angezeigt';
+
+  @override
+  String get model_picker_auto_hidden => 'Automatisch: ausgeblendet';
+
+  @override
+  String get model_picker_choose_models => 'Modelle auswählen';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return 'Ausgeblendet: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      'Dieser Anbieter ist ausgeblendet, daher erscheint keines seiner Modelle in der Auswahl.';
+
+  @override
+  String get model_picker_missing_title =>
+      'Von diesem Gateway nicht mehr gemeldet';
+
+  @override
+  String get model_picker_forget => 'Vergessen';
+
+  @override
+  String get model_picker_reset => 'Alles auf Automatisch zurücksetzen';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return 'Anbieter konnten nicht geladen werden: $error';
+  }
+
+  @override
+  String get model_picker_save_failed =>
+      'Einstellungen der Modellauswahl konnten nicht gespeichert werden.';
+
+  @override
+  String get model_picker_no_providers =>
+      'Dieses Gateway hat keine Anbieter gemeldet.';
+
+  @override
+  String get model_picker_all_hidden =>
+      'Alle Modelle sind durch deine Einstellungen der Modellauswahl ausgeblendet.';
+
+  @override
+  String get notification_connection_missing =>
+      'Diese Benachrichtigung gehört zu einer Verbindung, die auf diesem Gerät nicht mehr gespeichert ist.';
+
+  @override
+  String get whats_new_title => 'Neu in Ares';
+
+  @override
+  String get whats_new_dismiss => 'Verstanden';
+
+  @override
+  String get whats_new_501_sidebar =>
+      'Die Zurück-Geste vom linken Rand öffnet jetzt die Seitenleiste und lässt sie geöffnet.';
+
+  @override
+  String get whats_new_501_popup =>
+      'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
+
+  @override
+  String get whats_new_502_drafts =>
+      'Nicht gesendeter Text bleibt als Entwurf erhalten: Wechsle zu einem anderen Chat und zurück oder verlasse einen neuen Chat, und dein Text ist noch da.';
+
+  @override
+  String get whats_new_500_workspace =>
+      'Paralleler Arbeitsbereich mit Tabs und Chats nebeneinander.';
+
+  @override
+  String get whats_new_500_terminals => 'Terminals und die Hermes-CLI.';
+
+  @override
+  String get whats_new_500_fleet =>
+      'Gateway-Flotte, Remote-Profile, Bots und Kanban.';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live-Sprache.';
+
+  @override
+  String get whats_new_500_history =>
+      'Sitzungsverlauf, Zurückspulen und Export sowie Nachrichtensuche.';
+
+  @override
+  String get whats_new_500_models =>
+      'Einstellungen der Modellauswahl zum Ein- und Ausblenden von Anbietern und Modellen.';
+
+  @override
+  String get whats_new_500_fixes =>
+      'Tippen auf eine Benachrichtigung öffnet den richtigen Chat, und eingereihte Prompts laufen nicht mehr doppelt.';
+
+  @override
+  String get whats_new_500_languages =>
+      'Arabisch und traditionelles Chinesisch.';
 }

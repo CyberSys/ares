@@ -80,6 +80,11 @@ set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
+# Icon for the per-user AppUserModelId the runner registers for toasts.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../assets/icon/icon.png"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}" RENAME "ares_notification.png"
+  COMPONENT Runtime)
+
 add_executable(ares-pty ../native/terminal/pty_windows.cc)
 add_dependencies(${BINARY_NAME} ares-pty)
 install(TARGETS ares-pty RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)

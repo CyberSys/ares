@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/parked_automotive.dart';
 import '../../core/models/connection.dart';
+import '../../core/screens/model_picker_settings_screen.dart';
 import '../../core/screens/settings_screen.dart';
 import '../../core/settings/settings_browser.dart';
 import '../../core/services/background_work_prefs.dart';
@@ -452,6 +453,36 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                     ),
                   ),
                 ],
+              ),
+            ),
+            SettingsItem(
+              id: 'ng.models.picker',
+              category: SettingsCategory.connections,
+              scope: SettingsScope.nextgen,
+              title: (l) => l.model_picker_settings_title,
+              terms: (l) => l.model_picker_settings_subtitle,
+              builder: (_) => NgCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                child: NgRow(
+                  key: const ValueKey('ng-settings-model-picker'),
+                  icon: Icons.visibility_outlined,
+                  title: ngL.model_picker_settings_title,
+                  subtitle: ngL.model_picker_settings_subtitle,
+                  // Discovery starts only when the page opens, never here.
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ModelPickerSettingsScreen(
+                        connection: conn,
+                        preferences: scope.prefs,
+                        dashboardClient: scope.gateway.dashboard,
+                        nextGen: true,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
             SettingsItem(

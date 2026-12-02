@@ -391,7 +391,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get attachment_pdf_unavailable =>
-      'PDF 미리 보기는 Android에서 사용할 수 있습니다. 이 파일은 저장하거나 공유할 수 있습니다.';
+      '이 플랫폼에서는 PDF 미리 보기를 사용할 수 없습니다. 이 파일은 저장하거나 공유할 수 있습니다.';
 
   @override
   String attachment_pdf_page(int page, int total) {
@@ -11296,6 +11296,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '여러 채팅을 탭이나 나란히 배치하여 엽니다.';
 
   @override
+  String get ng_release_more_cli => 'Hermes CLI';
+
+  @override
+  String get ng_release_more_cli_subtitle => '터미널을 열고 hermes를 실행합니다';
+
+  @override
+  String get ng_release_more_cli_insecure =>
+      'HTTPS 또는 같은 기기의 게이트웨이 연결이 필요합니다. 일반 HTTP 네트워크 게이트웨이에서는 호스트 터미널을 열 수 없습니다.';
+
+  @override
   String get release_chat_unknown_model => '알 수 없음';
 
   @override
@@ -13768,6 +13778,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rel_ops_term_empty => '+를 선택하여 터미널을 여세요. 셸은 자동으로 시작되지 않습니다.';
 
   @override
+  String rel_ops_term_open_cli_body(String host, String command) {
+    return '$host에서 게이트웨이의 기본 폴더에 셸을 시작한 다음 $command을(를) 실행합니다. 기기 셸이 아닙니다.';
+  }
+
+  @override
+  String get rel_ops_term_cli_empty =>
+      'Hermes CLI가 시작되지 않았습니다. +를 선택하여 터미널을 여세요.';
+
+  @override
   String get rel_ops_term_reason_stale => '오래된 상태';
 
   @override
@@ -15116,4 +15135,185 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settings_danger => '위험 구역';
+
+  @override
+  String browser_vault_lock_source(String name) {
+    return '$name을(를) 잠글까요?';
+  }
+
+  @override
+  String get release_core_fleet_update_state_refused => '업데이트가 거부됨';
+
+  @override
+  String get git_review_discard_listed_title => '목록의 변경 사항을 삭제할까요?';
+
+  @override
+  String get git_review_discard_listed_body =>
+      '여기에 나열된 파일만 삭제됩니다. 추적 중인 파일은 HEAD로 되돌아가고 목록의 추적되지 않은 파일은 제거됩니다. 이 목록을 불러온 뒤 생긴 파일은 유지됩니다.';
+
+  @override
+  String get git_review_scope_changed =>
+      '변경된 파일이 검토한 목록과 더 이상 일치하지 않습니다. 목록을 새로 고쳤습니다. 검토한 뒤 다시 시도하세요.';
+
+  @override
+  String get git_review_scope_folder =>
+      '이 목록에는 파일이 하나씩 나열되지 않는 추적되지 않은 폴더 전체가 포함되어 있습니다. 먼저 해당 폴더만 따로 스테이징하거나 삭제하세요.';
+
+  @override
+  String get git_review_scope_incomplete =>
+      '일부 변경된 파일을 표시할 수 없어 전체 목록에 대한 작업을 사용할 수 없습니다. 파일을 하나씩 처리하세요.';
+
+  @override
+  String get release_chat_queued_prompt_delivery_uncertain =>
+      '대기 중인 프롬프트를 보내는 동안 연결이 끊어졌습니다. Ares가 Hermes의 수신 여부를 확인하고 있으며, 확인될 때까지 다시 보내지 않습니다.';
+
+  @override
+  String get release_core_client_held_queue_bar_delivery_uncertain =>
+      '이 프롬프트가 수신되었는지 확인하는 중';
+
+  @override
+  String get release_chat_queued_prompt_resend_uncertain =>
+      '이 프롬프트는 이미 Hermes에 도달했을 수 있습니다. 다시 보내면 두 번 실행될 수 있습니다.';
+
+  @override
+  String get release_chat_queued_prompt_send_again => '다시 보내기';
+
+  @override
+  String get model_picker_settings_title => '모델 선택기';
+
+  @override
+  String get model_picker_settings_subtitle => '모델 선택기에 표시할 공급자와 모델을 선택합니다';
+
+  @override
+  String get model_picker_automatic => '자동';
+
+  @override
+  String get model_picker_show => '표시';
+
+  @override
+  String get model_picker_hide => '숨기기';
+
+  @override
+  String get model_picker_explain_confirmed =>
+      '자동은 이 게이트웨이가 이 프로필에 구성되었다고 보고한 공급자를 표시합니다.';
+
+  @override
+  String get model_picker_explain_unconfirmed =>
+      '이 서버는 어떤 공급자를 구성했는지 확인해 주지 않으므로 자동은 사용자 지정, 로컬 및 현재 공급자만 표시합니다. 사용하는 다른 공급자는 표시를 선택하세요.';
+
+  @override
+  String get model_picker_pinned_note => '채팅에서 사용 중인 모델은 항상 선택기에 남아 있습니다.';
+
+  @override
+  String get model_picker_hint_configured => '구성됨';
+
+  @override
+  String get model_picker_hint_custom => '사용자 지정 엔드포인트';
+
+  @override
+  String get model_picker_hint_current => '현재 공급자';
+
+  @override
+  String get model_picker_hint_local => '로컬 모델';
+
+  @override
+  String get model_picker_hint_routing => '라우팅 모드';
+
+  @override
+  String get model_picker_hint_unconfirmed => '자격 증명 발견, 구성 여부 확인 안 됨';
+
+  @override
+  String get model_picker_hint_not_signed_in => '로그인 안 됨';
+
+  @override
+  String model_picker_model_count(int count) {
+    return '모델: $count';
+  }
+
+  @override
+  String get model_picker_auto_shown => '자동: 표시됨';
+
+  @override
+  String get model_picker_auto_hidden => '자동: 숨김';
+
+  @override
+  String get model_picker_choose_models => '모델 선택';
+
+  @override
+  String model_picker_hidden_count(int count) {
+    return '숨김: $count';
+  }
+
+  @override
+  String get model_picker_provider_hidden_note =>
+      '이 공급자는 숨겨져 있어 모델이 선택기에 나타나지 않습니다.';
+
+  @override
+  String get model_picker_missing_title => '이 게이트웨이에서 더 이상 보고되지 않음';
+
+  @override
+  String get model_picker_forget => '삭제';
+
+  @override
+  String get model_picker_reset => '모두 자동으로 재설정';
+
+  @override
+  String model_picker_load_failed(Object error) {
+    return '공급자를 불러올 수 없습니다: $error';
+  }
+
+  @override
+  String get model_picker_save_failed => '모델 선택기 설정을 저장할 수 없습니다.';
+
+  @override
+  String get model_picker_no_providers => '이 게이트웨이가 보고한 공급자가 없습니다.';
+
+  @override
+  String get model_picker_all_hidden => '모델 선택기 설정으로 모든 모델이 숨겨져 있습니다.';
+
+  @override
+  String get notification_connection_missing =>
+      '이 알림은 이 기기에 더 이상 저장되어 있지 않은 연결에 속해 있습니다.';
+
+  @override
+  String get whats_new_title => 'Ares의 새로운 기능';
+
+  @override
+  String get whats_new_dismiss => '확인';
+
+  @override
+  String get whats_new_501_sidebar =>
+      '왼쪽 가장자리에서 뒤로 스와이프하면 이제 사이드바가 열리고 열린 상태로 유지됩니다.';
+
+  @override
+  String get whats_new_501_popup => '이제 업데이트할 때마다 변경된 내용을 보여 줍니다.';
+
+  @override
+  String get whats_new_502_drafts =>
+      '보내지 않은 텍스트는 초안으로 보관됩니다. 다른 채팅으로 갔다가 돌아오거나 새 채팅을 벗어나도 입력한 내용이 그대로 남아 있습니다.';
+
+  @override
+  String get whats_new_500_workspace => '탭과 나란히 보는 채팅을 지원하는 병렬 작업 공간.';
+
+  @override
+  String get whats_new_500_terminals => '터미널과 Hermes CLI.';
+
+  @override
+  String get whats_new_500_fleet => '게이트웨이 플릿, 원격 프로필, 봇, 칸반.';
+
+  @override
+  String get whats_new_500_voice => 'GPT-Live 음성.';
+
+  @override
+  String get whats_new_500_history => '세션 기록, 되감기, 내보내기, 메시지 검색.';
+
+  @override
+  String get whats_new_500_models => '제공자와 모델을 표시하거나 숨기는 모델 선택기 설정.';
+
+  @override
+  String get whats_new_500_fixes =>
+      '알림을 탭하면 올바른 채팅이 열리고, 대기 중인 프롬프트가 더 이상 두 번 실행되지 않습니다.';
+
+  @override
+  String get whats_new_500_languages => '아랍어와 중국어 번체.';
 }

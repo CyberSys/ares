@@ -6,8 +6,15 @@ typedef ProcessChange = ({String id, String? chunk});
 typedef ProcessSnapshot = ({String id, String tail, String status});
 
 extension WorkspaceTerminals on WorkspaceTarget {
-  GatewayTerminal terminal({required void Function() checkPane}) =>
-      GatewayTerminal._(this, checkPane);
+  /// A chat's terminal opens in that chat's verified working directory.
+  /// [hostDefault] is only for a session-less route (the Hermes CLI page):
+  /// the shell opens in the gateway's default folder instead. A session
+  /// route never takes that path, and a session-less route never takes the
+  /// chat path.
+  GatewayTerminal terminal({
+    required void Function() checkPane,
+    bool hostDefault = false,
+  }) => GatewayTerminal._(this, checkPane, hostDefault);
 
   Future<List<ProcessSnapshot>> processSnapshot() async {
     final r = await read(WorkspaceRead.processes) as Map;
@@ -43,14 +50,39 @@ extension WorkspaceTerminals on WorkspaceTarget {
 /// The server owns the shell. Only a confirmed creation may acquire an ID;
 /// no recovery path omits `attach` or silently changes the chat's host/cwd.
 class GatewayTerminal {
-  GatewayTerminal._(this._target, this._checkPane);
+  GatewayTerminal._(this._target, this._checkPane, this._hostDefault);
   final void Function() _checkPane;
+  final bool _hostDefault;
   WorkspaceTarget _target;
   WorkspacePane? _replacement;
   WebSocket? _socket;
   String? _id;
   bool _attempted = false;
   bool get retained => _id != null;
+
+  set _retainedId(String? id) {
+    _id = id;
+    // Until the server confirms the close, the owner closes this shell when
+    // it is torn down (gateway switch or sign-out) before the page is.
+    if (id == null) {
+      _target._owner._shellReleases.remove(_releaseOnOwnerClose);
+    } else {
+      _target._owner._shellReleases.add(_releaseOnOwnerClose);
+    }
+  }
+
+  /// The route check for this terminal's kind. Chat terminals re-read their
+  /// stored row; the session-less CLI terminal has no row to read.
+  Future<void> _verifyRoute() {
+    if (_hostDefault) {
+      if (_target.route.storedSessionId != null) {
+        _fail(WorkspaceFailure.mismatch);
+      }
+      return Future.sync(_target.checkCurrent);
+    }
+    return _target.verifySession();
+  }
+
   bool _up = false;
   bool replayTrimmed = false;
   int _epoch = 0;
@@ -87,18 +119,21 @@ class GatewayTerminal {
     _attempted = true;
     if (resume) await _bindAgain();
     await _guard(check, () async {
-      await _target.verifySession();
-      if (_target.canonicalCwd == null) _fail(WorkspaceFailure.unbound);
+      await _verifyRoute();
+      // Only the session-less CLI terminal may let the gateway pick a folder;
+      // a chat terminal without a verified cwd fails closed.
+      final cwd = _hostDefault ? null : _target.canonicalCwd;
+      if (!_hostDefault && cwd == null) _fail(WorkspaceFailure.unbound);
       if (_target._binding?.backend != null &&
           _target._binding!.backend != 'local') {
         _fail(WorkspaceFailure.unbound);
       }
       final backend = await _target.read(WorkspaceRead.terminalBackends) as Map;
       if (backend['active'] != 'local') _fail(WorkspaceFailure.unbound);
-      await _target.verifySession();
+      await _verifyRoute();
       final socket = await _target._owner._dashboard.openHostTerminal(
         profile: _target.effectiveProfile,
-        cwd: _target.canonicalCwd,
+        cwd: cwd,
         attach: _id,
         check: check,
       );
@@ -128,12 +163,12 @@ class GatewayTerminal {
                     !validHostTerminalId(m['terminalId'] as String) ||
                     m['reconnected'] != resume ||
                     (resume && m['terminalId'] != _id) ||
-                    m['cwd'] != _target.canonicalCwd ||
+                    (!_hostDefault && m['cwd'] != cwd) ||
                     m['shell'] is! String ||
                     (m['shell'] as String).isEmpty) {
                   _fail(WorkspaceFailure.mismatch);
                 }
-                _id = m['terminalId'] as String;
+                _retainedId = m['terminalId'] as String;
                 replayTrimmed = resume && m['truncated'] == true;
                 if (resume) reset(m['truncated'] == true);
                 _up = true;
@@ -160,7 +195,7 @@ class GatewayTerminal {
             if (attempt != _epoch) return;
             _up = false;
             _socket = null;
-            if (socket.closeCode == 4410) _id = null;
+            if (socket.closeCode == 4410) _retainedId = null;
             disconnected(socket.closeCode);
           },
         );
@@ -198,7 +233,17 @@ class GatewayTerminal {
     if (s != null) unawaited(s.close());
   }
 
-  Future<void> closeShell({bool requirePane = true}) async {
+  Future<void> closeShell({bool requirePane = true}) {
+    final closing = _closeShell(requirePane: requirePane);
+    _closing = closing;
+    return closing;
+  }
+
+  /// The page's own close, while it runs. Owner teardown waits for it rather
+  /// than sending a second close for the same shell.
+  Future<void>? _closing;
+
+  Future<void> _closeShell({required bool requirePane}) async {
     detach();
     final id = _id;
     if (id == null) return;
@@ -209,38 +254,56 @@ class GatewayTerminal {
     }
 
     await _guard(check, () async {
-      await _target.verifySession();
-      final s = await _target._owner._dashboard.openHostTerminal(
-        profile: _target.effectiveProfile,
-        attach: id,
-        close: true,
-        check: check,
-      );
-      try {
-        final frames = StreamIterator(s.timeout(const Duration(seconds: 10)));
-        try {
-          if (!await frames.moveNext()) _fail(WorkspaceFailure.unavailable);
-          final raw = frames.current;
-          if (raw is! String || !raw.startsWith(_terminalMeta)) {
-            _fail(WorkspaceFailure.invalid);
-          }
-          final m = jsonDecode(raw.substring(_terminalMeta.length));
-          if (m is! Map ||
-              m['terminalId'] != id ||
-              m['closed'] != true ||
-              await frames.moveNext() ||
-              s.closeCode != 1000) {
-            _fail(WorkspaceFailure.mismatch);
-          }
-        } finally {
-          await frames.cancel();
-        }
-        check();
-        _id = null;
-      } finally {
-        unawaited(s.close());
-      }
+      await _verifyRoute();
+      await _requestClose(id, check);
+      check();
+      if (_id == id) _retainedId = null;
     });
+  }
+
+  /// Owner teardown: the owner is closing, so no pane can bind. Close this
+  /// exact shell through the dashboard that opened it, then forget its ID.
+  Future<void> _releaseOnOwnerClose() async {
+    detach();
+    final pending = _closing;
+    if (pending != null) {
+      await pending.then<void>((_) {}, onError: (Object _) {});
+    }
+    final id = _id;
+    if (id == null) return;
+    await _requestClose(id, () {});
+    if (_id == id) _id = null;
+  }
+
+  Future<void> _requestClose(String id, void Function() check) async {
+    final s = await _target._owner._dashboard.openHostTerminal(
+      profile: _target.effectiveProfile,
+      attach: id,
+      close: true,
+      check: check,
+    );
+    try {
+      final frames = StreamIterator(s.timeout(const Duration(seconds: 10)));
+      try {
+        if (!await frames.moveNext()) _fail(WorkspaceFailure.unavailable);
+        final raw = frames.current;
+        if (raw is! String || !raw.startsWith(_terminalMeta)) {
+          _fail(WorkspaceFailure.invalid);
+        }
+        final m = jsonDecode(raw.substring(_terminalMeta.length));
+        if (m is! Map ||
+            m['terminalId'] != id ||
+            m['closed'] != true ||
+            await frames.moveNext() ||
+            s.closeCode != 1000) {
+          _fail(WorkspaceFailure.mismatch);
+        }
+      } finally {
+        await frames.cancel();
+      }
+    } finally {
+      unawaited(s.close());
+    }
   }
 
   void dispose() {

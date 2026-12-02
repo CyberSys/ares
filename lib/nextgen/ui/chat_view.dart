@@ -87,6 +87,7 @@ import '../../core/widgets/gateway_wake_controls.dart';
 import '../../core/widgets/voice_live_controls.dart';
 import '../../core/services/attachment_controller.dart' show attachmentMimeType;
 import '../../core/services/attachment_draft_service.dart';
+import '../../core/services/composer_draft_store.dart';
 import '../../core/widgets/client_held_queue_bar.dart';
 import '../../core/widgets/prepared_image_recovery.dart';
 import '../../core/services/prepared_image_store.dart';
@@ -307,8 +308,11 @@ class _NgChatViewState extends State<NgChatView>
         !chat.draftOwnerCurrent ||
         text == null ||
         revision != writer.revision ||
-        _input.text.isNotEmpty ||
-        text.isEmpty) {
+        _input.text.isNotEmpty) {
+      return;
+    }
+    if (text.isEmpty) {
+      await _continueNewChatDraft(writer, revision);
       return;
     }
     _hydrating = true;
@@ -320,6 +324,40 @@ class _NgChatViewState extends State<NgChatView>
     } finally {
       _hydrating = false;
     }
+  }
+
+  /// A new chat continues what was typed into the last never-sent chat, so
+  /// leaving a new chat for another one and coming back loses nothing.
+  Future<void> _continueNewChatDraft(
+    ComposerDraftWriter writer,
+    (int, int) revision,
+  ) async {
+    if (!chat.isNew || chat.items.isNotEmpty) return;
+    final handle = writer.draftHandle..newChat = true;
+    final carried = await ComposerDraftStore.newChatDraftFor(handle);
+    if (carried == null ||
+        !mounted ||
+        !writer.isCurrent ||
+        !chat.draftOwnerCurrent ||
+        !chat.isNew ||
+        _listening ||
+        _preparing ||
+        _drafts.isNotEmpty ||
+        revision != writer.revision ||
+        _input.text.isNotEmpty) {
+      return;
+    }
+    // Set as an edit, not a restore: the text is now this chat's own draft.
+    _input.value = TextEditingValue(
+      text: carried.text,
+      selection: TextSelection.collapsed(offset: carried.text.length),
+    );
+    await writer.flush();
+    await ComposerDraftStore.dropNewChatDraft(
+      handle,
+      source: carried.source,
+      text: carried.text,
+    );
   }
 
   void _onDraftEdit() {
@@ -334,6 +372,7 @@ class _NgChatViewState extends State<NgChatView>
     if (text == _lastText) return;
     _lastText = text;
     if (_hydrating || !chat.draftOwnerCurrent) return;
+    _draftWriter.draftHandle.newChat = chat.isNew && chat.items.isEmpty;
     _draftWriter.edit(text);
     _checkpoint?.cancel();
     _checkpoint = Timer(

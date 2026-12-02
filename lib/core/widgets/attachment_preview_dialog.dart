@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform, ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 
@@ -337,7 +336,7 @@ class AttachmentPreviewDialog extends StatelessWidget {
       );
     }
     if (extension == 'pdf') {
-      if (defaultTargetPlatform != TargetPlatform.android || kIsWeb) {
+      if (!attachmentPdfPreviewSupported()) {
         return _AttachmentInfo(
           message: context.l10n.attachment_pdf_unavailable,
         );

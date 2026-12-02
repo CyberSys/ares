@@ -16,6 +16,7 @@ import '../services/local_chat_pin_store.dart';
 import '../services/session_archive_ledger.dart';
 import '../services/session_search_client.dart';
 import '../services/session_search_preferences.dart';
+import '../services/model_picker_visibility.dart';
 import '../services/ws_client.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/session_name_dialog.dart';
@@ -354,7 +355,22 @@ class _SessionListScreenState extends State<SessionListScreen> {
     setState(() => _loadingAiModels = true);
     try {
       final options = await _client.getModelOptions();
-      final choices = AiSearchModel.configuredFromOptions(options);
+      // The user's Model picker settings hide providers and models here as
+      // in the chat pickers; the model already in use always stays.
+      final visibility = await ModelPickerVisibilityStore.load(
+        widget.connection,
+      );
+      final current = _aiSearchModel;
+      final choices = AiSearchModel.configuredFromOptions(options)
+          .where(
+            (choice) =>
+                (choice.provider == current?.provider &&
+                    choice.model == current?.model) ||
+                (visibility.providerChoice(choice.provider) !=
+                        ProviderVisibility.hide &&
+                    !visibility.isModelHidden(choice.provider, choice.model)),
+          )
+          .toList(growable: false);
       if (choices.isEmpty) {
         throw UiMessageException(releaseStrings.release_core_search_no_models);
       }

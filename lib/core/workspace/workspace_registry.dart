@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../models/connection.dart';
 import '../models/session.dart';
+import '../services/remote_workspace.dart' as remote;
 import '../render/contributions_page.dart';
 import '../render/render_scope.dart';
 import 'terminal_chat_link.dart';
@@ -23,12 +24,25 @@ class WorkspaceTarget {
     this.nextGen,
     this.current, [
     this.chatLink,
+    this.cli,
   ]);
   final SavedConnection connection;
   final Session? session;
   final bool nextGen;
   final bool Function() current;
   final TerminalChatLink? chatLink;
+
+  /// Only the More → Hermes CLI page sets this, with no session or chat.
+  final HostCliLaunch? cli;
+}
+
+/// The Hermes CLI page's one session-less gateway shell. After the usual
+/// host confirmation it opens in the gateway's default folder and [command]
+/// is typed into that shell only.
+class HostCliLaunch {
+  const HostCliLaunch(this.owner, {this.command = 'hermes'});
+  final remote.RemoteWorkspaceOwner owner;
+  final String command;
 }
 
 typedef WorkspaceAvailability = String? Function(WorkspaceTarget);
