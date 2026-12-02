@@ -15289,6 +15289,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get whats_new_501_popup => '이제 업데이트할 때마다 변경된 내용을 보여 줍니다.';
 
   @override
+  String get whats_new_503_dictation =>
+      '음성 입력이 끝나도 텍스트는 초안에 남습니다. 계속을 선택해 더 입력한 뒤 준비되면 보내세요. 음성 인식 서비스는 잠깐 말을 멈춰도 종료될 수 있습니다.';
+
+  @override
   String get whats_new_502_drafts =>
       '보내지 않은 텍스트는 초안으로 보관됩니다. 다른 채팅으로 갔다가 돌아오거나 새 채팅을 벗어나도 입력한 내용이 그대로 남아 있습니다.';
 
@@ -15316,4 +15320,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => '아랍어와 중국어 번체.';
+
+  @override
+  String get dictation_paused_tap_to_continue => '받아쓰기 일시 중지됨 — 탭하여 계속하기';
 }

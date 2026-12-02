@@ -15906,6 +15906,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'После каждого обновления Ares теперь показывает, что изменилось.';
 
   @override
+  String get whats_new_503_dictation =>
+      'Когда диктовка заканчивается, текст остаётся в черновике. Нажмите «Продолжить», чтобы добавить ещё, и отправьте, когда будете готовы. Служба распознавания речи по-прежнему может остановиться после короткой паузы.';
+
+  @override
   String get whats_new_502_drafts =>
       'Неотправленный текст сохраняется как черновик: перейдите в другой чат и вернитесь или покиньте новый чат — набранный текст останется на месте.';
 
@@ -15937,4 +15941,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Арабский и традиционный китайский.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Диктовка на паузе — нажмите, чтобы продолжить';
 }

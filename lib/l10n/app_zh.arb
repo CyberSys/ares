@@ -7337,6 +7337,7 @@
   "whats_new_dismiss": "知道了",
   "whats_new_501_sidebar": "从左边缘滑动返回现在会打开侧边栏并保持打开。",
   "whats_new_501_popup": "每次更新后，Ares 现在会显示更新内容。",
+  "whats_new_503_dictation": "语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。",
   "whats_new_502_drafts": "未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。",
   "whats_new_500_workspace": "并行工作区，支持标签页和并排聊天。",
   "whats_new_500_terminals": "终端和 Hermes CLI。",
@@ -7345,5 +7346,6 @@
   "whats_new_500_history": "会话历史、回退和导出，以及消息搜索。",
   "whats_new_500_models": "模型选择器设置，可显示或隐藏提供商和模型。",
   "whats_new_500_fixes": "点按通知会打开正确的聊天，排队的提示不再重复运行。",
-  "whats_new_500_languages": "阿拉伯语和繁体中文。"
+  "whats_new_500_languages": "阿拉伯语和繁体中文。",
+  "dictation_paused_tap_to_continue": "听写已暂停 — 点按继续"
 }

@@ -157,20 +157,20 @@ Emulator captures of production-signed **4.0.0-rc.7** (version code 30432). Each
 
 ## Current release
 
-**5.0.2** (base build **5002**) is the current release, for Android, iOS, iPadOS, macOS and Windows. 5.0.2 keeps unsent text as a draft, including in a new chat. 5.0.1 added a What's new screen after each update and fixed the left-edge back swipe on Android. The 5.0 line adds the parallel workspace, terminals and the Hermes CLI, the gateway fleet, remote profiles, Bots and Kanban, GPT-Live voice, session history and rewind, Model picker settings and native Windows notifications. Linux is planned for a later release.
+**5.0.3** (base build **5003**) is the current release, for Android, iOS, iPadOS, macOS and Windows. 5.0.3 keeps dictated text when speech recognition ends and offers Continue so you can add more before sending. 5.0.2 keeps unsent text as a draft, including in a new chat. 5.0.1 added a What's new screen after each update and fixed the left-edge back swipe on Android. The 5.0 line adds the parallel workspace, terminals and the Hermes CLI, the gateway fleet, remote profiles, Bots and Kanban, GPT-Live voice, session history and rewind, Model picker settings and native Windows notifications. Linux is planned for a later release.
 
 The stores are the easiest way to install and update. Each GitHub release also carries direct downloads:
 
 | Download | For | Notes |
 | --- | --- | --- |
-| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.2/app-arm64-v8a-release.apk) | Most Android phones and tablets | Version code `50022` |
-| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v5.0.2/app-armeabi-v7a-release.apk) | Older 32-bit Android devices | Version code `50021` |
-| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.2/app-x86_64-release.apk) | x86_64 Android devices and emulators | Version code `50023` |
-| [Windows installer](https://github.com/rusty4444/ares/releases/download/v5.0.2/Ares-5.0.2-windows-x64-setup.exe) | Windows 10 (1809) or 11, x64 | Installs for the current user, no admin rights. Unsigned, so SmartScreen asks before it runs. Same files as the Store build. |
-| [macOS DMG](https://github.com/rusty4444/ares/releases/download/v5.0.2/Ares-5.0.2-macOS.dmg) | macOS 13.0 or later, Apple silicon | Signed with Developer ID and notarised by Apple. |
-| [iOS IPA](https://github.com/rusty4444/ares/releases/download/v5.0.2/Ares-5.0.2-iOS-unsigned.ipa) | iPhone and iPad, iOS 15.0 or later | Unsigned, for sideloading with AltStore or Sideloadly, which sign it with your own Apple ID. Most people should use the App Store. |
+| [ARM64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.3/app-arm64-v8a-release.apk) | Most Android phones and tablets | Version code `50032` |
+| [ARMv7 APK](https://github.com/rusty4444/ares/releases/download/v5.0.3/app-armeabi-v7a-release.apk) | Older 32-bit Android devices | Version code `50031` |
+| [x86_64 APK](https://github.com/rusty4444/ares/releases/download/v5.0.3/app-x86_64-release.apk) | x86_64 Android devices and emulators | Version code `50033` |
+| [Windows installer](https://github.com/rusty4444/ares/releases/download/v5.0.3/Ares-5.0.3-windows-x64-setup.exe) | Windows 10 (1809) or 11, x64 | Installs for the current user, no admin rights. Unsigned, so SmartScreen asks before it runs. Same files as the Store build. |
+| [macOS DMG](https://github.com/rusty4444/ares/releases/download/v5.0.3/Ares-5.0.3-macOS.dmg) | macOS 13.0 or later, Apple silicon | Signed with Developer ID and notarised by Apple. |
+| [iOS IPA](https://github.com/rusty4444/ares/releases/download/v5.0.3/Ares-5.0.3-iOS-unsigned.ipa) | iPhone and iPad, iOS 15.0 or later | Unsigned, for sideloading with AltStore or Sideloadly, which sign it with your own Apple ID. Most people should use the App Store. |
 
-[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v5.0.2) · [5.0.2 release notes](docs/releases/5.0.2.md) · [Full changelog](CHANGELOG.md)
+[Release and checksums](https://github.com/rusty4444/ares/releases/tag/v5.0.3) · [5.0.3 release notes](docs/releases/5.0.3.md) · [Full changelog](CHANGELOG.md)
 
 The Android package `com.hermesagent.hermes_android` and its signing key are unchanged since Hermes Android, so every update installs over the existing app. Do not uninstall or clear app data first.
 
@@ -389,6 +389,15 @@ sanitized implementation and validation record.
 NextGen adapts [Kyllene](https://github.com/Giton22/kyllene) by Giton22 (MIT).
 See [4.0.0 release notes](docs/releases/4.0.0.md).
 
+## What's new in v5.0.3
+
+- **Continue dictation.** When speech recognition ends after you speak, your
+  text stays in the draft. Choose **Continue** to add more, then send when
+  you're ready. Ares asks for a longer pause before stopping, but the speech
+  service may still end sooner. It never restarts or sends automatically.
+
+See [5.0.3 release notes](docs/releases/5.0.3.md).
+
 ## What's new in v5.0.2
 
 - **Typed messages are drafts.** Unsent text stays in its chat when you switch
@@ -406,31 +415,6 @@ See [5.0.2 release notes](docs/releases/5.0.2.md).
   NextGen opened the sidebar and closed it again at once. It now stays open.
 
 See [5.0.1 release notes](docs/releases/5.0.1.md).
-
-## What's new in v5.0.0
-
-- **One release for Android, iOS, iPadOS, macOS and Windows.** The same app
-  and the same features on every platform. Linux is planned for a later
-  release.
-- **Parallel workspace and terminals.** Chats as tabs, two side by side,
-  desktop pop-outs; gateway, verified SSH and desktop local shells. NextGen
-  More → **Hermes CLI** runs `hermes` in the gateway's default folder over a
-  secure connection, after a confirmation.
-- **Run the gateway from Ares.** Gateway fleet with managed SSH, remote
-  profiles and agent transfer, Bots and a native Kanban board, Git review,
-  host operations, schedules, memory graph, capabilities and Browser vault.
-- **Chats.** GPT-Live voice, session history with rewind and redacted export,
-  message search and find in chat, the gateway queue, and PDF previews on
-  iOS, macOS and Windows.
-- **Model picker settings.** Automatic, or Show/Hide per provider and per
-  model, saved per connection and profile, in Classic and NextGen.
-- **Notifications.** Taps open the exact chat on Android and iOS, iOS
-  Approve/Deny work, and Windows toasts post from installed, portable and
-  MSIX copies.
-- **First run** starts in NextGen with the large Ares brand on the setup
-  screens. Arabic and Traditional Chinese join the languages.
-
-See [5.0.0 release notes](docs/releases/5.0.0.md).
 
 ## Features
 
@@ -973,7 +957,7 @@ notarised DMG of the Mac App Store build and an unsigned IPA for sideloading.
 
 Ares runs on Windows 10 (1809 or later) and Windows 11, x64, from the same
 Dart sources as the Android, iOS and macOS apps. The app is `ares.exe`,
-version `5.0.2`, on the [Microsoft Store](https://apps.microsoft.com/detail/9nc2ds1m30dd)
+version `5.0.3`, on the [Microsoft Store](https://apps.microsoft.com/detail/9nc2ds1m30dd)
 as an MSIX, and as an installer on the [releases page](https://github.com/rusty4444/ares/releases).
 
 What is specific to Windows:
@@ -1057,7 +1041,7 @@ Pass them on the command line to both commands:
 --store --identity-name <Package/Identity/Name> `
   --publisher <Package/Identity/Publisher> `
   --publisher-display-name <PublisherDisplayName> `
-  --display-name "<reserved product name>" --version 5.0.2.0
+  --display-name "<reserved product name>" --version 5.0.3.0
 ```
 
 Between `msix:build` and `msix:pack`, edit `Release\AppxManifest.xml`:
@@ -1108,7 +1092,7 @@ cp build/app/outputs/flutter-apk/app-*-release.apk release-apks/
 block in `android/app/build.gradle.kts` derives per-ABI codes as
 `base * 10 + ABI code` (armeabi-v7a = 1, arm64-v8a = 2, x86_64 = 3), so the
 codes stay ordered armeabi-v7a < arm64-v8a < x86_64 as fdroiddata requires.
-For v5.0.2, base `5002` produces codes `50021`/`50022`/`50023`.
+For v5.0.3, base `5003` produces codes `50031`/`50032`/`50033`.
 Before publication, CI verifies all three actual APKs: package, version, ABI,
 effective code, production signer and required licence/source assets. Releases
 include checksums and exact-commit source/relink materials. Release-floor checks

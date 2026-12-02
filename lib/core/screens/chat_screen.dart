@@ -2008,6 +2008,12 @@ class _ChatScreenState extends State<ChatScreen>
     if (_voiceBound && _handsFree.active) {
       _handsFree.revoke(HandsFreeStopReason.composerEdited);
     }
+    if (_voiceBound &&
+        !_voiceComposer.listening &&
+        _voiceComposer.paused &&
+        _textController.text.trim().isEmpty) {
+      _voiceComposer.clearPaused();
+    }
     _composerRevision += 1;
     _normalChat?.invalidateDraftRecovery();
     final text = _textController.text;
@@ -2646,6 +2652,7 @@ class _ChatScreenState extends State<ChatScreen>
       if (_liveEngine == null) _bindLiveVoice();
       final engine = _liveEngine;
       if (mode.liveAvailable && engine != null) {
+        _voiceComposer.clearPaused();
         if (_wake case final wake?) {
           await wake.pauseForVoice();
         }
@@ -3876,6 +3883,7 @@ class _ChatScreenState extends State<ChatScreen>
       _voiceReplyEnabled &&
       !_voiceComposer.listening &&
       !_voiceComposer.starting &&
+      !_voiceComposer.releasing &&
       _textController.text.isEmpty &&
       _attachmentDrafts.isEmpty &&
       !_transcriptLoadBlocksComposer &&
@@ -3947,6 +3955,8 @@ class _ChatScreenState extends State<ChatScreen>
     _handsFree.revoke(reason);
     if (_voiceComposer.listening || _voiceComposer.starting) {
       unawaited(_voiceComposer.cancel());
+    } else if (_voiceComposer.paused) {
+      _voiceComposer.clearPaused();
     }
     _voiceTurn?.finish(HandsFreeTurnStatus.unknown);
     _voiceTurn = null;
@@ -4254,7 +4264,9 @@ class _ChatScreenState extends State<ChatScreen>
     // Wake stays silent while the mic is owned by dictation, so the engine
     // never hears its own playback and a wake word cannot start a second mic.
     if (_wake case final wake?) {
-      if (_voiceComposer.listening || _voiceComposer.starting) {
+      if (_voiceComposer.listening ||
+          _voiceComposer.starting ||
+          _voiceComposer.releasing) {
         unawaited(wake.pauseForVoice());
       } else {
         wake.setPausedForVoice(false);
@@ -6700,6 +6712,7 @@ class _ChatScreenState extends State<ChatScreen>
         _normalChat?.snapshot.steering == true) {
       return;
     }
+    if (!keepComposer) _voiceComposer.clearPaused();
     var text =
         textOverride ??
         handsFreePrompt?.transcript ??
@@ -11543,6 +11556,23 @@ class _ChatScreenState extends State<ChatScreen>
                         controller: _voiceComposer,
                         onStop: () => unawaited(_voiceComposer.stop()),
                         onCancel: () => unawaited(_voiceComposer.cancel()),
+                      )
+                    else if (!isParkedAutomotive &&
+                        _voiceComposer.paused &&
+                        !_streaming &&
+                        _liveEngine?.active != true)
+                      VoiceComposerPausedIndicator(
+                        enabled:
+                            !_transcriptLoadBlocksComposer &&
+                            !_preparingPaste &&
+                            !_startingVoiceInput &&
+                            !_voiceComposer.starting &&
+                            !_voiceComposer.releasing &&
+                            !_streaming &&
+                            !_sending &&
+                            !_pendingReattachResync,
+                        onContinue: _startVoiceInput,
+                        onDismiss: _voiceComposer.clearPaused,
                       ),
                     if (_wake case final wake?)
                       GatewayWakeListeningBanner(
@@ -11751,6 +11781,8 @@ class _ChatScreenState extends State<ChatScreen>
                               !_transcriptLoadBlocksComposer &&
                               !_preparingPaste &&
                               !_startingVoiceInput &&
+                              !_voiceComposer.starting &&
+                              !_voiceComposer.releasing &&
                               !_streaming &&
                               !_sending &&
                               !_pendingReattachResync,
