@@ -46,6 +46,7 @@ const _voiceKeys = [
   'voice_live_thinking',
   'voice_live_muted',
   'ng_auto_read_replies_title',
+  'dictation_paused_tap_to_continue',
 ];
 
 /// Strings the voice services used to build in English only.

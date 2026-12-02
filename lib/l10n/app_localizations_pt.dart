@@ -15947,6 +15947,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Após cada atualização, o Ares mostra-lhe agora o que mudou.';
 
   @override
+  String get whats_new_503_dictation =>
+      'Quando o ditado termina, o texto fica no rascunho. Escolha Continuar para acrescentar mais e envie quando quiser. O serviço de voz pode continuar a parar após uma pausa curta.';
+
+  @override
   String get whats_new_502_drafts =>
       'O texto por enviar fica guardado como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que escreveu continua lá.';
 
@@ -15978,6 +15982,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Árabe e chinês tradicional.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Ditado em pausa — toque para continuar';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -31897,6 +31905,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Após cada atualização, o Ares agora mostra o que mudou.';
 
   @override
+  String get whats_new_503_dictation =>
+      'Quando o ditado termina, o texto fica no rascunho. Escolha Continuar para adicionar mais e envie quando quiser. O serviço de voz ainda pode parar após uma pausa curta.';
+
+  @override
   String get whats_new_502_drafts =>
       'O texto não enviado fica salvo como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que você digitou continua lá.';
 
@@ -31928,4 +31940,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get whats_new_500_languages => 'Árabe e chinês tradicional.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Ditado pausado — toque para continuar';
 }

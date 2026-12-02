@@ -11,6 +11,10 @@ typedef VoiceErrorCallback = void Function(String message);
 typedef VoiceResultCallback =
     void Function({required String transcript, required bool isFinal});
 
+/// Requested silence pause window for manual dictation.
+/// Native speech providers may still end earlier on silence.
+const manualDictationPauseFor = Duration(seconds: 8);
+
 /// Injectable boundary around speech recognition.
 ///
 /// The composer controller depends only on this contract, so widget and unit
@@ -66,7 +70,7 @@ class SpeechToTextVoiceComposerAdapter implements VoiceComposerAdapter {
     await _speechToText.listen(
       listenOptions: SpeechListenOptions(
         listenFor: const Duration(seconds: 60),
-        pauseFor: const Duration(seconds: 3),
+        pauseFor: manualDictationPauseFor,
         partialResults: true,
         cancelOnError: true,
         listenMode: ListenMode.dictation,

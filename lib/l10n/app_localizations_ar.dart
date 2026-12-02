@@ -15704,6 +15704,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعد كل تحديث، يعرض Ares الآن ما الذي تغيّر.';
 
   @override
+  String get whats_new_503_dictation =>
+      'عندما ينتهي الإملاء، يبقى النص في المسودة. اختر «متابعة» لإضافة المزيد، ثم أرسل عندما تكون مستعداً. قد تتوقف خدمة التعرّف على الكلام بعد وقفة قصيرة.';
+
+  @override
   String get whats_new_502_drafts =>
       'يُحفظ النص غير المرسل كمسودة: انتقل إلى محادثة أخرى ثم عُد، أو اترك محادثة جديدة، وستجد ما كتبته كما هو.';
 
@@ -15735,4 +15739,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'العربية والصينية التقليدية.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'توقّف الإملاء مؤقتًا — اضغط للمتابعة';
 }
