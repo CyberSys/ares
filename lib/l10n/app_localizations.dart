@@ -25716,6 +25716,12 @@ abstract class AppLocalizations {
   /// **'After each update, Ares now shows you what changed.'**
   String get whats_new_501_popup;
 
+  /// No description provided for @whats_new_503_dictation.
+  ///
+  /// In en, this message translates to:
+  /// **'When dictation ends, your text stays in the draft. Choose Continue to add more, then send when you\'re ready. Your speech service may still stop after a short pause.'**
+  String get whats_new_503_dictation;
+
   /// No description provided for @whats_new_502_drafts.
   ///
   /// In en, this message translates to:

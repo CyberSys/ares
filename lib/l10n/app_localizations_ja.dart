@@ -15281,6 +15281,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get whats_new_501_popup => 'アップデートのたびに、変更点が表示されるようになりました。';
 
   @override
+  String get whats_new_503_dictation =>
+      '音声入力が終了しても、テキストは下書きに残ります。「続ける」を選んで追加し、準備ができたら送信してください。音声認識サービスは短い間の後に停止する場合があります。';
+
+  @override
   String get whats_new_502_drafts =>
       '送信していないテキストは下書きとして保存されます。別のチャットに移って戻っても、新しいチャットを離れても、入力した内容は残ります。';
 

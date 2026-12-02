@@ -15947,6 +15947,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Após cada atualização, o Ares mostra-lhe agora o que mudou.';
 
   @override
+  String get whats_new_503_dictation =>
+      'Quando o ditado termina, o texto fica no rascunho. Escolha Continuar para acrescentar mais e envie quando quiser. O serviço de voz pode continuar a parar após uma pausa curta.';
+
+  @override
   String get whats_new_502_drafts =>
       'O texto por enviar fica guardado como rascunho: mude para outra conversa e volte, ou saia de uma conversa nova, e o que escreveu continua lá.';
 
@@ -31895,6 +31899,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get whats_new_501_popup =>
       'Após cada atualização, o Ares agora mostra o que mudou.';
+
+  @override
+  String get whats_new_503_dictation =>
+      'Quando o ditado termina, o texto fica no rascunho. Escolha Continuar para adicionar mais e envie quando quiser. O serviço de voz ainda pode parar após uma pausa curta.';
 
   @override
   String get whats_new_502_drafts =>

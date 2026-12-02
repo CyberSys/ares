@@ -15930,6 +15930,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
 
   @override
+  String get whats_new_503_dictation =>
+      'Wenn das Diktieren endet, bleibt dein Text im Entwurf. Wähle „Fortsetzen“, um mehr hinzuzufügen, und sende erst, wenn du bereit bist. Dein Sprachdienst kann weiterhin nach einer kurzen Pause stoppen.';
+
+  @override
   String get whats_new_502_drafts =>
       'Nicht gesendeter Text bleibt als Entwurf erhalten: Wechsle zu einem anderen Chat und zurück oder verlasse einen neuen Chat, und dein Text ist noch da.';
 

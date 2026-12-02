@@ -15949,6 +15949,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Después de cada actualización, Ares te muestra qué ha cambiado.';
 
   @override
+  String get whats_new_503_dictation =>
+      'Cuando termina el dictado, el texto se conserva en el borrador. Elige Continuar para añadir más y envía cuando quieras. El servicio de voz puede seguir deteniéndose tras una pausa breve.';
+
+  @override
   String get whats_new_502_drafts =>
       'El texto sin enviar se guarda como borrador: cambia a otro chat y vuelve, o sal de un chat nuevo, y lo que escribiste seguirá ahí.';
 

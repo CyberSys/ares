@@ -14986,6 +14986,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_503_dictation =>
+      '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
+
+  @override
   String get whats_new_502_drafts =>
       '未发送的文字会保存为草稿：切换到其他聊天再回来，或离开新聊天，输入的内容仍然都在。';
 
@@ -29994,6 +29998,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_503_dictation =>
+      '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
 
   @override
   String get whats_new_502_drafts =>
@@ -45012,6 +45020,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
+
+  @override
+  String get whats_new_503_dictation =>
+      '語音輸入結束後，文字會保留在草稿中。選擇「繼續」來補充內容，準備好後再傳送。語音服務仍可能在短暫停頓後停止。';
 
   @override
   String get whats_new_502_drafts =>
