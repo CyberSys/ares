@@ -15929,4 +15929,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Арабська та традиційна китайська.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Диктування на паузі — торкніться, щоб продовжити';
 }

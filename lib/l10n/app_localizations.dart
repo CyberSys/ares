@@ -25769,6 +25769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arabic and Traditional Chinese.'**
   String get whats_new_500_languages;
+
+  /// No description provided for @dictation_paused_tap_to_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation paused — tap to continue'**
+  String get dictation_paused_tap_to_continue;
 }
 
 class _AppLocalizationsDelegate

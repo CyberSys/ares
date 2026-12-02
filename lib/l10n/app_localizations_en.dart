@@ -15750,4 +15750,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whats_new_500_languages => 'Arabic and Traditional Chinese.';
+
+  @override
+  String get dictation_paused_tap_to_continue =>
+      'Dictation paused — tap to continue';
 }

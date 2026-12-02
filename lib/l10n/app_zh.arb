@@ -7345,5 +7345,6 @@
   "whats_new_500_history": "会话历史、回退和导出，以及消息搜索。",
   "whats_new_500_models": "模型选择器设置，可显示或隐藏提供商和模型。",
   "whats_new_500_fixes": "点按通知会打开正确的聊天，排队的提示不再重复运行。",
-  "whats_new_500_languages": "阿拉伯语和繁体中文。"
+  "whats_new_500_languages": "阿拉伯语和繁体中文。",
+  "dictation_paused_tap_to_continue": "听写已暂停 — 点按继续"
 }
