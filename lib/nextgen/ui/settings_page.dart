@@ -16,6 +16,8 @@ import '../../core/widgets/completion_sound_settings.dart';
 import '../../core/utils/platform_capabilities.dart';
 import '../../core/services/turn_notification_service.dart';
 import '../../core/services/hermes_sign_in.dart';
+import '../../core/services/server_profile_switcher.dart';
+import '../../core/widgets/server_profile_sheet.dart';
 import '../data/connection_check.dart';
 import '../../core/widgets/gateway_wake_controls.dart';
 import '../../core/widgets/voice_live_controls.dart';
@@ -349,7 +351,13 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                                 conn.dashboardUsername ??
                                 ngL.ng_password,
                         }),
-                        if (conn.gatewayProfile != null)
+                        if (supportsServerProfileSwitching(conn))
+                          _kv(
+                            c,
+                            ngL.server_profile_label,
+                            conn.gatewayProfile ?? ngL.ng_server_default,
+                          )
+                        else if (conn.gatewayProfile != null)
                           _kv(c, ngL.ng_profile, conn.gatewayProfile!),
                         if (_report != null) ...[
                           const Divider(height: 24),
@@ -360,6 +368,18 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                         Wrap(
                           spacing: 8,
                           children: [
+                            if (supportsServerProfileSwitching(conn))
+                              TextButton.icon(
+                                key: const ValueKey(
+                                  'ng-settings-server-profile',
+                                ),
+                                onPressed: () => _switchServerProfile(scope),
+                                icon: const Icon(
+                                  Icons.layers_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(ngL.server_profile_switch),
+                              ),
                             TextButton.icon(
                               onPressed: _checking ? null : _check,
                               icon: const Icon(Icons.network_check, size: 18),
@@ -526,6 +546,25 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
     );
     if (!ok || !mounted || generation != _generation) return;
     await scope.signOut(conn);
+  }
+
+  Future<void> _switchServerProfile(NgScope scope) async {
+    final generation = _generation;
+    final gateway = scope.gateway;
+    final selection = await showServerProfileSheet(
+      context,
+      connection: scope.connection,
+      dashboard: gateway.dashboard,
+      loadProfiles: scope.testProfileLoader,
+      useNextGenTheme: true,
+    );
+    if (selection == null || !mounted || generation != _generation) return;
+    if (!identical(NgScope.of(context).gateway, gateway)) return;
+    try {
+      await scope.switchServerProfile?.call(selection.profile);
+    } catch (_) {
+      if (mounted) ngToast(context, ngL.server_profile_save_failed);
+    }
   }
 
   Widget _kv(NgColors c, String k, String v) => Padding(

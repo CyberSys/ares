@@ -165,6 +165,7 @@ void main() {
           expect(
             await ComposerDraftStore.read(
               connectionId: current.id,
+              profile: current.gatewayProfile,
               sessionId: screen.session.id,
             ),
             'Retained draft survives owner cleanup',

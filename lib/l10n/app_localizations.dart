@@ -25716,6 +25716,12 @@ abstract class AppLocalizations {
   /// **'After each update, Ares now shows you what changed.'**
   String get whats_new_501_popup;
 
+  /// No description provided for @whats_new_504_profiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch server profiles directly in Classic and NextGen from one login on Dashboard-backed hosts that list profiles. Drafts, pins, projects, unread state and turn recovery stay separate per profile, and running turns and notification origins are preserved.'**
+  String get whats_new_504_profiles;
+
   /// No description provided for @whats_new_503_dictation.
   ///
   /// In en, this message translates to:
@@ -25781,6 +25787,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dictation paused — tap to continue'**
   String get dictation_paused_tap_to_continue;
+
+  /// No description provided for @server_profile_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Server profile'**
+  String get server_profile_label;
+
+  /// No description provided for @server_profile_switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch server profile'**
+  String get server_profile_switch;
+
+  /// No description provided for @server_profile_sheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Server profiles'**
+  String get server_profile_sheet_title;
+
+  /// Subtitle for the server-default profile option showing the server's active launch profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the server\'s default profile ({profile})'**
+  String server_profile_server_default_subtitle(String profile);
+
+  /// No description provided for @server_profile_server_default_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the server\'s default profile'**
+  String get server_profile_server_default_hint;
+
+  /// No description provided for @server_profile_unavailable_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected profile is no longer listed on this server'**
+  String get server_profile_unavailable_current;
+
+  /// No description provided for @server_profile_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load server profiles'**
+  String get server_profile_load_failed;
+
+  /// No description provided for @server_profile_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t support profile switching. Your current connection stays active.'**
+  String get server_profile_unsupported;
+
+  /// No description provided for @server_profile_auth_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication was rejected while loading server profiles. Your current connection stays active.'**
+  String get server_profile_auth_failed;
+
+  /// No description provided for @server_profile_malformed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an unexpected profile list. Your current connection stays active.'**
+  String get server_profile_malformed;
+
+  /// No description provided for @server_profile_network_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server to load profiles. Your current connection stays active.'**
+  String get server_profile_network_failed;
+
+  /// No description provided for @server_profile_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the selected server profile.'**
+  String get server_profile_save_failed;
+
+  /// No description provided for @server_profile_switch_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch connection'**
+  String get server_profile_switch_connection;
+
+  /// No description provided for @server_profile_saved_connections.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved connections'**
+  String get server_profile_saved_connections;
 }
 
 class _AppLocalizationsDelegate

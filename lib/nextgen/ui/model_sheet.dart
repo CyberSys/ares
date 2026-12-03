@@ -92,6 +92,8 @@ Future<void> showNgModelSheet(BuildContext context, NgChatController chat) {
       gateway: scope.gateway,
       connections: scope.connections,
       switchTo: scope.switchTo,
+      switchServerProfile: scope.switchServerProfile,
+      testProfileLoader: scope.testProfileLoader,
       addGateway: scope.addGateway,
       signOut: scope.signOut,
       reload: scope.reload,

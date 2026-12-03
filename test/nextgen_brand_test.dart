@@ -223,11 +223,24 @@ void main() {
   testWidgets('cold notification answer bypasses landing for its session', (
     t,
   ) async {
+    final conn = demoConnection();
+    final origin = NotificationApprovalAuthority.origin(conn);
+    final authority = NotificationApprovalAuthority.capture(
+      connection: conn,
+      accountBinding: origin['approvalAccount'],
+      originMutation: origin['approvalMutation'],
+      owner: Object(),
+      ownerIsCurrent: () => true,
+      refresh: () async => true,
+    )!;
     nextGenNotificationAnswer.value = (
       connectionId: 'demo',
+      profile: conn.gatewayProfile,
+      hasProfile: true,
       sessionId: 'release',
       requestId: 'approval-1',
       choice: 'once',
+      authority: authority,
     );
     await _app(t);
     expect(find.byType(NgBrandLanding), findsNothing);

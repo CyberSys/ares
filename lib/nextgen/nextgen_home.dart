@@ -2,16 +2,27 @@
 // connect screen when there is none), keeps its live connection running and
 // hosts NextGen's own navigator so every screen sees [NgScope].
 import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
 import '../core/services/android_share_intent_service.dart';
 import '../core/services/android_launch_intent_service.dart';
 import '../core/services/client_direct_voice.dart';
+import '../core/services/composer_draft_store.dart';
 import '../core/services/connection_manager.dart';
+import '../core/services/connection_mutation_barrier.dart';
 import '../core/services/gateway_fleet.dart';
 import '../core/services/hermes_sign_in.dart';
+import '../core/services/notification_approval_authority.dart';
+import '../core/services/notification_prefs.dart';
+import '../core/services/server_profile_switcher.dart';
+import '../core/services/turn_notification_service.dart';
+import '../core/utils/platform_capabilities.dart';
+import '../core/widgets/server_profile_sheet.dart';
 import '../core/workspace/profile_presentation_store.dart';
+import 'data/chat_controller.dart';
 import 'data/nextgen_gateway.dart';
 import 'nextgen_preferences.dart';
 import 'theme/nextgen_theme.dart';
@@ -20,11 +31,41 @@ import 'ui/main_page.dart';
 import 'ui/nextgen_scope.dart';
 import 'nextgen_l10n.dart';
 
+class _RetainedNextGenGateway {
+  _RetainedNextGenGateway({
+    required this.gateway,
+    required this.mutation,
+    required this.requestSub,
+    required this.withdrawnSub,
+    required this.activityListener,
+  });
+
+  final NextGenGateway gateway;
+  final Object? mutation;
+  final StreamSubscription<NgServerRequest> requestSub;
+  final StreamSubscription<String> withdrawnSub;
+  final VoidCallback activityListener;
+  bool settled = false;
+
+  void detach() {
+    unawaited(requestSub.cancel());
+    unawaited(withdrawnSub.cancel());
+    gateway.removeActivityListener(activityListener);
+    gateway.onParkedTurnFinished = null;
+  }
+
+  void dispose() {
+    detach();
+    gateway.dispose();
+  }
+}
+
 class NextGenHome extends StatefulWidget {
   const NextGenHome({
     super.key,
     required this.connManager,
     this.testGatewayFactory,
+    this.testProfileLoader,
     this.shareIntents,
     this.launchIntents,
   });
@@ -33,16 +74,26 @@ class NextGenHome extends StatefulWidget {
   final ConnectionManager connManager;
   @visibleForTesting
   final NextGenGateway Function(SavedConnection)? testGatewayFactory;
+  @visibleForTesting
+  final ServerProfileLoader? testProfileLoader;
 
   @override
   State<NextGenHome> createState() => _NextGenHomeState();
 }
 
-class _NextGenHomeState extends State<NextGenHome> {
+class _NextGenHomeState extends State<NextGenHome> with WidgetsBindingObserver {
+  static const _maxSettledRetained = 2;
+  static const _replyTurnId = 'nextgen-reply';
+
   var _navigator = GlobalKey<NavigatorState>();
   List<SavedConnection>? _connections;
   NextGenGateway? _gateway;
+  final LinkedHashMap<String, _RetainedNextGenGateway> _retained =
+      LinkedHashMap();
   String? _loadError;
+  int _profileSwitchGeneration = 0;
+  bool _foreground = true;
+  int _lifecycleTurn = 0;
 
   bool _coldStart = true;
 
@@ -58,12 +109,50 @@ class _NextGenHomeState extends State<NextGenHome> {
 
   ConnectionManager get _manager => widget.connManager;
 
+  static String _slotKey(SavedConnection connection) =>
+      connectionProfileScopeKey(connection.id, connection.gatewayProfile);
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null) {
+      _foreground =
+          lifecycle == AppLifecycleState.resumed ||
+          (!isWindowsPlatform && lifecycle == AppLifecycleState.inactive);
+    }
     nextGenOpenRequest.addListener(_onOpenRequest);
+    nextGenNotificationAnswer.addListener(_onNotificationAnswer);
     nextGenConnectionRequest.addListener(_onConnectionRequest);
     unawaited(_reload());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final wasForeground = _foreground;
+    _foreground =
+        state == AppLifecycleState.resumed ||
+        (!isWindowsPlatform && state == AppLifecycleState.inactive);
+    if (_foreground != wasForeground) {
+      _lifecycleTurn++;
+    }
+    if (!_foreground && wasForeground) {
+      for (final entry in _retained.values.toList()) {
+        unawaited(_notifyParkedOpenRequestsOnBackground(entry));
+      }
+    } else if (_foreground && !wasForeground) {
+      for (final entry in _retained.values.toList()) {
+        _cancelParkedNotifications(entry.gateway);
+      }
+    }
+  }
+
+  void _syncNextGenTurnActive() {
+    final active =
+        (_gateway?.hasRunningChat ?? false) ||
+        _retained.values.any((e) => e.gateway.hasRunningChat);
+    nextGenTurnActive.value = active;
   }
 
   /// Switches to the connection something owned by it is waiting for.
@@ -79,71 +168,565 @@ class _NextGenHomeState extends State<NextGenHome> {
     unawaited(_switchTo(id));
   }
 
-  String? _pendingConnection(List<SavedConnection> list) {
-    final request = nextGenOpenRequest.value;
-    if (request == null) return null;
+  SavedConnection? _resolveOpenTarget(
+    List<SavedConnection> list,
+    NgOpenRequest request,
+  ) {
     final saved = list.where((c) => c.id == request.connectionId).firstOrNull;
+    final fresh = _manager
+        .getConnections()
+        .where((c) => c.id == request.connectionId)
+        .firstOrNull;
     final scope = pendingWindowsToastTarget;
-    if (saved == null ||
-        (scope != null &&
-            (!scope.matches(saved) ||
-                !scope.matches(
-                  _manager
-                      .getConnections()
-                      .where((c) => c.id == saved.id)
-                      .firstOrNull,
-                )))) {
+    if (saved == null) {
       pendingWindowsToastTarget = null;
       nextGenOpenRequest.value = null;
       return null;
     }
-    return saved.id;
+    if (scope != null) {
+      final resolved = scope.resolve(saved);
+      if (resolved == null || scope.resolve(fresh) == null) {
+        pendingWindowsToastTarget = null;
+        nextGenOpenRequest.value = null;
+        return null;
+      }
+      return resolved;
+    }
+    final SavedConnection candidate;
+    if (request.hasProfile) {
+      final targetProfile = normalizeServerProfile(request.profile);
+      final savedProfile = normalizeServerProfile(saved.gatewayProfile);
+      if (targetProfile == savedProfile) {
+        candidate = saved;
+      } else if (supportsServerProfileSwitching(saved)) {
+        candidate = saved.copyWith(
+          gatewayProfile: targetProfile,
+          clearGatewayProfile: targetProfile == null,
+        );
+      } else {
+        nextGenOpenRequest.value = null;
+        return null;
+      }
+    } else {
+      candidate = saved;
+    }
+    if (request.accountBinding != null || request.originMutation != null) {
+      final freshCandidate = fresh == null
+          ? null
+          : (request.hasProfile &&
+                    normalizeServerProfile(fresh.gatewayProfile) !=
+                        normalizeServerProfile(candidate.gatewayProfile)
+                ? (supportsServerProfileSwitching(fresh)
+                      ? fresh.copyWith(
+                          gatewayProfile: normalizeServerProfile(
+                            candidate.gatewayProfile,
+                          ),
+                          clearGatewayProfile:
+                              normalizeServerProfile(
+                                candidate.gatewayProfile,
+                              ) ==
+                              null,
+                        )
+                      : null)
+                : fresh);
+      if (!NotificationApprovalAuthority.matchesOrigin(
+            candidate,
+            request.accountBinding,
+            request.originMutation,
+          ) ||
+          freshCandidate == null ||
+          !NotificationApprovalAuthority.matchesOrigin(
+            freshCandidate,
+            request.accountBinding,
+            request.originMutation,
+          )) {
+        nextGenOpenRequest.value = null;
+        return null;
+      }
+    }
+    return candidate;
   }
 
-  /// A notification named a chat: switch to its connection first; the main
-  /// page opens the chat once that connection is showing.
+  SavedConnection? _resolveAnswerTarget(
+    List<SavedConnection> list,
+    NgNotificationAnswer answer,
+  ) {
+    if (!answer.authority.isCurrent) {
+      nextGenNotificationAnswer.value = null;
+      return null;
+    }
+    final saved = list.where((c) => c.id == answer.connectionId).firstOrNull;
+    if (saved == null) {
+      nextGenNotificationAnswer.value = null;
+      return null;
+    }
+    final targetProfile = normalizeServerProfile(answer.profile);
+    final SavedConnection candidate;
+    if (answer.hasProfile &&
+        targetProfile != normalizeServerProfile(saved.gatewayProfile)) {
+      if (!supportsServerProfileSwitching(saved)) {
+        nextGenNotificationAnswer.value = null;
+        return null;
+      }
+      candidate = saved.copyWith(
+        gatewayProfile: targetProfile,
+        clearGatewayProfile: targetProfile == null,
+      );
+    } else {
+      candidate = saved;
+    }
+    if (!answer.authority.isCurrentFor(candidate)) {
+      nextGenNotificationAnswer.value = null;
+      return null;
+    }
+    return candidate;
+  }
+
+  SavedConnection? _pendingTarget(List<SavedConnection> list) {
+    final request = nextGenOpenRequest.value;
+    if (request != null) {
+      return _resolveOpenTarget(list, request);
+    }
+    final answer = nextGenNotificationAnswer.value;
+    if (answer != null) {
+      return _resolveAnswerTarget(list, answer);
+    }
+    return null;
+  }
+
+  /// A notification named a chat: switch to its exact connection and immutable
+  /// origin profile first; the main page opens the chat once that gateway is
+  /// showing.
   void _onOpenRequest() {
     final request = nextGenOpenRequest.value;
     final connections = _connections;
     if (request == null || connections == null) return;
-    if (_pendingConnection(connections) == null) return;
-    if (_gateway?.connection.id != request.connectionId) {
-      unawaited(_switchTo(request.connectionId));
-    } else {
+    final target = _resolveOpenTarget(connections, request);
+    if (target == null) return;
+    final current = _gateway?.connection;
+    if (current != null &&
+        current.id == target.id &&
+        _sameAccess(current, target)) {
       _navigator.currentState?.popUntil((r) => r.isFirst);
+      return;
     }
+    unawaited(_activateNotificationTarget(target));
+  }
+
+  /// An approval button pressed: answer directly on a matching retained sibling
+  /// gateway if it owns the request, otherwise switch to the exact owning
+  /// connection and profile so its main page handles it after validation.
+  void _onNotificationAnswer() {
+    final answer = nextGenNotificationAnswer.value;
+    final connections = _connections;
+    if (answer == null || connections == null) return;
+    if (!answer.authority.isCurrent) {
+      nextGenNotificationAnswer.value = null;
+      return;
+    }
+    for (final entry in _retained.values.toList()) {
+      final gw = entry.gateway;
+      if (gw.isDisposed ||
+          !answer.authority.isCurrentFor(gw.connection) ||
+          !gw.openRequests.containsKey(answer.requestId)) {
+        continue;
+      }
+      nextGenNotificationAnswer.value = null;
+      unawaited(_answerRetainedRequest(gw, answer));
+      return;
+    }
+    final current = _gateway?.connection;
+    if (current != null && answer.authority.isCurrentFor(current)) {
+      return;
+    }
+    final target = _resolveAnswerTarget(connections, answer);
+    if (target == null) return;
+    unawaited(_activateNotificationTarget(target));
+  }
+
+  Future<void> _answerRetainedRequest(
+    NextGenGateway gateway,
+    NgNotificationAnswer answer,
+  ) async {
+    if (!await answer.authority.validate()) return;
+    if (!mounted ||
+        gateway.isDisposed ||
+        !answer.authority.isCurrentFor(gateway.connection)) {
+      return;
+    }
+    final request = gateway.openRequests[answer.requestId];
+    if (request == null) return;
+    request.raw.respond({'choice': answer.choice});
+    gateway.forgetRequest(answer.requestId);
+    for (final chat in gateway.trackedChats) {
+      if (chat is NgChatController) {
+        chat.forgetRequest(answer.requestId);
+      }
+    }
+    _cancelParkedRequest(gateway, answer.requestId);
+  }
+
+  Future<void> _activateNotificationTarget(SavedConnection target) async {
+    final generation = ++_profileSwitchGeneration;
+    var activeTarget = target;
+    final saved = _connections?.where((c) => c.id == target.id).firstOrNull;
+    if (saved != null &&
+        supportsServerProfileSwitching(saved) &&
+        normalizeServerProfile(saved.gatewayProfile) !=
+            normalizeServerProfile(target.gatewayProfile)) {
+      final persisted = await _manager.setGatewayProfile(
+        target.id,
+        target.gatewayProfile,
+        current: saved,
+      );
+      if (!mounted || generation != _profileSwitchGeneration) return;
+      if (persisted != null) {
+        activeTarget = persisted;
+        final list = _connections;
+        if (list != null) {
+          setState(() {
+            _connections = [
+              for (final item in list)
+                item.id == persisted.id ? persisted : item,
+            ];
+          });
+        }
+      }
+    }
+    if (!mounted || generation != _profileSwitchGeneration) return;
+    _navigator.currentState?.popUntil((r) => r.isFirst);
+    _use(activeTarget);
   }
 
   @override
   void dispose() {
+    _profileSwitchGeneration++;
+    WidgetsBinding.instance.removeObserver(this);
     nextGenOpenRequest.removeListener(_onOpenRequest);
+    nextGenNotificationAnswer.removeListener(_onNotificationAnswer);
     nextGenConnectionRequest.removeListener(_onConnectionRequest);
+    _gateway?.removeActivityListener(_syncNextGenTurnActive);
     _gateway?.dispose();
+    _gateway = null;
+    for (final entry in _retained.values.toList()) {
+      entry.dispose();
+    }
+    _retained.clear();
+    nextGenTurnActive.value = false;
     super.dispose();
+  }
+
+  void _revokeRetainedFor(String connectionId) {
+    final keys = _retained.entries
+        .where((e) => e.value.gateway.connection.id == connectionId)
+        .map((e) => e.key)
+        .toList();
+    for (final key in keys) {
+      _retained.remove(key)?.dispose();
+    }
+    _syncNextGenTurnActive();
+  }
+
+  void _pruneInvalidRetained(List<SavedConnection> list) {
+    final byId = {for (final c in list) c.id: c};
+    final staleKeys = <String>[];
+    for (final entry in _retained.entries) {
+      final gw = entry.value.gateway;
+      final saved = byId[gw.connection.id];
+      final valid =
+          saved != null &&
+          !gw.isDisposed &&
+          gw.draftAccountCurrent &&
+          supportsServerProfileSwitching(saved) &&
+          _sameServerAccessIgnoringProfile(gw.connection, saved);
+      if (!valid) staleKeys.add(entry.key);
+    }
+    for (final key in staleKeys) {
+      _retained.remove(key)?.dispose();
+    }
+    _evictOverflowSettledRetained();
+    _syncNextGenTurnActive();
+  }
+
+  void _evictOverflowSettledRetained() {
+    final settledKeys = [
+      for (final entry in _retained.entries)
+        if (entry.value.settled && !entry.value.gateway.hasOpenWork) entry.key,
+    ];
+    while (settledKeys.length > _maxSettledRetained) {
+      final oldest = settledKeys.removeAt(0);
+      _retained.remove(oldest)?.dispose();
+    }
+  }
+
+  void _parkGateway(NextGenGateway gateway) {
+    final slot = _slotKey(gateway.connection);
+    gateway.removeActivityListener(_syncNextGenTurnActive);
+    gateway.retainedInBackground = true;
+    final mutation = ConnectionMutationBarrier.capture(gateway.connection.id);
+    late final _RetainedNextGenGateway entry;
+    void onActivity() {
+      _syncNextGenTurnActive();
+      if (!gateway.hasOpenWork) {
+        entry.settled = true;
+        _evictOverflowSettledRetained();
+      } else {
+        entry.settled = false;
+      }
+    }
+
+    gateway.addActivityListener(onActivity);
+    gateway.onParkedTurnFinished = (chat) {
+      if (chat is NgChatController) {
+        _onParkedTurnFinished(entry, chat);
+      }
+    };
+    final requestSub = gateway.serverRequests.listen(
+      (raw) => unawaited(_notifyParkedRequest(entry, raw)),
+    );
+    final withdrawnSub = gateway.withdrawnRequests.listen(
+      (id) => _cancelParkedRequest(gateway, id),
+    );
+    entry = _RetainedNextGenGateway(
+      gateway: gateway,
+      mutation: mutation,
+      requestSub: requestSub,
+      withdrawnSub: withdrawnSub,
+      activityListener: onActivity,
+    );
+    _retained.remove(slot)?.dispose();
+    _retained[slot] = entry;
+  }
+
+  Future<void> _notifyParkedOpenRequestsOnBackground(
+    _RetainedNextGenGateway entry,
+  ) async {
+    final turn = _lifecycleTurn;
+    final gw = entry.gateway;
+    await gw.revalidateOpenRequests();
+    if (!mounted ||
+        _foreground ||
+        turn != _lifecycleTurn ||
+        gw.isDisposed ||
+        !gw.retainedInBackground) {
+      return;
+    }
+    for (final raw in gw.openRequests.values.toList()) {
+      await _notifyParkedRequest(entry, raw);
+    }
+  }
+
+  Future<void> _notifyParkedRequest(
+    _RetainedNextGenGateway entry,
+    NgServerRequest raw,
+  ) async {
+    final gw = entry.gateway;
+    if (_foreground || !mounted || gw.isDisposed || !gw.retainedInBackground) {
+      return;
+    }
+    if (gw.postedNotificationRequests.containsKey(raw.id)) return;
+    if (!gw.openRequests.containsKey(raw.id)) return;
+    final input = NgInputRequest.parse(raw);
+    if (input == null) return;
+    if (!gw.rememberNotifiedRequest(raw.id)) return;
+    final runtime = raw.sessionId;
+    final stored = isWindowsPlatform
+        ? (runtime == null ? null : gw.storedIdFor(runtime))
+        : (runtime == null ? null : gw.storedIdFor(runtime) ?? runtime);
+    final turn = _lifecycleTurn;
+    bool stillNeeded() =>
+        mounted &&
+        !_foreground &&
+        turn == _lifecycleTurn &&
+        !gw.isDisposed &&
+        gw.retainedInBackground &&
+        (!isWindowsPlatform ||
+            ConnectionMutationBarrier.isCurrent(
+              gw.connection.id,
+              entry.mutation,
+            )) &&
+        gw.awaitsAnswer(raw.id);
+    final approval = input.kind == NgRequestKind.approval;
+    final kind = approval
+        ? HermesNotificationKind.approval
+        : HermesNotificationKind.input;
+    final posted = await TurnNotificationService.shared.showKind(
+      origin: gw.connection,
+      kind: kind,
+      title: input.title,
+      body: input.body.isNotEmpty
+          ? input.body
+          : (input.command ?? ngL.ng_hermes_is_waiting_for_you),
+      eventId: raw.id,
+      windowsStillNeeded: isWindowsPlatform ? stillNeeded : null,
+      sessionId: stored,
+      connectionId: gw.connection.id,
+      profile: gw.profile,
+      actions: approval
+          ? [
+              TurnNotificationAction(id: 'approve', label: ngL.ng_allow_once),
+              TurnNotificationAction(id: 'reject', label: ngL.ng_deny),
+            ]
+          : const [],
+      payload: jsonEncode({
+        ...TurnNotificationService.originPayload(gw.connection),
+        'sessionId': stored,
+        'requestId': raw.id,
+      }),
+    );
+    if (!posted) return;
+    if (!stillNeeded()) {
+      await TurnNotificationService.shared.cancelKind(
+        kind: kind,
+        eventId: raw.id,
+        sessionId: stored,
+        connectionId: gw.connection.id,
+        profile: gw.profile,
+      );
+      return;
+    }
+    gw.postedNotificationRequests[raw.id] = (
+      kind: kind,
+      sessionId: stored,
+      connectionId: gw.connection.id,
+      profile: gw.profile,
+    );
+  }
+
+  void _cancelParkedRequest(NextGenGateway gateway, String id) {
+    final posted = gateway.postedNotificationRequests.remove(id);
+    if (posted == null) return;
+    unawaited(
+      TurnNotificationService.shared.cancelKind(
+        kind: posted.kind,
+        eventId: id,
+        sessionId: posted.sessionId,
+        connectionId: posted.connectionId,
+        profile: posted.profile,
+      ),
+    );
+  }
+
+  void _cancelParkedNotifications(NextGenGateway gateway) {
+    for (final id in gateway.postedNotificationRequests.keys.toList()) {
+      _cancelParkedRequest(gateway, id);
+    }
+    for (final sid in gateway.postedReplySessionIds.toList()) {
+      gateway.postedReplySessionIds.remove(sid);
+      unawaited(
+        TurnNotificationService.shared.cancelTurnCompleted(
+          _replyTurnId,
+          sessionId: sid,
+          connectionId: gateway.connection.id,
+          profile: gateway.profile,
+        ),
+      );
+    }
+  }
+
+  void _onParkedTurnFinished(
+    _RetainedNextGenGateway entry,
+    NgChatController chat,
+  ) {
+    final gw = entry.gateway;
+    if (!mounted || gw.isDisposed) return;
+    _syncNextGenTurnActive();
+    if (!gw.hasOpenWork) {
+      entry.settled = true;
+      _evictOverflowSettledRetained();
+    }
+    final label = chat.title.isEmpty ? ngL.ng_hermes_replied : chat.title;
+    if (_foreground) {
+      TurnNotificationService.recordAttempt(
+        'reply',
+        label,
+        'skipped',
+        detail: 'Ares was on screen',
+      );
+      return;
+    }
+    if (chat.lastTurnInterrupted) {
+      TurnNotificationService.recordAttempt(
+        'reply',
+        label,
+        'skipped',
+        detail: 'the turn was stopped',
+      );
+      return;
+    }
+    final stored = chat.storedId;
+    final reply = chat.items.whereType<NgAssistantItem>().lastOrNull;
+    var text = reply?.text.trim() ?? '';
+    final failed = chat.lastTurnFailed;
+    if (failed && (chat.error?.isNotEmpty ?? false)) text = chat.error!;
+    final title = chat.title.isEmpty ? ngL.ng_hermes_replied : chat.title;
+    final body = text.isEmpty
+        ? (failed ? ngL.ng_the_turn_failed : ngL.ng_the_turn_finished)
+        : text.length > 180
+        ? '${text.substring(0, 180)}…'
+        : text;
+    final conversation =
+        ConnectionMutationBarrier.isCurrent(gw.connection.id, entry.mutation) &&
+            text.isNotEmpty
+        ? TurnNotificationService.conversationTarget(
+            _manager,
+            gw.connection,
+            stored,
+          )
+        : null;
+    final notifications = TurnNotificationService.shared;
+    unawaited(
+      failed
+          ? notifications.showTurnFailed(
+              origin: gw.connection,
+              title: title,
+              turnSummary: body,
+              turnId: _replyTurnId,
+              sessionId: stored,
+              connectionId: gw.connection.id,
+            )
+          : notifications.showTurnCompleted(
+              origin: gw.connection,
+              title: title,
+              turnSummary: body,
+              turnId: _replyTurnId,
+              sessionId: stored,
+              connectionId: gw.connection.id,
+              conversation: conversation,
+            ),
+    );
+    if (stored != null) gw.postedReplySessionIds.add(stored);
   }
 
   Future<void> _reload({String? select, bool force = false}) async {
     try {
       final list = await _manager.loadConnectionsWithSecrets();
       if (!mounted) return;
-      // A notification's connection is an explicit choice. Always evaluate
-      // it: _pendingConnection also clears a stale request.
-      final pending = _pendingConnection(list);
-      final explicit = select ?? pending;
+      _pruneInvalidRetained(list);
+      // A notification's connection (and immutable origin profile) is an
+      // explicit choice. Always evaluate it: _pendingTarget also clears stale
+      // requests.
+      final pending = _pendingTarget(list);
+      final explicitId = select ?? pending?.id;
       final primary = GatewayFleet.primaryId(_manager, list);
       final wanted =
-          explicit ??
+          explicitId ??
           _gateway?.connection.id ??
           primary ??
           NextGenPreferences.currentConnectionId(_manager.prefs);
-      final pick =
-          list.where((c) => c.id == wanted).firstOrNull ??
-          list.where((c) => c.singleLogin).firstOrNull ??
-          list.firstOrNull;
+      SavedConnection? pick;
+      if (select == null && pending != null) {
+        pick = pending;
+      } else {
+        pick =
+            list.where((c) => c.id == wanted).firstOrNull ??
+            list.where((c) => c.singleLogin).firstOrNull ??
+            list.firstOrNull;
+      }
       // Launching on the primary is routing, not a last-used choice. Keep that
       // true across later reloads of the same automatically chosen gateway.
       final automatic =
-          explicit == null &&
+          explicitId == null &&
           pick != null &&
           pick.id == primary &&
           (_gateway == null || _startedOnPrimary);
@@ -151,7 +734,7 @@ class _NextGenHomeState extends State<NextGenHome> {
         _connections = list;
         _loadError = null;
       });
-      _use(pick, force: force, remember: !automatic);
+      _use(pick, force: force, remember: !automatic, revokeSiblings: force);
       // A connection request that arrived before the list loaded.
       if (nextGenConnectionRequest.value != null) _onConnectionRequest();
     } catch (e) {
@@ -165,16 +748,27 @@ class _NextGenHomeState extends State<NextGenHome> {
     SavedConnection? connection, {
     bool force = false,
     bool remember = true,
+    bool revokeSiblings = false,
   }) {
     final current = _gateway;
     if (connection == null) {
+      current?.removeActivityListener(_syncNextGenTurnActive);
+      current?.retainedInBackground = false;
       current?.dispose();
+      for (final entry in _retained.values.toList()) {
+        entry.dispose();
+      }
+      _retained.clear();
       _startedOnPrimary = false;
       setState(() => _gateway = null);
+      _syncNextGenTurnActive();
       unawaited(
         NextGenPreferences.setCurrentConnectionId(_manager.prefs, null),
       );
       return;
+    }
+    if (revokeSiblings) {
+      _revokeRetainedFor(connection.id);
     }
     _startedOnPrimary = !remember;
     if (remember) {
@@ -191,19 +785,67 @@ class _NextGenHomeState extends State<NextGenHome> {
         _sameAccess(current.connection, connection)) {
       return;
     }
+
+    final nextSlot = _slotKey(connection);
+    NextGenGateway? reused;
+    if (!revokeSiblings) {
+      final retainedEntry = _retained.remove(nextSlot);
+      if (retainedEntry != null) {
+        final candidate = retainedEntry.gateway;
+        if (!candidate.isDisposed &&
+            candidate.draftAccountCurrent &&
+            _sameAccess(candidate.connection, connection)) {
+          retainedEntry.detach();
+          candidate.retainedInBackground = false;
+          reused = candidate;
+        } else {
+          retainedEntry.dispose();
+        }
+      }
+    }
+
+    var retainCurrent = false;
+    if (current != null) {
+      final currentSlot = _slotKey(current.connection);
+      retainCurrent =
+          !revokeSiblings &&
+          current.connection.id == connection.id &&
+          currentSlot != nextSlot &&
+          supportsServerProfileSwitching(connection) &&
+          current.draftAccountCurrent &&
+          current.hasOpenWork &&
+          _sameServerAccessIgnoringProfile(current.connection, connection);
+      if (retainCurrent) {
+        _parkGateway(current);
+      } else {
+        current.removeActivityListener(_syncNextGenTurnActive);
+        current.retainedInBackground = false;
+      }
+    }
+
     final next =
-        (widget.testGatewayFactory?.call(connection) ??
+        reused ??
+        ((widget.testGatewayFactory?.call(connection) ??
               NextGenGateway(connection))
-          ..start();
+          ..start());
+    next.addActivityListener(_syncNextGenTurnActive);
     setState(() {
       _gateway = next;
       // A different gateway starts from a fresh navigator and chat.
       _navigator = GlobalKey<NavigatorState>();
     });
-    current?.dispose();
+    if (current != null && !retainCurrent) {
+      current.dispose();
+    }
+    _evictOverflowSettledRetained();
+    _syncNextGenTurnActive();
   }
 
-  static bool _sameAccess(SavedConnection a, SavedConnection b) =>
+  static bool _sameServerAccessIgnoringProfile(
+    SavedConnection a,
+    SavedConnection b,
+  ) =>
+      a.id == b.id &&
       a.host == b.host &&
       a.port == b.port &&
       a.useHttps == b.useHttps &&
@@ -213,18 +855,57 @@ class _NextGenHomeState extends State<NextGenHome> {
       a.dashboardProxied == b.dashboardProxied &&
       a.singleLogin == b.singleLogin &&
       a.apiKey == b.apiKey &&
+      a.deploymentToken == b.deploymentToken &&
       a.clientCertificate == b.clientCertificate &&
       a.desktopGatewayUrl == b.desktopGatewayUrl &&
       a.dashboardUsername == b.dashboardUsername &&
       a.dashboardPassword == b.dashboardPassword &&
-      a.gatewayProfile == b.gatewayProfile &&
       a.signInMethod == b.signInMethod;
 
+  static bool _sameAccess(SavedConnection a, SavedConnection b) =>
+      _sameServerAccessIgnoringProfile(a, b) &&
+      normalizeServerProfile(a.gatewayProfile) ==
+          normalizeServerProfile(b.gatewayProfile);
+
   Future<void> _switchTo(String id) async {
+    _profileSwitchGeneration++;
     final target = _connections?.where((c) => c.id == id).firstOrNull;
     if (target == null) return;
     _navigator.currentState?.popUntil((r) => r.isFirst);
     _use(target);
+  }
+
+  Future<void> _switchServerProfile(String? profile) async {
+    final currentGateway = _gateway;
+    if (currentGateway == null) return;
+    final connection = currentGateway.connection;
+    if (!supportsServerProfileSwitching(connection)) return;
+    final nextProfile = normalizeServerProfile(profile);
+    if (normalizeServerProfile(connection.gatewayProfile) == nextProfile) {
+      return;
+    }
+    final generation = ++_profileSwitchGeneration;
+    final updated = await _manager.setGatewayProfile(
+      connection.id,
+      nextProfile,
+      current: connection,
+    );
+    if (!mounted ||
+        generation != _profileSwitchGeneration ||
+        updated == null ||
+        _gateway?.connection.id != connection.id) {
+      return;
+    }
+    final list = _connections;
+    if (list != null) {
+      setState(() {
+        _connections = [
+          for (final item in list) item.id == updated.id ? updated : item,
+        ];
+      });
+    }
+    _navigator.currentState?.popUntil((r) => r.isFirst);
+    _use(updated);
   }
 
   Future<void> _connectFlow({SavedConnection? existing}) async {
@@ -239,7 +920,8 @@ class _NextGenHomeState extends State<NextGenHome> {
           onCancel: () => Navigator.of(context).pop(),
           onConnected: (saved) async {
             Navigator.of(context).popUntil((r) => r.isFirst);
-            // A fresh sign-in replaces the gateway even when the id matches.
+            // A fresh sign-in replaces the gateway and revokes all retained
+            // sibling profile runtimes even when the id matches.
             await _reload(select: saved.id, force: true);
           },
         ),
@@ -248,9 +930,12 @@ class _NextGenHomeState extends State<NextGenHome> {
   }
 
   Future<void> _signOut(SavedConnection connection) async {
+    _profileSwitchGeneration++;
     // Client-direct voice keys held in memory go first: nothing fetched for
     // this account may outlive the sign-out.
     VoiceClientRuntime.closeAll();
+    // Revoke every retained sibling-profile gateway immediately.
+    _revokeRetainedFor(connection.id);
     final gateway = _gateway;
     if (gateway != null && gateway.connection.id == connection.id) {
       try {
@@ -266,6 +951,7 @@ class _NextGenHomeState extends State<NextGenHome> {
       }
     }
     await _manager.deleteConnection(connection.id);
+    await ComposerDraftStore.removeConnection(connection.id);
     _navigator.currentState?.popUntil((r) => r.isFirst);
     await _reload(force: true);
   }
@@ -309,6 +995,9 @@ class _NextGenHomeState extends State<NextGenHome> {
       gateway: gateway,
       connections: connections,
       switchTo: _switchTo,
+      switchServerProfile: _switchServerProfile,
+      testProfileLoader: widget.testProfileLoader,
+      onTurnActivityChanged: _syncNextGenTurnActive,
       addGateway: () => _connectFlow(),
       signOut: _signOut,
       reload: _reload,

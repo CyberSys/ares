@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/connection_manager.dart';
+import '../../core/widgets/server_profile_sheet.dart';
 import '../data/nextgen_gateway.dart';
 
 class NgScope extends InheritedWidget {
@@ -17,6 +18,9 @@ class NgScope extends InheritedWidget {
     required this.signOut,
     required this.reload,
     required this.signInAgain,
+    this.switchServerProfile,
+    this.testProfileLoader,
+    this.onTurnActivityChanged,
     required super.child,
   });
 
@@ -26,6 +30,16 @@ class NgScope extends InheritedWidget {
 
   /// Switches NextGen to another saved gateway.
   final Future<void> Function(String connectionId) switchTo;
+
+  /// Switches the selected server profile on the active connection in place.
+  final Future<void> Function(String? profile)? switchServerProfile;
+
+  /// Optional override for server profile discovery (used by tests).
+  final ServerProfileLoader? testProfileLoader;
+
+  /// Recomputes [nextGenTurnActive] across the active gateway and any retained
+  /// sibling-profile gateways.
+  final VoidCallback? onTurnActivityChanged;
 
   /// Opens the connect flow to add a gateway.
   final Future<void> Function() addGateway;
