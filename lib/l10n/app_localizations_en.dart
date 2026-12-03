@@ -15719,6 +15719,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'After each update, Ares now shows you what changed.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Switch server profiles directly in Classic and NextGen from one login on Dashboard-backed hosts that list profiles. Drafts, pins, projects, unread state and turn recovery stay separate per profile, and running turns and notification origins are preserved.';
+
+  @override
   String get whats_new_503_dictation =>
       'When dictation ends, your text stays in the draft. Choose Continue to add more, then send when you\'re ready. Your speech service may still stop after a short pause.';
 

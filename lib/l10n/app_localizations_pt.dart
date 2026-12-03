@@ -15947,6 +15947,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Após cada atualização, o Ares mostra-lhe agora o que mudou.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Mude de perfil do servidor diretamente no Classic e no NextGen a partir de um único início de sessão em servidores com Dashboard que listem perfis. Rascunhos, conversas fixadas, projetos, estado por ler e recuperação mantêm-se separados por perfil, preservando turnos em curso e a origem das notificações.';
+
+  @override
   String get whats_new_503_dictation =>
       'Quando o ditado termina, o texto fica no rascunho. Escolha Continuar para acrescentar mais e envie quando quiser. O serviço de voz pode continuar a parar após uma pausa curta.';
 
@@ -31955,6 +31959,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get whats_new_501_popup =>
       'Após cada atualização, o Ares agora mostra o que mudou.';
+
+  @override
+  String get whats_new_504_profiles =>
+      'Troque de perfil do servidor diretamente no Classic e no NextGen a partir de um único login em servidores com Dashboard que listem perfis. Rascunhos, conversas fixadas, projetos, status de não lidas e recuperação ficam separados por perfil, preservando turnos em andamento e a origem das notificações.';
 
   @override
   String get whats_new_503_dictation =>

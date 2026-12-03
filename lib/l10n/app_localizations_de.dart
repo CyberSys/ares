@@ -15930,6 +15930,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Wechsle Serverprofile direkt in Classic und NextGen mit einem Login auf Dashboard-gestützten Hosts, die Profile auflisten. Entwürfe, angeheftete Chats, Projekte, Ungelesen-Status und Wiederherstellung bleiben pro Profil getrennt; laufende Antworten und Benachrichtigungsquellen bleiben erhalten.';
+
+  @override
   String get whats_new_503_dictation =>
       'Wenn das Diktieren endet, bleibt dein Text im Entwurf. Wähle „Fortsetzen“, um mehr hinzuzufügen, und sende erst, wenn du bereit bist. Dein Sprachdienst kann weiterhin nach einer kurzen Pause stoppen.';
 

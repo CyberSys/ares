@@ -15949,6 +15949,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Después de cada actualización, Ares te muestra qué ha cambiado.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Cambia de perfil del servidor directamente en Classic y NextGen con un solo inicio de sesión en servidores con Dashboard que listen perfiles. Los borradores, chats fijados, proyectos, estado de no leídos y recuperación quedan separados por perfil, preservando turnos activos y el origen de las notificaciones.';
+
+  @override
   String get whats_new_503_dictation =>
       'Cuando termina el dictado, el texto se conserva en el borrador. Elige Continuar para añadir más y envía cuando quieras. El servicio de voz puede seguir deteniéndose tras una pausa breve.';
 

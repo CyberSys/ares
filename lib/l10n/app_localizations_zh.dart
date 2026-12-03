@@ -14986,6 +14986,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_504_profiles =>
+      '在支持列出配置文件的 Dashboard 宿主机上，可通过单个登录在 Classic 和 NextGen 中直接切换服务器配置文件。草稿、置顶、项目、未读状态和回合恢复均按配置文件隔离，同时保留正在进行的回合与通知来源。';
+
+  @override
   String get whats_new_503_dictation =>
       '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
 
@@ -30045,6 +30049,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_504_profiles =>
+      '在支持列出配置文件的 Dashboard 宿主机上，可通过单个登录在 Classic 和 NextGen 中直接切换服务器配置文件。草稿、置顶、项目、未读状态和回合恢复均按配置文件隔离，同时保留正在进行的回合与通知来源。';
 
   @override
   String get whats_new_503_dictation =>
@@ -45114,6 +45122,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
+
+  @override
+  String get whats_new_504_profiles =>
+      '在支援列出設定檔的 Dashboard 主機上，可透過單一登入在 Classic 與 NextGen 中直接切換伺服器設定檔。草稿、釘選、專案、未讀狀態與回合復原均依設定檔隔離，同時保留進行中的回合與通知來源。';
 
   @override
   String get whats_new_503_dictation =>

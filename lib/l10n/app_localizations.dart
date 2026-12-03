@@ -25716,6 +25716,12 @@ abstract class AppLocalizations {
   /// **'After each update, Ares now shows you what changed.'**
   String get whats_new_501_popup;
 
+  /// No description provided for @whats_new_504_profiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch server profiles directly in Classic and NextGen from one login on Dashboard-backed hosts that list profiles. Drafts, pins, projects, unread state and turn recovery stay separate per profile, and running turns and notification origins are preserved.'**
+  String get whats_new_504_profiles;
+
   /// No description provided for @whats_new_503_dictation.
   ///
   /// In en, this message translates to:
