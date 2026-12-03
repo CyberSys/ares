@@ -324,10 +324,10 @@ abstract final class ComposerDraftStore {
         if (owner != null && _owners[key] != owner) return;
         if (owner == null) _owners[key] = 0;
         await _write(prefs, key, text);
-        // The newest unsent text of a never-sent chat is the connection's
+        // The newest unsent text of a never-sent chat is the connection/profile's
         // new-chat draft. Sending, clearing or the chat becoming a stored
         // one ends that.
-        final pointer = _newChatKey(connectionId);
+        final pointer = _newChatKey(connectionId, recoveryScope: recoveryScope);
         if (newChat &&
             text.isNotEmpty &&
             key == _key(connectionId, sessionId)) {
@@ -400,8 +400,12 @@ abstract final class ComposerDraftStore {
   static String _proof(String scope, String text) =>
       '$scope:${sha256.convert(utf8.encode(text))}';
 
-  static String _newChatKey(String connectionId) =>
-      '$_newChatPrefix.${base64Url.encode(utf8.encode(connectionId)).replaceAll('=', '')}';
+  static String _newChatKey(String connectionId, {String? recoveryScope}) {
+    final payload = recoveryScope == null
+        ? connectionId
+        : '$connectionId\u0000$recoveryScope';
+    return '$_newChatPrefix.${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}';
+  }
 
   /// The text typed into the last never-sent chat of this connection, for a
   /// new chat's empty composer to continue. Null when there is none, when it
@@ -415,7 +419,9 @@ abstract final class ComposerDraftStore {
     final scope = target.recoveryScope;
     final connectionId = target.connectionId;
     if (scope == null || !target.newChat) return null;
-    final source = prefs.getString(_newChatKey(connectionId));
+    final source =
+        prefs.getString(_newChatKey(connectionId, recoveryScope: scope)) ??
+        prefs.getString(_newChatKey(connectionId));
     if (source == null || source == target.sessionId) return null;
     final sourceKey = _key(connectionId, source);
     final targetKey = _resolve(prefs, connectionId, target.sessionId);
@@ -465,8 +471,17 @@ abstract final class ComposerDraftStore {
     if (prefs.containsKey(_recoveryKey(sourceKey))) {
       await prefs.remove(_recoveryKey(sourceKey));
     }
-    if (prefs.getString(_newChatKey(connectionId)) == source) {
-      await prefs.remove(_newChatKey(connectionId));
+    final scopedPointer = _newChatKey(
+      connectionId,
+      recoveryScope: target.recoveryScope,
+    );
+    if (prefs.getString(scopedPointer) == source) {
+      await prefs.remove(scopedPointer);
+    }
+    final legacyPointer = _newChatKey(connectionId);
+    if (legacyPointer != scopedPointer &&
+        prefs.getString(legacyPointer) == source) {
+      await prefs.remove(legacyPointer);
     }
   }).catchError((Object _) {});
 
@@ -651,7 +666,15 @@ abstract final class ComposerDraftStore {
       await _serialized((prefs) async {
         final marker = '$connectionId\u0000';
         await prefs.remove(_newChatKey(connectionId));
-        for (final key in prefs.getKeys()) {
+        for (final key in prefs.getKeys().toList()) {
+          if (key.startsWith('$_newChatPrefix.')) {
+            final decoded = _decode(key, _newChatPrefix);
+            if (decoded != null &&
+                (decoded == connectionId || decoded.startsWith(marker))) {
+              await prefs.remove(key);
+            }
+            continue;
+          }
           final prefix = key.startsWith('$_prefix.')
               ? _prefix
               : key.startsWith('$_aliasPrefix.')

@@ -15323,4 +15323,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dictation_paused_tap_to_continue => '받아쓰기 일시 중지됨 — 탭하여 계속하기';
+
+  @override
+  String get server_profile_label => '서버 프로필';
+
+  @override
+  String get server_profile_switch => '서버 프로필 전환';
+
+  @override
+  String get server_profile_sheet_title => '서버 프로필';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '서버 기본 프로필 사용 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '서버 기본 프로필 사용';
+
+  @override
+  String get server_profile_unavailable_current =>
+      '선택한 프로필이 이 서버 목록에 더 이상 없습니다';
+
+  @override
+  String get server_profile_load_failed => '서버 프로필을 불러오지 못했습니다';
+
+  @override
+  String get server_profile_unsupported =>
+      '이 서버는 프로필 전환을 지원하지 않습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_auth_failed =>
+      '서버 프로필을 불러오는 중 인증이 거부되었습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_malformed =>
+      '서버가 예기치 않은 프로필 목록을 반환했습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_network_failed =>
+      '프로필을 불러오기 위해 서버에 연결할 수 없습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_save_failed => '선택한 서버 프로필을 저장하지 못했습니다.';
+
+  @override
+  String get server_profile_switch_connection => '연결 전환';
+
+  @override
+  String get server_profile_saved_connections => '저장된 연결';
 }

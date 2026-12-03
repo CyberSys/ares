@@ -12983,5 +12983,27 @@
   "whats_new_500_models": "Model picker settings to show or hide providers and models.",
   "whats_new_500_fixes": "Notification taps open the right chat, and queued prompts no longer run twice.",
   "whats_new_500_languages": "Arabic and Traditional Chinese.",
-  "dictation_paused_tap_to_continue": "Dictation paused — tap to continue"
+  "dictation_paused_tap_to_continue": "Dictation paused — tap to continue",
+  "server_profile_label": "Server profile",
+  "server_profile_switch": "Switch server profile",
+  "server_profile_sheet_title": "Server profiles",
+  "server_profile_server_default_subtitle": "Use the server's default profile ({profile})",
+  "@server_profile_server_default_subtitle": {
+    "description": "Subtitle for the server-default profile option showing the server's active launch profile.",
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "server_profile_server_default_hint": "Use the server's default profile",
+  "server_profile_unavailable_current": "Selected profile is no longer listed on this server",
+  "server_profile_load_failed": "Couldn't load server profiles",
+  "server_profile_unsupported": "This server doesn't support profile switching. Your current connection stays active.",
+  "server_profile_auth_failed": "Authentication was rejected while loading server profiles. Your current connection stays active.",
+  "server_profile_malformed": "The server returned an unexpected profile list. Your current connection stays active.",
+  "server_profile_network_failed": "Couldn't reach the server to load profiles. Your current connection stays active.",
+  "server_profile_save_failed": "Couldn't save the selected server profile.",
+  "server_profile_switch_connection": "Switch connection",
+  "server_profile_saved_connections": "Saved connections"
 }

@@ -17,6 +17,8 @@ import '../../core/utils/platform_capabilities.dart';
 import '../../core/widgets/desktop_shortcuts.dart';
 import '../../core/widgets/command_palette.dart';
 import '../../core/services/hermes_deeplink.dart';
+import '../../core/services/server_profile_switcher.dart';
+import '../../core/widgets/server_profile_sheet.dart';
 import '../data/nextgen_gateway.dart';
 import '../data/chat_controller.dart';
 import '../nextgen_preferences.dart';
@@ -259,6 +261,7 @@ class _NgMainPageState extends State<_NgMainContent>
             ? NextGenPreferences.launchSession(
                 scope.prefs,
                 scope.connection.id,
+                profile: scope.gateway.profile,
                 requested: requested,
               )
             : requested ?? (answering ? answer?.sessionId : null);
@@ -350,6 +353,7 @@ class _NgMainPageState extends State<_NgMainContent>
               scope.prefs,
               scope.connection.id,
               stored,
+              profile: scope.gateway.profile,
             ),
           );
           if (identical(_chat, chat)) _sessions?.currentId = stored;
@@ -402,7 +406,12 @@ class _NgMainPageState extends State<_NgMainContent>
       unawaited(chat.open());
     }
     unawaited(
-      NextGenPreferences.setLastSession(scope.prefs, scope.connection.id, id),
+      NextGenPreferences.setLastSession(
+        scope.prefs,
+        scope.connection.id,
+        id,
+        profile: scope.gateway.profile,
+      ),
     );
   }
 
@@ -765,8 +774,29 @@ class _NgMainPageState extends State<_NgMainContent>
     ngToast(context, ngL.quick_entry_unavailable);
   }
 
+  Future<void> _pickServerProfile() async {
+    final scope = NgScope.of(context);
+    final gateway = scope.gateway;
+    if (!supportsServerProfileSwitching(scope.connection)) return;
+    final selection = await showServerProfileSheet(
+      context,
+      connection: scope.connection,
+      dashboard: gateway.dashboard,
+      loadProfiles: scope.testProfileLoader,
+      useNextGenTheme: true,
+    );
+    if (selection == null || !mounted) return;
+    if (!identical(NgScope.of(context).gateway, gateway)) return;
+    try {
+      await scope.switchServerProfile?.call(selection.profile);
+    } catch (_) {
+      if (mounted) ngToast(context, ngL.server_profile_save_failed);
+    }
+  }
+
   /// Opens the shared app-wide command palette (same widget as Classic).
   void _openCommandPalette() {
+    final scope = NgScope.of(context);
     final sessions = _sessions?.sessions ?? const <Session>[];
     showAppCommandPalette(
       context,
@@ -777,6 +807,14 @@ class _NgMainPageState extends State<_NgMainContent>
           icon: Icons.add_comment_outlined,
           keywords: const ['compose', 'start', 'new', 'chat'],
         ),
+        if (supportsServerProfileSwitching(scope.connection))
+          PaletteAction(
+            id: 'switch-server-profile',
+            label: ngL.server_profile_switch,
+            hint: scope.gateway.profile ?? ngL.ng_server_default,
+            icon: Icons.layers_outlined,
+            keywords: const ['profile', 'server', 'switch', 'agent'],
+          ),
         PaletteAction(
           id: 'search',
           label: ngL.palette_search_sessions,
@@ -857,6 +895,8 @@ class _NgMainPageState extends State<_NgMainContent>
         switch (action.id) {
           case 'new-chat':
             _newChat();
+          case 'switch-server-profile':
+            unawaited(_pickServerProfile());
           case 'search':
             if (isExpandedWindow(context)) {
               setState(() => _dockedSidebarCollapsed = false);

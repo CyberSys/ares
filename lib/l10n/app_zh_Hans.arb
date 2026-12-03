@@ -7347,5 +7347,19 @@
   "whats_new_500_models": "模型选择器设置，可显示或隐藏提供商和模型。",
   "whats_new_500_fixes": "点按通知会打开正确的聊天，排队的提示不再重复运行。",
   "whats_new_500_languages": "阿拉伯语和繁体中文。",
-  "dictation_paused_tap_to_continue": "听写已暂停 — 点按继续"
+  "dictation_paused_tap_to_continue": "听写已暂停 — 点按继续",
+  "server_profile_label": "服务器配置文件",
+  "server_profile_switch": "切换服务器配置文件",
+  "server_profile_sheet_title": "服务器配置文件",
+  "server_profile_server_default_subtitle": "使用服务器默认配置文件 ({profile})",
+  "server_profile_server_default_hint": "使用服务器默认配置文件",
+  "server_profile_unavailable_current": "所选配置文件已不在此服务器的列表中",
+  "server_profile_load_failed": "无法加载服务器配置文件",
+  "server_profile_unsupported": "此服务器不支持切换配置文件。您当前的连接保持有效。",
+  "server_profile_auth_failed": "加载服务器配置文件时身份验证被拒绝。您当前的连接保持有效。",
+  "server_profile_malformed": "服务器返回了格式异常的配置文件列表。您当前的连接保持有效。",
+  "server_profile_network_failed": "无法连接到服务器以加载配置文件。您当前的连接保持有效。",
+  "server_profile_save_failed": "无法保存所选的服务器配置文件。",
+  "server_profile_switch_connection": "切换连接",
+  "server_profile_saved_connections": "已保存的连接"
 }

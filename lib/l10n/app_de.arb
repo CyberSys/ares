@@ -7347,5 +7347,19 @@
   "whats_new_500_models": "Einstellungen der Modellauswahl zum Ein- und Ausblenden von Anbietern und Modellen.",
   "whats_new_500_fixes": "Tippen auf eine Benachrichtigung öffnet den richtigen Chat, und eingereihte Prompts laufen nicht mehr doppelt.",
   "whats_new_500_languages": "Arabisch und traditionelles Chinesisch.",
-  "dictation_paused_tap_to_continue": "Diktat pausiert — zum Fortfahren tippen"
+  "dictation_paused_tap_to_continue": "Diktat pausiert — zum Fortfahren tippen",
+  "server_profile_label": "Serverprofil",
+  "server_profile_switch": "Serverprofil wechseln",
+  "server_profile_sheet_title": "Serverprofile",
+  "server_profile_server_default_subtitle": "Standardprofil des Servers verwenden ({profile})",
+  "server_profile_server_default_hint": "Standardprofil des Servers verwenden",
+  "server_profile_unavailable_current": "Das ausgewählte Profil ist auf diesem Server nicht mehr aufgeführt",
+  "server_profile_load_failed": "Serverprofile konnten nicht geladen werden",
+  "server_profile_unsupported": "Dieser Server unterstützt keinen Profilwechsel. Deine aktuelle Verbindung bleibt aktiv.",
+  "server_profile_auth_failed": "Die Authentifizierung beim Laden der Serverprofile wurde abgelehnt. Deine aktuelle Verbindung bleibt aktiv.",
+  "server_profile_malformed": "Der Server hat eine unerwartete Profilliste zurückgegeben. Deine aktuelle Verbindung bleibt aktiv.",
+  "server_profile_network_failed": "Der Server konnte zum Laden der Profile nicht erreicht werden. Deine aktuelle Verbindung bleibt aktiv.",
+  "server_profile_save_failed": "Das ausgewählte Serverprofil konnte nicht gespeichert werden.",
+  "server_profile_switch_connection": "Verbindung wechseln",
+  "server_profile_saved_connections": "Gespeicherte Verbindungen"
 }

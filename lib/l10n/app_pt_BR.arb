@@ -7347,5 +7347,19 @@
   "whats_new_500_models": "Configurações do seletor de modelos para mostrar ou ocultar provedores e modelos.",
   "whats_new_500_fixes": "Tocar em uma notificação abre a conversa certa, e os prompts na fila não são mais executados duas vezes.",
   "whats_new_500_languages": "Árabe e chinês tradicional.",
-  "dictation_paused_tap_to_continue": "Ditado pausado — toque para continuar"
+  "dictation_paused_tap_to_continue": "Ditado pausado — toque para continuar",
+  "server_profile_label": "Perfil do servidor",
+  "server_profile_switch": "Trocar perfil do servidor",
+  "server_profile_sheet_title": "Perfis do servidor",
+  "server_profile_server_default_subtitle": "Usar o perfil padrão do servidor ({profile})",
+  "server_profile_server_default_hint": "Usar o perfil padrão do servidor",
+  "server_profile_unavailable_current": "O perfil selecionado não está mais listado neste servidor",
+  "server_profile_load_failed": "Não foi possível carregar os perfis do servidor",
+  "server_profile_unsupported": "Este servidor não oferece suporte à troca de perfil. Sua conexão atual permanece ativa.",
+  "server_profile_auth_failed": "A autenticação foi rejeitada ao carregar os perfis do servidor. Sua conexão atual permanece ativa.",
+  "server_profile_malformed": "O servidor retornou uma lista de perfis inesperada. Sua conexão atual permanece ativa.",
+  "server_profile_network_failed": "Não foi possível acessar o servidor para carregar os perfis. Sua conexão atual permanece ativa.",
+  "server_profile_save_failed": "Não foi possível salvar o perfil do servidor selecionado.",
+  "server_profile_switch_connection": "Trocar conexão",
+  "server_profile_saved_connections": "Conexões salvas"
 }

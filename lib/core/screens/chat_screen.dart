@@ -1985,10 +1985,15 @@ class _ChatScreenState extends State<ChatScreen>
     return projection.rows;
   }
 
-  String get _connectionIdentity =>
-      '${widget.connection.baseUrl}|'
-      '${widget.connection.gatewayPrefix ?? ''}|'
-      '${widget.connection.desktopGatewayUrl ?? ''}';
+  String get _connectionIdentity {
+    final base =
+        '${widget.connection.baseUrl}|'
+        '${widget.connection.gatewayPrefix ?? ''}|'
+        '${widget.connection.desktopGatewayUrl ?? ''}';
+    final profile = widget.connection.gatewayProfile?.trim();
+    if (profile == null || profile.isEmpty) return base;
+    return '$base|profile=$profile';
+  }
 
   /// The catalogue is per profile as well as per connection: a profile switch
   /// on the same socket advertises a different command set.

@@ -4,6 +4,7 @@
 // sign-in. Only how the app looks and which connection NextGen opens on launch
 // are kept here.
 import 'package:flutter/material.dart';
+import '../core/services/server_profile_switcher.dart';
 import '../core/services/turn_notification_service.dart'
     show WindowsToastTarget;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -212,23 +213,80 @@ abstract final class NextGenPreferences {
   static const reopenKey = 'nextgen_reopen_last_chat';
   static bool reopenLastChat(SharedPreferences prefs) =>
       prefs.getBool(reopenKey) ?? true;
+  static const _lastSessionOwnerPrefix = 'nextgen_last_session_owner.';
+  static const _defaultProfileMarker = '__default__';
+
+  static String _lastSessionProfileSlot(String? profile) =>
+      normalizeServerProfile(profile) ?? _defaultProfileMarker;
+
+  static String _lastSessionScopedKey(String connectionId, String? profile) {
+    final slot = _lastSessionProfileSlot(profile);
+    return '$lastSessionKeyPrefix$connectionId::profile:${Uri.encodeComponent(slot)}';
+  }
+
   static String? launchSession(
     SharedPreferences prefs,
     String connectionId, {
+    String? profile,
     String? requested,
   }) =>
       requested ??
-      (reopenLastChat(prefs) ? lastSession(prefs, connectionId) : null);
+      (reopenLastChat(prefs)
+          ? lastSession(prefs, connectionId, profile: profile, scopedOnly: true)
+          : null);
 
-  /// The chat NextGen last had open on [connectionId], reopened on launch.
-  static String? lastSession(SharedPreferences prefs, String connectionId) =>
-      prefs.getString('$lastSessionKeyPrefix$connectionId');
+  /// The chat NextGen last had open on [connectionId] (and [profile]),
+  /// reopened on launch.
+  ///
+  /// When [scopedOnly] is false (default, used by connection-level callers
+  /// that do not pass [profile]), reads the profile-scoped key if [profile]
+  /// is supplied, or the active-connection mirror when omitted. When
+  /// [scopedOnly] is true, reads strictly for [profile] (falling back to the
+  /// legacy unscoped key only when no other profile owns it).
+  static String? lastSession(
+    SharedPreferences prefs,
+    String connectionId, {
+    String? profile,
+    bool scopedOnly = false,
+  }) {
+    if (!scopedOnly && profile == null) {
+      return prefs.getString('$lastSessionKeyPrefix$connectionId');
+    }
+    final slot = _lastSessionProfileSlot(profile);
+    final scopedKey = _lastSessionScopedKey(connectionId, profile);
+    final scoped = prefs.getString(scopedKey);
+    if (scoped != null) return scoped;
+    final owner = prefs.getString('$_lastSessionOwnerPrefix$connectionId');
+    if (owner == null && profile == null) {
+      return prefs.getString('$lastSessionKeyPrefix$connectionId');
+    }
+    if (owner == slot) {
+      return prefs.getString('$lastSessionKeyPrefix$connectionId');
+    }
+    return null;
+  }
 
   static Future<void> setLastSession(
     SharedPreferences prefs,
     String connectionId,
-    String? sessionId,
-  ) => sessionId == null
-      ? prefs.remove('$lastSessionKeyPrefix$connectionId')
-      : prefs.setString('$lastSessionKeyPrefix$connectionId', sessionId);
+    String? sessionId, {
+    String? profile,
+  }) async {
+    final slot = _lastSessionProfileSlot(profile);
+    final scopedKey = _lastSessionScopedKey(connectionId, profile);
+    final mirrorKey = '$lastSessionKeyPrefix$connectionId';
+    final ownerKey = '$_lastSessionOwnerPrefix$connectionId';
+    if (sessionId == null) {
+      await prefs.remove(scopedKey);
+      if (prefs.getString(ownerKey) == slot ||
+          (prefs.getString(ownerKey) == null && profile == null)) {
+        await prefs.remove(mirrorKey);
+      }
+      await prefs.setString(ownerKey, slot);
+    } else {
+      await prefs.setString(scopedKey, sessionId);
+      await prefs.setString(mirrorKey, sessionId);
+      await prefs.setString(ownerKey, slot);
+    }
+  }
 }

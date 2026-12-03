@@ -8293,5 +8293,19 @@
   "whats_new_500_models": "إعدادات منتقي النماذج لإظهار المزوّدين والنماذج أو إخفائهم.",
   "whats_new_500_fixes": "النقر على الإشعار يفتح المحادثة الصحيحة، والطلبات في قائمة الانتظار لم تعد تُنفَّذ مرتين.",
   "whats_new_500_languages": "العربية والصينية التقليدية.",
-  "dictation_paused_tap_to_continue": "توقّف الإملاء مؤقتًا — اضغط للمتابعة"
+  "dictation_paused_tap_to_continue": "توقّف الإملاء مؤقتًا — اضغط للمتابعة",
+  "server_profile_label": "ملف تعريف الخادم",
+  "server_profile_switch": "تبديل ملف تعريف الخادم",
+  "server_profile_sheet_title": "ملفات تعريف الخادم",
+  "server_profile_server_default_subtitle": "استخدام ملف التعريف الافتراضي للخادم ({profile})",
+  "server_profile_server_default_hint": "استخدام ملف التعريف الافتراضي للخادم",
+  "server_profile_unavailable_current": "لم يعد ملف التعريف المحدد مدرجًا على هذا الخادم",
+  "server_profile_load_failed": "تعذّر تحميل ملفات تعريف الخادم",
+  "server_profile_unsupported": "لا يدعم هذا الخادم تبديل ملفات التعريف. يبقى اتصالك الحالي نشطًا.",
+  "server_profile_auth_failed": "رُفضت المصادقة أثناء تحميل ملفات تعريف الخادم. يبقى اتصالك الحالي نشطًا.",
+  "server_profile_malformed": "أرجع الخادم قائمة ملفات تعريف غير متوقعة. يبقى اتصالك الحالي نشطًا.",
+  "server_profile_network_failed": "تعذّر الوصول إلى الخادم لتحميل ملفات التعريف. يبقى اتصالك الحالي نشطًا.",
+  "server_profile_save_failed": "تعذّر حفظ ملف تعريف الخادم المحدد.",
+  "server_profile_switch_connection": "تبديل الاتصال",
+  "server_profile_saved_connections": "الاتصالات المحفوظة"
 }

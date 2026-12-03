@@ -15945,4 +15945,56 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'Диктовка на паузе — нажмите, чтобы продолжить';
+
+  @override
+  String get server_profile_label => 'Профиль сервера';
+
+  @override
+  String get server_profile_switch => 'Переключить профиль сервера';
+
+  @override
+  String get server_profile_sheet_title => 'Профили сервера';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'Использовать профиль сервера по умолчанию ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'Использовать профиль сервера по умолчанию';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'Выбранный профиль больше не указан на этом сервере';
+
+  @override
+  String get server_profile_load_failed =>
+      'Не удалось загрузить профили сервера';
+
+  @override
+  String get server_profile_unsupported =>
+      'Этот сервер не поддерживает переключение профилей. Текущее подключение остаётся активным.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'При загрузке профилей сервера аутентификация была отклонена. Текущее подключение остаётся активным.';
+
+  @override
+  String get server_profile_malformed =>
+      'Сервер вернул неожиданный список профилей. Текущее подключение остаётся активным.';
+
+  @override
+  String get server_profile_network_failed =>
+      'Не удалось связаться с сервером для загрузки профилей. Текущее подключение остаётся активным.';
+
+  @override
+  String get server_profile_save_failed =>
+      'Не удалось сохранить выбранный профиль сервера.';
+
+  @override
+  String get server_profile_switch_connection => 'Переключить подключение';
+
+  @override
+  String get server_profile_saved_connections => 'Сохранённые подключения';
 }

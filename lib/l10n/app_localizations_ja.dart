@@ -15315,4 +15315,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dictation_paused_tap_to_continue => '音声入力を一時停止しました — タップして続ける';
+
+  @override
+  String get server_profile_label => 'サーバープロファイル';
+
+  @override
+  String get server_profile_switch => 'サーバープロファイルを切り替え';
+
+  @override
+  String get server_profile_sheet_title => 'サーバープロファイル';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'サーバーのデフォルトプロファイルを使用 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => 'サーバーのデフォルトプロファイルを使用';
+
+  @override
+  String get server_profile_unavailable_current => '選択中のプロファイルはこのサーバーの一覧にありません';
+
+  @override
+  String get server_profile_load_failed => 'サーバープロファイルを読み込めませんでした';
+
+  @override
+  String get server_profile_unsupported =>
+      'このサーバーはプロファイル切り替えに対応していません。現在の接続はそのまま維持されます。';
+
+  @override
+  String get server_profile_auth_failed =>
+      'サーバープロファイルの読み込み中に認証が拒否されました。現在の接続はそのまま維持されます。';
+
+  @override
+  String get server_profile_malformed =>
+      'サーバーから予期しないプロファイル一覧が返されました。現在の接続はそのまま維持されます。';
+
+  @override
+  String get server_profile_network_failed =>
+      'プロファイルを読み込むためにサーバーへ接続できませんでした。現在の接続はそのまま維持されます。';
+
+  @override
+  String get server_profile_save_failed => '選択したサーバープロファイルを保存できませんでした。';
+
+  @override
+  String get server_profile_switch_connection => '接続を切り替え';
+
+  @override
+  String get server_profile_saved_connections => '保存済みの接続';
 }

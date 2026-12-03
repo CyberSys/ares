@@ -27,6 +27,7 @@ import 'hermes_sign_in.dart';
 import 'tls_client_factory.dart';
 import 'main_model_route.dart';
 import 'gateway_headers.dart';
+import 'server_profile_switcher.dart';
 
 // Re-export for convenience
 export '../models/connection.dart';
@@ -907,6 +908,55 @@ class ConnectionManager {
           previousConnections: previousConnections,
         );
       });
+
+  /// Persists the selected server profile on the existing saved connection
+  /// [connId] without creating duplicates or altering credentials, origin,
+  /// prefixes, mTLS identity, or custom headers.
+  ///
+  /// Does not fire [ConnectionMutationBarrier] because the server account and
+  /// credentials have not changed: any running turn in the original profile
+  /// scope keeps its recovery authority intact while browsing another profile.
+  Future<SavedConnection?> setGatewayProfile(
+    String connId,
+    String? gatewayProfile, {
+    SavedConnection? current,
+  }) async {
+    final normalized = normalizeServerProfile(gatewayProfile);
+    if (normalized != null && !isValidServerProfileName(normalized)) {
+      throw ArgumentError.value(
+        gatewayProfile,
+        'gatewayProfile',
+        'Invalid server profile name',
+      );
+    }
+    SavedConnection? updated;
+    await _withSavedListTransaction([], () async {
+      final list = _connectionsFromMaps(_readConnectionMaps());
+      final idx = list.indexWhere((c) => c.id == connId);
+      if (idx < 0) return;
+      final nextMeta = list[idx].copyWith(
+        gatewayProfile: normalized,
+        clearGatewayProfile: normalized == null,
+      );
+      list[idx] = nextMeta;
+      await _saveAll(list);
+      if (current != null && current.id == connId) {
+        updated = current.copyWith(
+          gatewayProfile: normalized,
+          clearGatewayProfile: normalized == null,
+        );
+      } else {
+        final encoded = await _readEncodedCredentials(connId);
+        updated = encoded == null
+            ? nextMeta
+            : _applyCredentials(
+                nextMeta,
+                _ConnectionCredentials.decode(encoded),
+              );
+      }
+    });
+    return updated;
+  }
 
   Future<void> deleteConnection(String id) =>
       _withSavedListTransaction([id], () async {

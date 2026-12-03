@@ -8305,5 +8305,19 @@
   "whats_new_500_models": "模型選擇器設定，可顯示或隱藏提供者和模型。",
   "whats_new_500_fixes": "點按通知會開啟正確的聊天，排入佇列的提示不再重複執行。",
   "whats_new_500_languages": "阿拉伯文和繁體中文。",
-  "dictation_paused_tap_to_continue": "聽寫已暫停 — 點一下繼續"
+  "dictation_paused_tap_to_continue": "聽寫已暫停 — 點一下繼續",
+  "server_profile_label": "伺服器設定檔",
+  "server_profile_switch": "切換伺服器設定檔",
+  "server_profile_sheet_title": "伺服器設定檔",
+  "server_profile_server_default_subtitle": "使用伺服器預設設定檔 ({profile})",
+  "server_profile_server_default_hint": "使用伺服器預設設定檔",
+  "server_profile_unavailable_current": "所選設定檔已不在此伺服器的清單中",
+  "server_profile_load_failed": "無法載入伺服器設定檔",
+  "server_profile_unsupported": "此伺服器不支援切換設定檔。您目前的連線仍保持有效。",
+  "server_profile_auth_failed": "載入伺服器設定檔時驗證遭拒。您目前的連線仍保持有效。",
+  "server_profile_malformed": "伺服器傳回了非預期的設定檔清單。您目前的連線仍保持有效。",
+  "server_profile_network_failed": "無法連線至伺服器以載入設定檔。您目前的連線仍保持有效。",
+  "server_profile_save_failed": "無法儲存所選的伺服器設定檔。",
+  "server_profile_switch_connection": "切換連線",
+  "server_profile_saved_connections": "已儲存的連線"
 }

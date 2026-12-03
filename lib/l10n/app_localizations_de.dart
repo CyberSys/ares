@@ -15970,4 +15970,56 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'Diktat pausiert — zum Fortfahren tippen';
+
+  @override
+  String get server_profile_label => 'Serverprofil';
+
+  @override
+  String get server_profile_switch => 'Serverprofil wechseln';
+
+  @override
+  String get server_profile_sheet_title => 'Serverprofile';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'Standardprofil des Servers verwenden ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'Standardprofil des Servers verwenden';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'Das ausgewählte Profil ist auf diesem Server nicht mehr aufgeführt';
+
+  @override
+  String get server_profile_load_failed =>
+      'Serverprofile konnten nicht geladen werden';
+
+  @override
+  String get server_profile_unsupported =>
+      'Dieser Server unterstützt keinen Profilwechsel. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'Die Authentifizierung beim Laden der Serverprofile wurde abgelehnt. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_malformed =>
+      'Der Server hat eine unerwartete Profilliste zurückgegeben. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_network_failed =>
+      'Der Server konnte zum Laden der Profile nicht erreicht werden. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_save_failed =>
+      'Das ausgewählte Serverprofil konnte nicht gespeichert werden.';
+
+  @override
+  String get server_profile_switch_connection => 'Verbindung wechseln';
+
+  @override
+  String get server_profile_saved_connections => 'Gespeicherte Verbindungen';
 }

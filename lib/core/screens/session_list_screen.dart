@@ -9,16 +9,19 @@ import '../services/ai_search_query_rewriter.dart';
 import '../services/chat_space_store.dart';
 import '../services/composer_draft_store.dart';
 import '../services/connection_manager.dart';
+import '../services/dashboard_api_client.dart';
 import '../services/desktop_gateway_client.dart';
 import '../services/gateway_turn_application_controller.dart';
 import '../services/chat_pins.dart';
 import '../services/local_chat_pin_store.dart';
+import '../services/server_profile_switcher.dart';
 import '../services/session_archive_ledger.dart';
 import '../services/session_search_client.dart';
 import '../services/session_search_preferences.dart';
 import '../services/model_picker_visibility.dart';
 import '../services/ws_client.dart';
 import '../theme/hermes_theme.dart';
+import '../widgets/server_profile_sheet.dart';
 import '../widgets/session_name_dialog.dart';
 import 'chat_screen.dart';
 import 'settings_screen.dart';
@@ -65,6 +68,14 @@ class SessionListScreen extends StatefulWidget {
   )?
   testChatScreenBuilder;
 
+  /// Optional connection manager for persisting in-place server-profile
+  /// switches.
+  final ConnectionManager? connectionManager;
+
+  /// Test-only seam for driving server-profile discovery without a live server.
+  @visibleForTesting
+  final ServerProfileLoader? testProfileLoader;
+
   const SessionListScreen({
     required this.connection,
     required this.turnApplicationController,
@@ -73,6 +84,8 @@ class SessionListScreen extends StatefulWidget {
     this.testPreferencesLoader,
     this.testSessionScreenBuilder,
     this.testChatScreenBuilder,
+    this.connectionManager,
+    this.testProfileLoader,
     super.key,
   });
 
@@ -88,7 +101,8 @@ class _SessionListScreenState extends State<SessionListScreen> {
   late final ApiClient _client;
   DesktopGatewayClient? _desktopGateway;
   final _searchController = TextEditingController();
-  List<SavedConnection> _profiles = const [];
+  List<SavedConnection> _savedConnections = const [];
+  int _profileSwitchGeneration = 0;
   List<Session> _sessions = [];
   Set<String> _excludedSources = {};
   final Set<String> _pinningSessionIds = {};
@@ -214,7 +228,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
         _desktopGateway = null;
       }
     }
-    _loadProfiles();
+    _loadSavedConnections();
     _loadChatSpaces();
     _loadSearchPreferences();
     _checkHealth();
@@ -609,15 +623,22 @@ class _SessionListScreenState extends State<SessionListScreen> {
       ),
   ];
 
-  Future<void> _loadProfiles() async {
+  String get _profileStorageKey => connectionProfileScopeKey(
+    widget.connection.id,
+    widget.connection.gatewayProfile,
+  );
+
+  Future<void> _loadSavedConnections() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _profiles = ConnectionManager(prefs).getConnections());
+    setState(
+      () => _savedConnections = ConnectionManager(prefs).getConnections(),
+    );
   }
 
   Future<void> _loadChatSpaces() async {
     final prefs = await SharedPreferences.getInstance();
-    final store = ChatSpaceStore(prefs, connectionId: widget.connection.id);
+    final store = ChatSpaceStore(prefs, connectionId: _profileStorageKey);
     final state = await store.load();
     if (!mounted) return;
     setState(() {
@@ -626,52 +647,117 @@ class _SessionListScreenState extends State<SessionListScreen> {
     });
   }
 
-  Future<void> _switchProfile(String profileId) async {
-    if (profileId == widget.connection.id) return;
-    final profile = _profiles.where((item) => item.id == profileId).firstOrNull;
-    if (profile == null) return;
+  Future<void> _switchConnection(String connectionId) async {
+    if (connectionId == widget.connection.id) return;
+    final target = _savedConnections
+        .where((item) => item.id == connectionId)
+        .firstOrNull;
+    if (target == null) return;
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('last_connection_id', profile.id);
+    await prefs.setString('last_connection_id', target.id);
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => SessionListScreen(
-          connection: profile,
+          connection: target,
           turnApplicationController: widget.turnApplicationController,
+          connectionManager: widget.connectionManager,
+          testProfileLoader: widget.testProfileLoader,
         ),
       ),
     );
   }
 
-  PopupMenuButton<String> _buildProfileSelector() {
+  Future<void> _openServerProfilePicker() async {
+    if (!supportsServerProfileSwitching(widget.connection)) return;
+    final generation = ++_profileSwitchGeneration;
+    final client = _client;
+    final selection = await showServerProfileSheet(
+      context,
+      connection: widget.connection,
+      dashboard: client is DashboardApiClient ? client.dashboard : null,
+      testHttpClient: widget.testHttpClient,
+      loadProfiles: widget.testProfileLoader,
+    );
+    if (selection == null ||
+        !mounted ||
+        generation != _profileSwitchGeneration) {
+      return;
+    }
+    final nextProfile = normalizeServerProfile(selection.profile);
+    if (nextProfile ==
+        normalizeServerProfile(widget.connection.gatewayProfile)) {
+      return;
+    }
+    try {
+      final manager =
+          widget.connectionManager ??
+          ConnectionManager(await SharedPreferences.getInstance());
+      final updated =
+          await manager.setGatewayProfile(
+            widget.connection.id,
+            nextProfile,
+            current: widget.connection,
+          ) ??
+          widget.connection.copyWith(
+            gatewayProfile: nextProfile,
+            clearGatewayProfile: nextProfile == null,
+          );
+      if (!mounted || generation != _profileSwitchGeneration) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SessionListScreen(
+            connection: updated,
+            turnApplicationController: widget.turnApplicationController,
+            testHttpClient: widget.testHttpClient,
+            testSessionPageSize: widget.testSessionPageSize,
+            testPreferencesLoader: widget.testPreferencesLoader,
+            testSessionScreenBuilder: widget.testSessionScreenBuilder,
+            testChatScreenBuilder: widget.testChatScreenBuilder,
+            connectionManager: widget.connectionManager,
+            testProfileLoader: widget.testProfileLoader,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.server_profile_save_failed)),
+      );
+    }
+  }
+
+  PopupMenuButton<String> _buildConnectionSelector() {
     return PopupMenuButton<String>(
-      tooltip: context.l10n.switch_profile,
-      icon: const Icon(Icons.account_tree_outlined),
-      onSelected: _switchProfile,
+      key: const ValueKey('session-list-connection-switcher'),
+      tooltip: context.l10n.server_profile_switch_connection,
+      icon: const Icon(Icons.dns_outlined),
+      onSelected: _switchConnection,
       itemBuilder: (context) => [
         PopupMenuItem<String>(
           enabled: false,
           child: Text(
-            context.l10n.profile,
-            style: TextStyle(fontWeight: FontWeight.w700),
+            context.l10n.server_profile_saved_connections,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
-        ..._profiles.map(
-          (profile) => PopupMenuItem<String>(
-            value: profile.id,
+        ..._savedConnections.map(
+          (conn) => PopupMenuItem<String>(
+            value: conn.id,
             child: Row(
               children: [
                 Icon(
-                  profile.id == widget.connection.id
+                  conn.id == widget.connection.id
                       ? Icons.check_circle
                       : Icons.circle_outlined,
                   size: 18,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(profile.label, overflow: TextOverflow.ellipsis),
+                  child: Text(conn.label, overflow: TextOverflow.ellipsis),
                 ),
               ],
             ),
@@ -692,6 +778,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
   void dispose() {
     _sessionsGeneration++;
     _searchRequestGeneration++;
+    _profileSwitchGeneration++;
     _searchDebounceTimer?.cancel();
     _searchClient?.close();
     _searchDashboard?.close();
@@ -1057,7 +1144,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
     try {
       final migrated = await migrateLegacyChatPins(
         _client,
-        LocalChatPinStore(prefs, connectionId: widget.connection.id),
+        LocalChatPinStore(prefs, connectionId: _profileStorageKey),
       );
       if (mounted && migrated > 0) await _fetchSessions();
     } catch (_) {
@@ -1088,7 +1175,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
               SharedPreferences.getInstance());
       if (!mounted || generation != _sessionsGeneration) return;
       unawaited(_migrateLegacyPins(prefs));
-      final key = 'excluded_session_sources_${widget.connection.id}';
+      final key = 'excluded_session_sources_$_profileStorageKey';
       final excluded = prefs.getStringList(key) ?? [];
       // The gateway back-fills every server pin onto each page, so an old
       // pinned chat is already here without an extra exact-id read.
@@ -1098,7 +1185,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
           .toList();
       final store =
           _spaceStore ??
-          ChatSpaceStore(prefs, connectionId: widget.connection.id);
+          ChatSpaceStore(prefs, connectionId: _profileStorageKey);
       // Scan exhaustion is decided client-side, never by `has_more`: the stock
       // gateway computes it from the non-pinned rows in the combined
       // response (api_server.py: windowed >= limit), so any window holding
@@ -1184,9 +1271,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       // replace this generation. Recheck before touching paging state.
       if (!mounted || generation != _sessionsGeneration) return;
       final excluded =
-          prefs.getStringList(
-            'excluded_session_sources_${widget.connection.id}',
-          ) ??
+          prefs.getStringList('excluded_session_sources_$_profileStorageKey') ??
           [];
       final existing = _sessions.map((s) => s.id).toSet();
       final incoming = _savedPins
@@ -1444,7 +1529,14 @@ class _SessionListScreenState extends State<SessionListScreen> {
         ),
         centerTitle: true,
         actions: [
-          _buildProfileSelector(),
+          if (supportsServerProfileSwitching(widget.connection))
+            IconButton(
+              key: const ValueKey('session-list-server-profile-button'),
+              tooltip: context.l10n.server_profile_switch,
+              icon: const Icon(Icons.layers_outlined),
+              onPressed: _openServerProfilePicker,
+            ),
+          _buildConnectionSelector(),
           if (!_healthOk)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -1496,9 +1588,36 @@ class _SessionListScreenState extends State<SessionListScreen> {
                     widget.connection.label,
                     style: TextStyle(fontSize: 12, color: tokens.muted),
                   ),
+                  if (supportsServerProfileSwitching(widget.connection)) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.connection.gatewayProfile ??
+                          context.l10n.ng_server_default,
+                      key: const ValueKey('session-list-drawer-server-profile'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.onSurface,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
+            if (supportsServerProfileSwitching(widget.connection))
+              ListTile(
+                key: const Key('session-list-drawer-switch-profile'),
+                leading: const Icon(Icons.layers_outlined),
+                title: Text(context.l10n.server_profile_label),
+                subtitle: Text(
+                  widget.connection.gatewayProfile ??
+                      context.l10n.ng_server_default,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  unawaited(_openServerProfilePicker());
+                },
+              ),
             ListTile(
               key: const Key('open-spaces'),
               leading: const Icon(Icons.folder_copy_outlined),

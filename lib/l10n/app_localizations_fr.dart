@@ -16030,4 +16030,56 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'Dictée en pause — appuyez pour continuer';
+
+  @override
+  String get server_profile_label => 'Profil du serveur';
+
+  @override
+  String get server_profile_switch => 'Changer de profil serveur';
+
+  @override
+  String get server_profile_sheet_title => 'Profils du serveur';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'Utiliser le profil par défaut du serveur ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'Utiliser le profil par défaut du serveur';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'Le profil sélectionné n\'est plus répertorié sur ce serveur';
+
+  @override
+  String get server_profile_load_failed =>
+      'Impossible de charger les profils du serveur';
+
+  @override
+  String get server_profile_unsupported =>
+      'Ce serveur ne prend pas en charge le changement de profil. Votre connexion actuelle reste active.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'L\'authentification a été refusée lors du chargement des profils du serveur. Votre connexion actuelle reste active.';
+
+  @override
+  String get server_profile_malformed =>
+      'Le serveur a renvoyé une liste de profils inattendue. Votre connexion actuelle reste active.';
+
+  @override
+  String get server_profile_network_failed =>
+      'Impossible de joindre le serveur pour charger les profils. Votre connexion actuelle reste active.';
+
+  @override
+  String get server_profile_save_failed =>
+      'Impossible d\'enregistrer le profil du serveur sélectionné.';
+
+  @override
+  String get server_profile_switch_connection => 'Changer de connexion';
+
+  @override
+  String get server_profile_saved_connections => 'Connexions enregistrées';
 }

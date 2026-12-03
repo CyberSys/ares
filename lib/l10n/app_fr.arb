@@ -7347,5 +7347,19 @@
   "whats_new_500_models": "Réglages du sélecteur de modèles pour afficher ou masquer des fournisseurs et des modèles.",
   "whats_new_500_fixes": "Toucher une notification ouvre la bonne discussion, et les prompts en file d'attente ne s'exécutent plus deux fois.",
   "whats_new_500_languages": "Arabe et chinois traditionnel.",
-  "dictation_paused_tap_to_continue": "Dictée en pause — appuyez pour continuer"
+  "dictation_paused_tap_to_continue": "Dictée en pause — appuyez pour continuer",
+  "server_profile_label": "Profil du serveur",
+  "server_profile_switch": "Changer de profil serveur",
+  "server_profile_sheet_title": "Profils du serveur",
+  "server_profile_server_default_subtitle": "Utiliser le profil par défaut du serveur ({profile})",
+  "server_profile_server_default_hint": "Utiliser le profil par défaut du serveur",
+  "server_profile_unavailable_current": "Le profil sélectionné n'est plus répertorié sur ce serveur",
+  "server_profile_load_failed": "Impossible de charger les profils du serveur",
+  "server_profile_unsupported": "Ce serveur ne prend pas en charge le changement de profil. Votre connexion actuelle reste active.",
+  "server_profile_auth_failed": "L'authentification a été refusée lors du chargement des profils du serveur. Votre connexion actuelle reste active.",
+  "server_profile_malformed": "Le serveur a renvoyé une liste de profils inattendue. Votre connexion actuelle reste active.",
+  "server_profile_network_failed": "Impossible de joindre le serveur pour charger les profils. Votre connexion actuelle reste active.",
+  "server_profile_save_failed": "Impossible d'enregistrer le profil du serveur sélectionné.",
+  "server_profile_switch_connection": "Changer de connexion",
+  "server_profile_saved_connections": "Connexions enregistrées"
 }

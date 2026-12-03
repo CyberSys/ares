@@ -15743,4 +15743,54 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'توقّف الإملاء مؤقتًا — اضغط للمتابعة';
+
+  @override
+  String get server_profile_label => 'ملف تعريف الخادم';
+
+  @override
+  String get server_profile_switch => 'تبديل ملف تعريف الخادم';
+
+  @override
+  String get server_profile_sheet_title => 'ملفات تعريف الخادم';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'استخدام ملف التعريف الافتراضي للخادم ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'استخدام ملف التعريف الافتراضي للخادم';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'لم يعد ملف التعريف المحدد مدرجًا على هذا الخادم';
+
+  @override
+  String get server_profile_load_failed => 'تعذّر تحميل ملفات تعريف الخادم';
+
+  @override
+  String get server_profile_unsupported =>
+      'لا يدعم هذا الخادم تبديل ملفات التعريف. يبقى اتصالك الحالي نشطًا.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'رُفضت المصادقة أثناء تحميل ملفات تعريف الخادم. يبقى اتصالك الحالي نشطًا.';
+
+  @override
+  String get server_profile_malformed =>
+      'أرجع الخادم قائمة ملفات تعريف غير متوقعة. يبقى اتصالك الحالي نشطًا.';
+
+  @override
+  String get server_profile_network_failed =>
+      'تعذّر الوصول إلى الخادم لتحميل ملفات التعريف. يبقى اتصالك الحالي نشطًا.';
+
+  @override
+  String get server_profile_save_failed => 'تعذّر حفظ ملف تعريف الخادم المحدد.';
+
+  @override
+  String get server_profile_switch_connection => 'تبديل الاتصال';
+
+  @override
+  String get server_profile_saved_connections => 'الاتصالات المحفوظة';
 }

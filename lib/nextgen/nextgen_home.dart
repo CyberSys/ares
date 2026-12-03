@@ -11,6 +11,8 @@ import '../core/services/client_direct_voice.dart';
 import '../core/services/connection_manager.dart';
 import '../core/services/gateway_fleet.dart';
 import '../core/services/hermes_sign_in.dart';
+import '../core/services/server_profile_switcher.dart';
+import '../core/widgets/server_profile_sheet.dart';
 import '../core/workspace/profile_presentation_store.dart';
 import 'data/nextgen_gateway.dart';
 import 'nextgen_preferences.dart';
@@ -25,6 +27,7 @@ class NextGenHome extends StatefulWidget {
     super.key,
     required this.connManager,
     this.testGatewayFactory,
+    this.testProfileLoader,
     this.shareIntents,
     this.launchIntents,
   });
@@ -33,6 +36,8 @@ class NextGenHome extends StatefulWidget {
   final ConnectionManager connManager;
   @visibleForTesting
   final NextGenGateway Function(SavedConnection)? testGatewayFactory;
+  @visibleForTesting
+  final ServerProfileLoader? testProfileLoader;
 
   @override
   State<NextGenHome> createState() => _NextGenHomeState();
@@ -43,6 +48,7 @@ class _NextGenHomeState extends State<NextGenHome> {
   List<SavedConnection>? _connections;
   NextGenGateway? _gateway;
   String? _loadError;
+  int _profileSwitchGeneration = 0;
 
   bool _coldStart = true;
 
@@ -116,6 +122,7 @@ class _NextGenHomeState extends State<NextGenHome> {
 
   @override
   void dispose() {
+    _profileSwitchGeneration++;
     nextGenOpenRequest.removeListener(_onOpenRequest);
     nextGenConnectionRequest.removeListener(_onConnectionRequest);
     _gateway?.dispose();
@@ -221,10 +228,44 @@ class _NextGenHomeState extends State<NextGenHome> {
       a.signInMethod == b.signInMethod;
 
   Future<void> _switchTo(String id) async {
+    _profileSwitchGeneration++;
     final target = _connections?.where((c) => c.id == id).firstOrNull;
     if (target == null) return;
     _navigator.currentState?.popUntil((r) => r.isFirst);
     _use(target);
+  }
+
+  Future<void> _switchServerProfile(String? profile) async {
+    final currentGateway = _gateway;
+    if (currentGateway == null) return;
+    final connection = currentGateway.connection;
+    if (!supportsServerProfileSwitching(connection)) return;
+    final nextProfile = normalizeServerProfile(profile);
+    if (normalizeServerProfile(connection.gatewayProfile) == nextProfile) {
+      return;
+    }
+    final generation = ++_profileSwitchGeneration;
+    final updated = await _manager.setGatewayProfile(
+      connection.id,
+      nextProfile,
+      current: connection,
+    );
+    if (!mounted ||
+        generation != _profileSwitchGeneration ||
+        updated == null ||
+        _gateway?.connection.id != connection.id) {
+      return;
+    }
+    final list = _connections;
+    if (list != null) {
+      setState(() {
+        _connections = [
+          for (final item in list) item.id == updated.id ? updated : item,
+        ];
+      });
+    }
+    _navigator.currentState?.popUntil((r) => r.isFirst);
+    _use(updated, force: true);
   }
 
   Future<void> _connectFlow({SavedConnection? existing}) async {
@@ -248,6 +289,7 @@ class _NextGenHomeState extends State<NextGenHome> {
   }
 
   Future<void> _signOut(SavedConnection connection) async {
+    _profileSwitchGeneration++;
     // Client-direct voice keys held in memory go first: nothing fetched for
     // this account may outlive the sign-out.
     VoiceClientRuntime.closeAll();
@@ -309,6 +351,8 @@ class _NextGenHomeState extends State<NextGenHome> {
       gateway: gateway,
       connections: connections,
       switchTo: _switchTo,
+      switchServerProfile: _switchServerProfile,
+      testProfileLoader: widget.testProfileLoader,
       addGateway: () => _connectFlow(),
       signOut: _signOut,
       reload: _reload,

@@ -15019,6 +15019,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
+
+  @override
+  String get server_profile_label => '服务器配置文件';
+
+  @override
+  String get server_profile_switch => '切换服务器配置文件';
+
+  @override
+  String get server_profile_sheet_title => '服务器配置文件';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '使用服务器默认配置文件 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '使用服务器默认配置文件';
+
+  @override
+  String get server_profile_unavailable_current => '所选配置文件已不在此服务器的列表中';
+
+  @override
+  String get server_profile_load_failed => '无法加载服务器配置文件';
+
+  @override
+  String get server_profile_unsupported => '此服务器不支持切换配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_auth_failed => '加载服务器配置文件时身份验证被拒绝。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_malformed => '服务器返回了格式异常的配置文件列表。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_network_failed => '无法连接到服务器以加载配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_save_failed => '无法保存所选的服务器配置文件。';
+
+  @override
+  String get server_profile_switch_connection => '切换连接';
+
+  @override
+  String get server_profile_saved_connections => '已保存的连接';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30036,6 +30080,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
+
+  @override
+  String get server_profile_label => '服务器配置文件';
+
+  @override
+  String get server_profile_switch => '切换服务器配置文件';
+
+  @override
+  String get server_profile_sheet_title => '服务器配置文件';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '使用服务器默认配置文件 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '使用服务器默认配置文件';
+
+  @override
+  String get server_profile_unavailable_current => '所选配置文件已不在此服务器的列表中';
+
+  @override
+  String get server_profile_load_failed => '无法加载服务器配置文件';
+
+  @override
+  String get server_profile_unsupported => '此服务器不支持切换配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_auth_failed => '加载服务器配置文件时身份验证被拒绝。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_malformed => '服务器返回了格式异常的配置文件列表。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_network_failed => '无法连接到服务器以加载配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_save_failed => '无法保存所选的服务器配置文件。';
+
+  @override
+  String get server_profile_switch_connection => '切换连接';
+
+  @override
+  String get server_profile_saved_connections => '已保存的连接';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -45061,4 +45149,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dictation_paused_tap_to_continue => '聽寫已暫停 — 點一下繼續';
+
+  @override
+  String get server_profile_label => '伺服器設定檔';
+
+  @override
+  String get server_profile_switch => '切換伺服器設定檔';
+
+  @override
+  String get server_profile_sheet_title => '伺服器設定檔';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '使用伺服器預設設定檔 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '使用伺服器預設設定檔';
+
+  @override
+  String get server_profile_unavailable_current => '所選設定檔已不在此伺服器的清單中';
+
+  @override
+  String get server_profile_load_failed => '無法載入伺服器設定檔';
+
+  @override
+  String get server_profile_unsupported => '此伺服器不支援切換設定檔。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_auth_failed => '載入伺服器設定檔時驗證遭拒。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_malformed => '伺服器傳回了非預期的設定檔清單。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_network_failed => '無法連線至伺服器以載入設定檔。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_save_failed => '無法儲存所選的伺服器設定檔。';
+
+  @override
+  String get server_profile_switch_connection => '切換連線';
+
+  @override
+  String get server_profile_saved_connections => '已儲存的連線';
 }

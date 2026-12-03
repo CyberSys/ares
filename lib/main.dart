@@ -1099,6 +1099,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
           builder: (_) => WorkspaceScreen(
             connection: connection,
             turnApplicationController: _turnApplicationController,
+            connectionManager: widget.connManager,
           ),
         ),
       ),
@@ -1335,6 +1336,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
             builder: (_) => WorkspaceScreen(
               connection: connection,
               turnApplicationController: _turnApplicationController,
+              connectionManager: widget.connManager,
             ),
           ),
         );
@@ -1874,7 +1876,7 @@ class HomeScreenState extends State<HomeScreen> {
     final initialQuickChat =
         widget.launchIntents?.takePendingQuickChat() == true &&
         sharedPayload == null;
-    Navigator.push(
+    Navigator.push<void>(
       context,
       MaterialPageRoute(
         builder: (_) => WorkspaceScreen(
@@ -1883,9 +1885,12 @@ class HomeScreenState extends State<HomeScreen> {
           initialSharedPayload: sharedPayload,
           initialQuickChat: initialQuickChat,
           sessionsRefreshInterval: const Duration(seconds: 10),
+          connectionManager: widget.connManager,
         ),
       ),
-    );
+    ).then((_) {
+      if (mounted) _refresh();
+    });
   }
 
   Future<void> _showAddDialog() async {
