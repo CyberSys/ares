@@ -100,6 +100,7 @@ import '../services/legal_links.dart';
 import '../services/turn_notification_service.dart';
 import '../services/completion_cue_player.dart';
 import '../services/notification_approval_authority.dart';
+import '../services/server_profile_switcher.dart';
 import '../services/notification_prefs.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
@@ -4496,6 +4497,8 @@ class _ChatScreenState extends State<ChatScreen>
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
           'requestId': serverRequestId,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
           ..._notificationApprovalOrigin,
         }),
       ),
@@ -4521,6 +4524,9 @@ class _ChatScreenState extends State<ChatScreen>
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
+          ..._notificationApprovalOrigin,
         }),
       ),
     );
@@ -4554,6 +4560,9 @@ class _ChatScreenState extends State<ChatScreen>
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
+          ..._notificationApprovalOrigin,
         }),
       ),
     );
@@ -4585,6 +4594,9 @@ class _ChatScreenState extends State<ChatScreen>
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
+          ..._notificationApprovalOrigin,
         }),
       ),
     );

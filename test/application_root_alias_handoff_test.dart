@@ -788,11 +788,16 @@ void main() {
                 f.terminals.single['title'],
                 failure ? 'Hermes turn failed' : 'Hermes response ready',
               );
-              expect(jsonDecode(f.terminals.single['payload'] as String), {
-                'sessionId': 'stored',
-                'connectionId': f.connection.id,
-                'turnId': winnerTurn,
-              });
+              final terminalPayload =
+                  jsonDecode(f.terminals.single['payload'] as String)
+                      as Map<String, dynamic>;
+              expect(terminalPayload['sessionId'], 'stored');
+              expect(terminalPayload['connectionId'], f.connection.id);
+              expect(terminalPayload['turnId'], winnerTurn);
+              expect(terminalPayload['profile'], f.connection.gatewayProfile);
+              expect(terminalPayload['profileScoped'], isTrue);
+              expect(terminalPayload['approvalAccount'], isNotNull);
+              expect(terminalPayload['approvalMutation'], isNotNull);
               expect(
                 f.server.prompts.single['text'],
                 canonicalActive
@@ -837,6 +842,7 @@ void main() {
                   await tester.runAsync(
                     () => ComposerDraftStore.read(
                       connectionId: f.connection.id,
+                      profile: f.connection.gatewayProfile,
                       sessionId: 'stored',
                     ),
                   ),

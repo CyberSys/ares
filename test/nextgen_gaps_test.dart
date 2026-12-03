@@ -73,7 +73,9 @@ void main() {
       expect(routeNotificationToNextGen('c1', null), isFalse);
       expect(routeNotificationToNextGen('', 's1'), isFalse);
       expect(routeNotificationToNextGen('c1', 's1'), isTrue);
-      expect(nextGenOpenRequest.value, (connectionId: 'c1', sessionId: 's1'));
+      expect(nextGenOpenRequest.value?.connectionId, 'c1');
+      expect(nextGenOpenRequest.value?.sessionId, 's1');
+      expect(nextGenOpenRequest.value?.hasProfile, isFalse);
     });
   });
 

@@ -20,6 +20,7 @@ import '../utils/android_prompt_context.dart';
 import '../utils/platform_capabilities.dart' show isWindowsPlatform;
 import 'windows_toast_ledger.dart';
 import 'client_certificate_service.dart';
+import 'composer_draft_store.dart';
 import 'connection_mutation_barrier.dart';
 import 'dashboard_api_client.dart';
 import 'desktop_gateway_client.dart';
@@ -934,6 +935,12 @@ class ConnectionManager {
       final list = _connectionsFromMaps(_readConnectionMaps());
       final idx = list.indexWhere((c) => c.id == connId);
       if (idx < 0) return;
+      // Migrate pre-upgrade unscoped drafts/aliases/held prompts once to the
+      // saved pre-switch profile before persisting the new profile selection.
+      await ComposerDraftStore.migrateLegacyConnectionDrafts(
+        connectionId: connId,
+        ownerProfile: list[idx].gatewayProfile,
+      );
       final nextMeta = list[idx].copyWith(
         gatewayProfile: normalized,
         clearGatewayProfile: normalized == null,

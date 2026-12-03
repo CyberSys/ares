@@ -1370,6 +1370,7 @@ class _SessionListScreenState extends State<SessionListScreen> {
       // A deleted session must not leave an orphaned draft behind.
       await ComposerDraftStore.remove(
         connectionId: widget.connection.id,
+        profile: widget.connection.gatewayProfile,
         sessionId: session.id,
       );
       await _spaceStore?.assignSession(session.id, null);

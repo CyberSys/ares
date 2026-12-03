@@ -4,6 +4,7 @@
 // sign-in. Only how the app looks and which connection NextGen opens on launch
 // are kept here.
 import 'package:flutter/material.dart';
+import '../core/services/notification_approval_authority.dart';
 import '../core/services/server_profile_switcher.dart';
 import '../core/services/turn_notification_service.dart'
     show WindowsToastTarget;
@@ -14,11 +15,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// resolves it at startup: a saved choice wins, fresh installs get NextGen.
 final ValueNotifier<bool> nextGenEnabled = ValueNotifier(false);
 
-/// A chat a notification tap asked NextGen to open.
-typedef NgOpenRequest = ({String connectionId, String sessionId});
+/// A chat a notification tap asked NextGen to open, carrying its immutable
+/// origin profile and optional account/mutation provenance.
+typedef NgOpenRequest = ({
+  String connectionId,
+  String sessionId,
+  String? profile,
+  bool hasProfile,
+  String? accountBinding,
+  String? originMutation,
+});
 
 /// Set by the app root when a notification is tapped while NextGen runs.
-/// NextGen switches to the connection, opens the chat and clears it.
+/// NextGen switches to the connection (and immutable origin profile), opens
+/// the chat and clears it.
 final ValueNotifier<NgOpenRequest?> nextGenOpenRequest = ValueNotifier(null);
 
 /// Set by the app root when something owned by a connection (a quick-entry
@@ -34,44 +44,69 @@ WindowsToastTarget? pendingWindowsToastTarget;
 bool routeNotificationToNextGen(
   String? connectionId,
   String? sessionId, {
+  String? profile,
+  bool hasProfile = false,
+  String? accountBinding,
+  String? originMutation,
   WindowsToastTarget? target,
 }) {
   if (!nextGenEnabled.value) return false;
   if (connectionId == null || connectionId.isEmpty) return false;
   if (sessionId == null || sessionId.isEmpty) return false;
   pendingWindowsToastTarget = target;
-  nextGenOpenRequest.value = (connectionId: connectionId, sessionId: sessionId);
+  nextGenOpenRequest.value = (
+    connectionId: connectionId,
+    sessionId: sessionId,
+    profile: normalizeServerProfile(profile),
+    hasProfile: hasProfile,
+    accountBinding: accountBinding,
+    originMutation: originMutation,
+  );
   return true;
 }
 
 /// An approval answered from a notification's button while NextGen runs.
+/// Requires a validated [NotificationApprovalAuthority] bound to the exact
+/// origin connection, profile, credentials, and mutation epoch.
 typedef NgNotificationAnswer = ({
   String connectionId,
+  String? profile,
+  bool hasProfile,
   String? sessionId,
   String requestId,
   String choice,
+  NotificationApprovalAuthority authority,
 });
 
 /// Set by the app root when an approval notification's button is pressed;
-/// NextGen answers the request on its socket and clears it.
+/// NextGen answers the request on the owning profile's socket and clears it.
 final ValueNotifier<NgNotificationAnswer?> nextGenNotificationAnswer =
     ValueNotifier(null);
 
-/// Routes an approval button to NextGen; false when NextGen is off.
+/// Routes an approval button to NextGen; rejects when NextGen is off or
+/// when validated [authority] proof is missing or no longer current.
 bool routeNotificationAnswerToNextGen({
   required String? connectionId,
+  String? profile,
+  bool hasProfile = false,
   required String? sessionId,
   required String? requestId,
   required String? choice,
+  required NotificationApprovalAuthority? authority,
 }) {
   if (!nextGenEnabled.value) return false;
   if (connectionId == null || connectionId.isEmpty) return false;
   if (requestId == null || requestId.isEmpty || choice == null) return false;
+  if (authority == null || !authority.isCurrent) return false;
+  if (authority.connectionId != connectionId) return false;
   nextGenNotificationAnswer.value = (
     connectionId: connectionId,
+    profile: normalizeServerProfile(profile),
+    hasProfile: hasProfile,
     sessionId: sessionId,
     requestId: requestId,
     choice: choice,
+    authority: authority,
   );
   return true;
 }

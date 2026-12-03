@@ -20,6 +20,7 @@ class NgScope extends InheritedWidget {
     required this.signInAgain,
     this.switchServerProfile,
     this.testProfileLoader,
+    this.onTurnActivityChanged,
     required super.child,
   });
 
@@ -35,6 +36,10 @@ class NgScope extends InheritedWidget {
 
   /// Optional override for server profile discovery (used by tests).
   final ServerProfileLoader? testProfileLoader;
+
+  /// Recomputes [nextGenTurnActive] across the active gateway and any retained
+  /// sibling-profile gateways.
+  final VoidCallback? onTurnActivityChanged;
 
   /// Opens the connect flow to add a gateway.
   final Future<void> Function() addGateway;

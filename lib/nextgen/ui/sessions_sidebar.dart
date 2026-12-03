@@ -12,6 +12,7 @@ import '../../core/services/session_search_projection.dart';
 import '../../core/services/session_search_preferences.dart';
 import '../../core/widgets/session_search_mode_menu.dart';
 import '../../core/services/session_search_client.dart';
+import '../../core/services/composer_draft_store.dart';
 import '../../core/services/dashboard_api_client.dart';
 import '../../core/services/server_profile_switcher.dart';
 import '../../core/utils/session_sources.dart';
@@ -805,7 +806,13 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
             body: ngL.ng_it_is_removed_from_the_gateway,
           );
           if (!ok || !currentOwner()) return;
+          final ownerGateway = widget.model.scope.gateway;
           await api.deleteSession(s.id);
+          await ComposerDraftStore.remove(
+            connectionId: ownerGateway.connection.id,
+            profile: ownerGateway.profile,
+            sessionId: s.id,
+          );
           if (!currentOwner()) return;
           widget.model.remove(s.id);
       }

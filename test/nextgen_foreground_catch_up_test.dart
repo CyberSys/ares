@@ -109,7 +109,14 @@ void main() {
     // Cold launch is now the landing. Explicitly open the stored chat before
     // exercising its unchanged foreground/catch-up contract.
     expect(find.byKey(const Key('ng-brand-new-chat')), findsOneWidget);
-    nextGenOpenRequest.value = (connectionId: 'c1', sessionId: sid);
+    nextGenOpenRequest.value = (
+      connectionId: 'c1',
+      sessionId: sid,
+      profile: null,
+      hasProfile: false,
+      accountBinding: null,
+      originMutation: null,
+    );
     await _pumps(tester);
     final chat = tester.widget<NgChatView>(find.byType(NgChatView)).chat;
     expect(chat.storedId, sid);

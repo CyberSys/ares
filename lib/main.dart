@@ -27,6 +27,7 @@ import 'core/services/gateway_turn_application_controller.dart';
 import 'core/services/local_chat_pin_store.dart';
 import 'core/services/mobile_push_service.dart';
 import 'core/services/notification_approval_authority.dart';
+import 'core/services/server_profile_switcher.dart';
 import 'core/services/connection_mutation_barrier.dart';
 import 'core/services/notification_prefs.dart';
 import 'core/services/notification_tap_routing.dart';
@@ -67,6 +68,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/l10n/service_strings.dart';
 
+import 'nextgen/data/nextgen_gateway.dart';
 import 'nextgen/nextgen_home.dart';
 import 'nextgen/ui/brand.dart' show NgSetupBrandHeader;
 import 'nextgen/ui/connect_screen.dart';
@@ -322,6 +324,8 @@ class HermesApp extends StatefulWidget {
   @visibleForTesting
   final Future<Session?> Function(SavedConnection, String)?
   testNotificationSessionLookup;
+  @visibleForTesting
+  final NextGenGateway Function(SavedConnection)? testNextGenGatewayFactory;
   const HermesApp({
     required this.connManager,
     this.shareIntents,
@@ -332,6 +336,7 @@ class HermesApp extends StatefulWidget {
     this.loadBackgroundPolicy,
     this.notificationClientFactory,
     this.testNotificationSessionLookup,
+    this.testNextGenGatewayFactory,
     super.key,
   });
 
@@ -890,29 +895,80 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
 
   bool _connectionIsCurrent(SavedConnection connection) {
     final current = _connectionById(connection.id);
+    if (current == null) return false;
     // getConnections hydrates fresh objects. Bind the complete saved account,
     // including credentials/profile, rather than testing object identity.
-    return current != null &&
-        MobilePushService.binding(current) ==
-            MobilePushService.binding(connection);
+    if (MobilePushService.binding(current) ==
+        MobilePushService.binding(connection)) {
+      return true;
+    }
+    // Switching server profiles on the same single-login account changes only
+    // gatewayProfile without changing credentials or server identity.
+    if (!supportsServerProfileSwitching(current) ||
+        !supportsServerProfileSwitching(connection)) {
+      return false;
+    }
+    final originProfile = normalizeServerProfile(connection.gatewayProfile);
+    final projected = current.copyWith(
+      gatewayProfile: originProfile,
+      clearGatewayProfile: originProfile == null,
+    );
+    return MobilePushService.binding(projected) ==
+        MobilePushService.binding(connection);
+  }
+
+  /// Resolves the immutable origin connection for [route] against [saved]
+  /// without silently retargeting across profiles or accepting mutated
+  /// credentials/accounts.
+  SavedConnection? _resolveNotificationOrigin(
+    SavedConnection saved,
+    NotificationRoute route,
+  ) {
+    final SavedConnection candidate;
+    if (route.hasOriginProfile) {
+      final targetProfile = normalizeServerProfile(route.originProfile);
+      final savedProfile = normalizeServerProfile(saved.gatewayProfile);
+      if (targetProfile == savedProfile) {
+        candidate = saved;
+      } else if (supportsServerProfileSwitching(saved)) {
+        candidate = saved.copyWith(
+          gatewayProfile: targetProfile,
+          clearGatewayProfile: targetProfile == null,
+        );
+      } else {
+        return null;
+      }
+    } else {
+      candidate = saved;
+    }
+    if (route.hasProvenance &&
+        !NotificationApprovalAuthority.matchesOrigin(
+          candidate,
+          route.approvalAccount,
+          route.approvalMutation,
+        )) {
+      return null;
+    }
+    return candidate;
   }
 
   /// Routes a notification tap (or one of its action buttons) into the app.
   ///
-  /// Approval actions answer through the turn controller when it owns the
-  /// request; otherwise the action is left pending for the chat that does, and
-  /// every response lands the user on the session the notification was about.
+  /// Approval actions validate origin authority before dispatching to either
+  /// Classic or NextGen, and every response lands on the exact origin profile
+  /// and session without silently retargeting to a switched sibling profile.
   void _handleNotificationResponse(NotificationResponse response) {
     if (!mounted || _closingTurnOwner) return;
     if (response is WindowsToastResponse) {
       final target = response.target;
-      final connection = _connectionById(target.connectionId);
-      if (connection == null || !target.matches(connection)) return;
+      final connection = target.resolve(_connectionById(target.connectionId));
+      if (connection == null) return;
       void open() {
-        if (!target.matches(_connectionById(connection.id))) return;
+        final resolved = target.resolve(_connectionById(connection.id));
+        if (resolved == null) return;
         unawaited(
           _openNotificationSession(
-            connection,
+            resolved,
             target.sessionId,
             windowsTarget: target,
           ).catchError((Object _) {}),
@@ -940,21 +996,68 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
       _showNotificationNotice((l10n) => l10n.notification_connection_missing);
       return;
     }
-    final connection = resolution.connection;
+    final saved = resolution.connection;
+    if (saved == null) return;
+    final connection = _resolveNotificationOrigin(saved, route);
     if (connection == null) return;
-    // NextGen answers an approval button on its own socket; a body tap only
-    // opens the chat.
-    if (routeNotificationAnswerToNextGen(
-      connectionId: connection.id,
-      sessionId: route.sessionId,
-      requestId: route.requestId,
-      choice: route.approvalChoice,
-    )) {
-      routeNotificationToNextGen(connection.id, route.sessionId);
-      return;
-    }
-    if (routeNotificationToNextGen(connection.id, route.sessionId)) return;
     final manager = widget.connManager;
+
+    // Validate authority at physical ingress BEFORE forwarding to NextGen or
+    // Classic. Legacy/untrusted approval actions without valid proof are
+    // rejected; unambiguous navigation compatibility remains body-only.
+    if (nextGenEnabled.value) {
+      if (route.approvalChoice != null) {
+        final nextGenAuthority = NotificationApprovalAuthority.capture(
+          connection: connection,
+          accountBinding: route.approvalAccount,
+          originMutation: route.approvalMutation,
+          owner: Object(),
+          ownerIsCurrent: () =>
+              mounted &&
+              !_closingTurnOwner &&
+              identical(widget.connManager, manager) &&
+              _connectionIsCurrent(connection),
+          refresh: () async {
+            await manager.prefs.reload();
+            await manager.refreshConnectionCredentials(connection.id);
+            return _connectionIsCurrent(connection);
+          },
+        );
+        if (nextGenAuthority == null) {
+          // Reject untrusted/legacy approval actions without proof.
+          return;
+        }
+        if (routeNotificationAnswerToNextGen(
+          connectionId: connection.id,
+          profile: connection.gatewayProfile,
+          hasProfile: true,
+          sessionId: route.sessionId,
+          requestId: route.requestId,
+          choice: route.approvalChoice,
+          authority: nextGenAuthority,
+        )) {
+          routeNotificationToNextGen(
+            connection.id,
+            route.sessionId,
+            profile: connection.gatewayProfile,
+            hasProfile: true,
+            accountBinding: route.approvalAccount,
+            originMutation: route.approvalMutation,
+          );
+          return;
+        }
+      }
+      if (routeNotificationToNextGen(
+        connection.id,
+        route.sessionId,
+        profile: connection.gatewayProfile,
+        hasProfile: route.hasOriginProfile || route.hasProvenance,
+        accountBinding: route.approvalAccount,
+        originMutation: route.approvalMutation,
+      )) {
+        return;
+      }
+    }
 
     // Capture at physical ingress, before either lifecycle deferral or I/O.
     // Legacy actions retain navigation, never automatic answer authority.
@@ -1174,6 +1277,8 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
     if (routeNotificationToNextGen(
       connection.id,
       sessionId,
+      profile: connection.gatewayProfile,
+      hasProfile: true,
       target: windowsTarget,
     )) {
       return;
@@ -1488,6 +1593,7 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
         child: nextGen
             ? NextGenHome(
                 connManager: widget.connManager,
+                testGatewayFactory: widget.testNextGenGatewayFactory,
                 shareIntents: widget.shareIntents,
                 launchIntents: widget.launchIntents,
               )
