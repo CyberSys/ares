@@ -7337,6 +7337,7 @@
   "whats_new_dismiss": "Entendido",
   "whats_new_501_sidebar": "El gesto de volver desde el borde izquierdo ahora abre la barra lateral y la mantiene abierta.",
   "whats_new_501_popup": "Después de cada actualización, Ares te muestra qué ha cambiado.",
+  "whats_new_504_profiles": "Cambia de perfil del servidor directamente en Classic y NextGen con un solo inicio de sesión en servidores con Dashboard que listen perfiles. Los borradores, chats fijados, proyectos, estado de no leídos y recuperación quedan separados por perfil, preservando turnos activos y el origen de las notificaciones.",
   "whats_new_503_dictation": "Cuando termina el dictado, el texto se conserva en el borrador. Elige Continuar para añadir más y envía cuando quieras. El servicio de voz puede seguir deteniéndose tras una pausa breve.",
   "whats_new_502_drafts": "El texto sin enviar se guarda como borrador: cambia a otro chat y vuelve, o sal de un chat nuevo, y lo que escribiste seguirá ahí.",
   "whats_new_500_workspace": "Espacio de trabajo en paralelo con pestañas y chats en paralelo.",
@@ -7347,5 +7348,19 @@
   "whats_new_500_models": "Ajustes del selector de modelos para mostrar u ocultar proveedores y modelos.",
   "whats_new_500_fixes": "Al tocar una notificación se abre el chat correcto, y los prompts en cola ya no se ejecutan dos veces.",
   "whats_new_500_languages": "Árabe y chino tradicional.",
-  "dictation_paused_tap_to_continue": "Dictado en pausa: toca para continuar"
+  "dictation_paused_tap_to_continue": "Dictado en pausa: toca para continuar",
+  "server_profile_label": "Perfil del servidor",
+  "server_profile_switch": "Cambiar perfil del servidor",
+  "server_profile_sheet_title": "Perfiles del servidor",
+  "server_profile_server_default_subtitle": "Usar el perfil predeterminado del servidor ({profile})",
+  "server_profile_server_default_hint": "Usar el perfil predeterminado del servidor",
+  "server_profile_unavailable_current": "El perfil seleccionado ya no aparece en este servidor",
+  "server_profile_load_failed": "No se pudieron cargar los perfiles del servidor",
+  "server_profile_unsupported": "Este servidor no admite el cambio de perfil. Tu conexión actual sigue activa.",
+  "server_profile_auth_failed": "Se rechazó la autenticación al cargar los perfiles del servidor. Tu conexión actual sigue activa.",
+  "server_profile_malformed": "El servidor devolvió una lista de perfiles inesperada. Tu conexión actual sigue activa.",
+  "server_profile_network_failed": "No se pudo conectar con el servidor para cargar los perfiles. Tu conexión actual sigue activa.",
+  "server_profile_save_failed": "No se pudo guardar el perfil del servidor seleccionado.",
+  "server_profile_switch_connection": "Cambiar conexión",
+  "server_profile_saved_connections": "Conexiones guardadas"
 }

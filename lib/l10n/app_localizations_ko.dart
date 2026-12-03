@@ -15289,6 +15289,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get whats_new_501_popup => '이제 업데이트할 때마다 변경된 내용을 보여 줍니다.';
 
   @override
+  String get whats_new_504_profiles =>
+      '프로필 목록을 제공하는 Dashboard 기반 호스트에서는 하나의 로그인으로 Classic과 NextGen에서 서버 프로필을 바로 전환할 수 있습니다. 초안, 고정, 프로젝트, 읽지 않음 상태, 턴 복구는 프로필별로 분리되며 실행 중인 턴과 알림 출처도 유지됩니다.';
+
+  @override
   String get whats_new_503_dictation =>
       '음성 입력이 끝나도 텍스트는 초안에 남습니다. 계속을 선택해 더 입력한 뒤 준비되면 보내세요. 음성 인식 서비스는 잠깐 말을 멈춰도 종료될 수 있습니다.';
 
@@ -15323,4 +15327,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dictation_paused_tap_to_continue => '받아쓰기 일시 중지됨 — 탭하여 계속하기';
+
+  @override
+  String get server_profile_label => '서버 프로필';
+
+  @override
+  String get server_profile_switch => '서버 프로필 전환';
+
+  @override
+  String get server_profile_sheet_title => '서버 프로필';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '서버 기본 프로필 사용 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '서버 기본 프로필 사용';
+
+  @override
+  String get server_profile_unavailable_current =>
+      '선택한 프로필이 이 서버 목록에 더 이상 없습니다';
+
+  @override
+  String get server_profile_load_failed => '서버 프로필을 불러오지 못했습니다';
+
+  @override
+  String get server_profile_unsupported =>
+      '이 서버는 프로필 전환을 지원하지 않습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_auth_failed =>
+      '서버 프로필을 불러오는 중 인증이 거부되었습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_malformed =>
+      '서버가 예기치 않은 프로필 목록을 반환했습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_network_failed =>
+      '프로필을 불러오기 위해 서버에 연결할 수 없습니다. 현재 연결은 그대로 유지됩니다.';
+
+  @override
+  String get server_profile_save_failed => '선택한 서버 프로필을 저장하지 못했습니다.';
+
+  @override
+  String get server_profile_switch_connection => '연결 전환';
+
+  @override
+  String get server_profile_saved_connections => '저장된 연결';
 }

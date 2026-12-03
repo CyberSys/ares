@@ -15949,6 +15949,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Después de cada actualización, Ares te muestra qué ha cambiado.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Cambia de perfil del servidor directamente en Classic y NextGen con un solo inicio de sesión en servidores con Dashboard que listen perfiles. Los borradores, chats fijados, proyectos, estado de no leídos y recuperación quedan separados por perfil, preservando turnos activos y el origen de las notificaciones.';
+
+  @override
   String get whats_new_503_dictation =>
       'Cuando termina el dictado, el texto se conserva en el borrador. Elige Continuar para añadir más y envía cuando quieras. El servicio de voz puede seguir deteniéndose tras una pausa breve.';
 
@@ -15988,4 +15992,56 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'Dictado en pausa: toca para continuar';
+
+  @override
+  String get server_profile_label => 'Perfil del servidor';
+
+  @override
+  String get server_profile_switch => 'Cambiar perfil del servidor';
+
+  @override
+  String get server_profile_sheet_title => 'Perfiles del servidor';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'Usar el perfil predeterminado del servidor ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'Usar el perfil predeterminado del servidor';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'El perfil seleccionado ya no aparece en este servidor';
+
+  @override
+  String get server_profile_load_failed =>
+      'No se pudieron cargar los perfiles del servidor';
+
+  @override
+  String get server_profile_unsupported =>
+      'Este servidor no admite el cambio de perfil. Tu conexión actual sigue activa.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'Se rechazó la autenticación al cargar los perfiles del servidor. Tu conexión actual sigue activa.';
+
+  @override
+  String get server_profile_malformed =>
+      'El servidor devolvió una lista de perfiles inesperada. Tu conexión actual sigue activa.';
+
+  @override
+  String get server_profile_network_failed =>
+      'No se pudo conectar con el servidor para cargar los perfiles. Tu conexión actual sigue activa.';
+
+  @override
+  String get server_profile_save_failed =>
+      'No se pudo guardar el perfil del servidor seleccionado.';
+
+  @override
+  String get server_profile_switch_connection => 'Cambiar conexión';
+
+  @override
+  String get server_profile_saved_connections => 'Conexiones guardadas';
 }

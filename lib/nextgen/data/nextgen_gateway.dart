@@ -3,6 +3,7 @@
 // attempt, exponential backoff, and terminal states for an expired sign-in or
 // a Host/Origin guard rejection.
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import '../../core/services/connection_manager.dart';
 import '../../core/services/dashboard_api_client.dart';
 import '../../core/services/desktop_gateway_client.dart';
 import '../../core/services/hermes_sign_in.dart';
+import '../../core/services/notification_prefs.dart';
 import '../../core/services/remote_files_client.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/chat_presentation_state.dart';
@@ -56,6 +58,17 @@ class NgConnectionState {
     NgConnectionPhase.sessionExpired => ngL.ng_signed_out,
     NgConnectionPhase.failed => ngL.ng_connection_failed,
   };
+}
+
+/// Minimal lifecycle contract for live NextGen chat controllers owned or
+/// parked by a [NextGenGateway], avoiding a circular import with
+/// `chat_controller.dart`.
+abstract interface class NgTrackedChat {
+  String? get storedId;
+  String get draftKey;
+  bool get running;
+  bool get hasOpenRequest;
+  void dispose();
 }
 
 /// A server→client request (approval, clarify, sudo, secret…) routed to the
@@ -261,13 +274,121 @@ class NextGenGateway extends ChangeNotifier {
   bool awaitsAnswer(String id) =>
       openRequests.containsKey(id) || _dropped.containsKey(id);
 
+  /// Live chat controllers bound to this gateway (active or parked).
+  final Set<NgTrackedChat> _trackedChats = {};
+  final LinkedHashMap<String, NgTrackedChat> _parkedChats = LinkedHashMap();
+  NgTrackedChat? _parkedActiveChat;
+  final List<VoidCallback> _activityListeners = [];
+
+  /// True while [NextGenHome] retains this gateway in the background after the
+  /// user switched to another server profile with active work still running.
+  bool retainedInBackground = false;
+
+  /// Callback installed by [NextGenHome] while this gateway is parked so a
+  /// retained chat finishing out of view still triggers background alerts and
+  /// settlement bookkeeping without a mounted [NgMainPage].
+  void Function(NgTrackedChat chat)? onParkedTurnFinished;
+
+  /// Deduplication state shared between the mounted [NgMainPage] and a parked
+  /// background watcher so switching profiles never duplicates or strands
+  /// notifications.
+  final Map<
+    String,
+    ({
+      HermesNotificationKind kind,
+      String? sessionId,
+      String connectionId,
+      String? profile,
+    })
+  >
+  postedNotificationRequests = {};
+  final LinkedHashSet<String> notifiedRequestIds = LinkedHashSet();
+  static const maxNotifiedRequestIds = 256;
+  final Set<String> postedReplySessionIds = {};
+
+  bool rememberNotifiedRequest(String id) {
+    if (!notifiedRequestIds.add(id)) return false;
+    while (notifiedRequestIds.length > maxNotifiedRequestIds) {
+      notifiedRequestIds.remove(notifiedRequestIds.first);
+    }
+    return true;
+  }
+
+  Iterable<NgTrackedChat> get trackedChats => List.of(_trackedChats);
+
+  bool get isDisposed => _disposed;
+
+  bool get hasRunningChat => _trackedChats.any((c) => c.running);
+
+  bool get hasOpenWork =>
+      hasRunningChat ||
+      openRequests.isNotEmpty ||
+      _trackedChats.any((c) => c.hasOpenRequest);
+
+  void addActivityListener(VoidCallback listener) =>
+      _activityListeners.add(listener);
+
+  void removeActivityListener(VoidCallback listener) =>
+      _activityListeners.remove(listener);
+
+  void registerChat(NgTrackedChat chat) {
+    if (_disposed) return;
+    _trackedChats.add(chat);
+    noteChatActivityChanged();
+  }
+
+  void unregisterChat(NgTrackedChat chat) {
+    _trackedChats.remove(chat);
+    if (identical(_parkedActiveChat, chat)) _parkedActiveChat = null;
+    _parkedChats.removeWhere((_, value) => identical(value, chat));
+    noteChatActivityChanged();
+  }
+
+  void noteChatActivityChanged() {
+    if (_disposed) return;
+    for (final listener in List.of(_activityListeners)) {
+      listener();
+    }
+  }
+
+  /// Transfers live chat controllers from an unmounting [NgMainPage] so a
+  /// retained background gateway keeps receiving wire events and approvals.
+  void parkChats({
+    NgTrackedChat? active,
+    required Map<String, NgTrackedChat> cached,
+  }) {
+    if (_disposed) return;
+    _parkedActiveChat = active;
+    _parkedChats
+      ..clear()
+      ..addAll(cached);
+    final activeId = active?.storedId;
+    if (active != null && activeId != null && activeId.isNotEmpty) {
+      _parkedChats[activeId] = active;
+    }
+  }
+
+  /// Hands back parked chat controllers when [NgMainPage] remounts on this
+  /// retained gateway.
+  ({NgTrackedChat? active, Map<String, NgTrackedChat> cached})
+  takeParkedChats() {
+    final active = _parkedActiveChat;
+    final cached = Map<String, NgTrackedChat>.of(_parkedChats);
+    _parkedActiveChat = null;
+    _parkedChats.clear();
+    return (active: active, cached: cached);
+  }
+
   /// Marks [id] answered (or cancelled) and tells listeners.
   void resolveRequest(String id) {
     final open = openRequests.remove(id) != null;
     final dropped = _dropped.remove(id) != null;
     if (!open && !dropped) return;
     if (!_withdrawn.isClosed) _withdrawn.add(id);
-    if (open && !_disposed) notifyListeners();
+    if (open && !_disposed) {
+      notifyListeners();
+      noteChatActivityChanged();
+    }
   }
 
   /// Ids of requests answered, withdrawn by the server, or found settled by
@@ -757,7 +878,10 @@ class NextGenGateway extends ChangeNotifier {
     _dropped.remove(request.id); // still open: redelivered on this socket
     openRequests[request.id] = wrapped;
     if (!_requests.isClosed) _requests.add(wrapped);
-    if (!_disposed) notifyListeners();
+    if (!_disposed) {
+      notifyListeners();
+      noteChatActivityChanged();
+    }
     return true;
   }
 
@@ -773,6 +897,7 @@ class NextGenGateway extends ChangeNotifier {
     openRequests[request.id] = wrapped;
     _requests.add(wrapped);
     notifyListeners();
+    noteChatActivityChanged();
   }
 
   void stop() {
@@ -795,6 +920,15 @@ class NextGenGateway extends ChangeNotifier {
 
   @override
   void dispose() {
+    retainedInBackground = false;
+    _activityListeners.clear();
+    final parked = <NgTrackedChat>{?_parkedActiveChat, ..._parkedChats.values};
+    _parkedActiveChat = null;
+    _parkedChats.clear();
+    for (final chat in parked) {
+      chat.dispose();
+    }
+    _trackedChats.clear();
     _wakeWord?.dispose();
     _wakeWord = null;
     _voiceLiveMode?.dispose();

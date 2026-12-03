@@ -45,6 +45,7 @@ import '../services/projects_repository.dart';
 import '../services/projects_root_preference.dart';
 import '../services/projects_root_resolver.dart';
 import '../services/quick_chat_store.dart';
+import '../services/server_profile_switcher.dart';
 import '../services/session_archive_ledger.dart';
 import '../services/remote_files_client.dart';
 import '../services/shared_attachment_preparer.dart';
@@ -63,6 +64,7 @@ import '../widgets/cron_upcoming_pane.dart';
 import '../widgets/crons_pane.dart';
 import '../widgets/hermes_components.dart';
 import '../widgets/hermes_shell.dart';
+import '../widgets/server_profile_sheet.dart';
 import '../widgets/more_pane.dart';
 import 'classic_parallel_workspace.dart';
 import 'parallel_workspace_entry.dart';
@@ -265,6 +267,14 @@ class WorkspaceScreen extends StatefulWidget {
   /// Overrides how the Hermes dashboard fallback is opened.
   final DashboardLauncher? onOpenDashboard;
 
+  /// Optional connection manager for persisting in-place server-profile
+  /// switches. When omitted, a fresh manager is opened from SharedPreferences.
+  final ConnectionManager? connectionManager;
+
+  /// Test-only seam for driving server-profile discovery without a live server.
+  @visibleForTesting
+  final ServerProfileLoader? testProfileLoader;
+
   const WorkspaceScreen({
     required this.connection,
     this.repositoryFactory,
@@ -289,6 +299,8 @@ class WorkspaceScreen extends StatefulWidget {
     this.sharedAttachmentPreparer,
     this.onOpenDashboard,
     this.sessionsRefreshInterval,
+    this.connectionManager,
+    this.testProfileLoader,
     super.key,
   });
 
@@ -396,6 +408,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   List<Session> _knownSessions = const [];
   bool _sessionsKnown = false;
   int _signalsGeneration = 0;
+  int _profileSwitchGeneration = 0;
   SharedSessionScan? _archiveLoader;
   int _sessionTitleRevision = 0;
   final _confirmedTitles = <String, ({int revision, String title})>{};
@@ -527,13 +540,18 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   ///
   /// Lazy so a connection that never starts a Quick chat never touches
   /// SharedPreferences for one.
+  String get _profileStorageKey => connectionProfileScopeKey(
+    widget.connection.id,
+    widget.connection.gatewayProfile,
+  );
+
   Future<QuickChatStore> _quickChatStore() async {
     final existing = _quickChats;
     if (existing != null) return existing;
     final preferences = await SharedPreferences.getInstance();
     return _quickChats ??= QuickChatStore(
       preferences,
-      connectionId: widget.connection.id,
+      connectionId: _profileStorageKey,
     );
   }
 
@@ -971,6 +989,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     final listener = _activityListener;
     if (listener != null) _turnController.removeTurnActivityListener(listener);
     _signalsGeneration++;
+    _profileSwitchGeneration++;
     _browserLoader?.close();
     _archiveLoader?.close();
     // Only tear down what this screen created; an injected repository stays
@@ -1057,6 +1076,16 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
           icon: Icons.add_comment_outlined,
           keywords: const ['compose', 'start', 'new', 'chat'],
         ),
+        if (supportsServerProfileSwitching(widget.connection))
+          PaletteAction(
+            id: 'switch-server-profile',
+            label: context.l10n.server_profile_switch,
+            hint:
+                widget.connection.gatewayProfile ??
+                context.l10n.ng_server_default,
+            icon: Icons.layers_outlined,
+            keywords: const ['profile', 'server', 'switch', 'agent'],
+          ),
         PaletteAction(
           id: 'search',
           label: context.l10n.palette_search_sessions,
@@ -1137,6 +1166,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         switch (action.id) {
           case 'new-chat':
             unawaited(_startNewChat());
+          case 'switch-server-profile':
+            unawaited(_openServerProfilePicker());
           case 'search':
             _openWorkspaceSessionView(WorkspaceSessionView.search);
           case 'quick-entry':
@@ -1285,11 +1316,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     if (!mounted) return;
     final spaceStore = ChatSpaceStore(
       preferences,
-      connectionId: widget.connection.id,
+      connectionId: _profileStorageKey,
     );
     unawaited(
       _migrateLegacyPins(
-        LocalChatPinStore(preferences, connectionId: widget.connection.id),
+        LocalChatPinStore(preferences, connectionId: _profileStorageKey),
       ),
     );
 
@@ -1339,7 +1370,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         _repository = ProjectsRepository(
           client: gateway.projects,
           preferences: preferences,
-          connectionId: widget.connection.id,
+          connectionId: _profileStorageKey,
           folderProvisioner: DashboardFolderProvisioner(
             gateway.dashboard,
             readConfiguredRoot: readConfiguredRoot,
@@ -2776,17 +2807,120 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     );
   }
 
+  Future<void> _openServerProfilePicker() async {
+    if (!supportsServerProfileSwitching(widget.connection)) return;
+    final generation = ++_profileSwitchGeneration;
+    final selection = await showServerProfileSheet(
+      context,
+      connection: widget.connection,
+      dashboard: _ownedGateway?.dashboard ?? _dashboardClient,
+      testHttpClient: widget.testDashboardHttpClient,
+      loadProfiles: widget.testProfileLoader,
+    );
+    if (selection == null ||
+        !mounted ||
+        generation != _profileSwitchGeneration) {
+      return;
+    }
+    final nextProfile = normalizeServerProfile(selection.profile);
+    if (nextProfile ==
+        normalizeServerProfile(widget.connection.gatewayProfile)) {
+      return;
+    }
+    try {
+      final manager =
+          widget.connectionManager ??
+          ConnectionManager(await SharedPreferences.getInstance());
+      final updated =
+          await manager.setGatewayProfile(
+            widget.connection.id,
+            nextProfile,
+            current: widget.connection,
+          ) ??
+          widget.connection.copyWith(
+            gatewayProfile: nextProfile,
+            clearGatewayProfile: nextProfile == null,
+          );
+      if (!mounted || generation != _profileSwitchGeneration) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => WorkspaceScreen(
+            connection: updated,
+            repositoryFactory: widget.repositoryFactory,
+            onOpenProject: widget.onOpenProject,
+            onOpenSession: widget.onOpenSession,
+            turnApplicationController: widget.turnApplicationController,
+            sessionsLoader: widget.sessionsLoader,
+            testSessionsHttpClient: widget.testSessionsHttpClient,
+            testArchivedSessionsHttpClient:
+                widget.testArchivedSessionsHttpClient,
+            testChatApiClientFactory: widget.testChatApiClientFactory,
+            testDashboardHttpClient: widget.testDashboardHttpClient,
+            sessionScreenBuilder: widget.sessionScreenBuilder,
+            filesScreenBuilder: widget.filesScreenBuilder,
+            assetsSourceFactory: widget.assetsSourceFactory,
+            turnSignalsLoader: widget.turnSignalsLoader,
+            activityFeedLoader: widget.activityFeedLoader,
+            onNewChat: widget.onNewChat,
+            newChatSessionIdFactory: widget.newChatSessionIdFactory,
+            sharedAttachmentPreparer: widget.sharedAttachmentPreparer,
+            onOpenDashboard: widget.onOpenDashboard,
+            sessionsRefreshInterval: widget.sessionsRefreshInterval,
+            connectionManager: widget.connectionManager,
+            testProfileLoader: widget.testProfileLoader,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.server_profile_save_failed)),
+      );
+    }
+  }
+
   Widget _buildHome(BuildContext context, VoidCallback openParallel) {
     final tokens = HermesTokens.of(context);
+    final canSwitchProfile = supportsServerProfileSwitching(widget.connection);
+    final activeProfileLabel =
+        widget.connection.gatewayProfile ?? context.l10n.ng_server_default;
     return Scaffold(
       // The nested HermesShell owns keyboard resizing and the bottom navigation.
       resizeToAvoidBottomInset: false,
       backgroundColor: tokens.surface,
       appBar: AppBar(
-        title: Text(widget.connection.label),
+        title: canSwitchProfile
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.connection.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    activeProfileLabel,
+                    key: const ValueKey('classic-active-server-profile'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: tokens.muted),
+                  ),
+                ],
+              )
+            : Text(widget.connection.label),
         centerTitle: false,
         actions: [
           const PresentationChrome(),
+          if (canSwitchProfile)
+            IconButton(
+              key: const ValueKey('classic-server-profile-button'),
+              tooltip: context.l10n.server_profile_switch,
+              onPressed: _openServerProfilePicker,
+              icon: const Icon(Icons.layers_outlined),
+            ),
           IconButton(
             key: const ValueKey('app-command-palette-button'),
             tooltip: context.l10n.palette_open,

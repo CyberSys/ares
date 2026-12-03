@@ -100,6 +100,7 @@ import '../services/legal_links.dart';
 import '../services/turn_notification_service.dart';
 import '../services/completion_cue_player.dart';
 import '../services/notification_approval_authority.dart';
+import '../services/server_profile_switcher.dart';
 import '../services/notification_prefs.dart';
 import '../services/voice_composer_adapter.dart';
 import '../services/ws_client.dart';
@@ -1985,10 +1986,15 @@ class _ChatScreenState extends State<ChatScreen>
     return projection.rows;
   }
 
-  String get _connectionIdentity =>
-      '${widget.connection.baseUrl}|'
-      '${widget.connection.gatewayPrefix ?? ''}|'
-      '${widget.connection.desktopGatewayUrl ?? ''}';
+  String get _connectionIdentity {
+    final base =
+        '${widget.connection.baseUrl}|'
+        '${widget.connection.gatewayPrefix ?? ''}|'
+        '${widget.connection.desktopGatewayUrl ?? ''}';
+    final profile = widget.connection.gatewayProfile?.trim();
+    if (profile == null || profile.isEmpty) return base;
+    return '$base|profile=$profile';
+  }
 
   /// The catalogue is per profile as well as per connection: a profile switch
   /// on the same socket advertises a different command set.
@@ -4491,6 +4497,8 @@ class _ChatScreenState extends State<ChatScreen>
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
           'requestId': serverRequestId,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
           ..._notificationApprovalOrigin,
         }),
       ),
@@ -4516,6 +4524,9 @@ class _ChatScreenState extends State<ChatScreen>
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
+          ..._notificationApprovalOrigin,
         }),
       ),
     );
@@ -4549,6 +4560,9 @@ class _ChatScreenState extends State<ChatScreen>
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
+          ..._notificationApprovalOrigin,
         }),
       ),
     );
@@ -4580,6 +4594,9 @@ class _ChatScreenState extends State<ChatScreen>
         payload: jsonEncode({
           'sessionId': widget.session.id,
           'connectionId': widget.connection.id,
+          'profile': normalizeServerProfile(widget.connection.gatewayProfile),
+          'profileScoped': true,
+          ..._notificationApprovalOrigin,
         }),
       ),
     );

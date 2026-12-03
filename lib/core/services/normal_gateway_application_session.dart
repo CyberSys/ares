@@ -28,6 +28,7 @@ import 'notification_prefs.dart';
 import 'turn_notification_service.dart';
 import 'completion_cue_player.dart';
 import 'notification_approval_authority.dart';
+import 'server_profile_switcher.dart';
 import 'connection_mutation_barrier.dart';
 import 'ws_client.dart';
 import 'system_sleep_gate.dart';
@@ -376,6 +377,7 @@ class NormalGatewayApplicationSession {
     unawaited(
       ComposerDraftStore.bind(
         connectionId: connection.id,
+        profile: connection.gatewayProfile,
         localSessionId: owner.localSessionId,
         storedSessionId: stored,
       ),
@@ -387,6 +389,7 @@ class NormalGatewayApplicationSession {
       unawaited(
         ComposerDraftStore.bind(
           connectionId: connection.id,
+          profile: connection.gatewayProfile,
           localSessionId: localAlias,
           storedSessionId: stored,
         ),
@@ -2921,6 +2924,7 @@ class NormalGatewayChatOwner {
             ? _restoreDraft(handle, _draftToRestore!, canRestore)
             : ComposerDraftStore.save(
                 connectionId: _session.connection.id,
+                profile: _session.connection.gatewayProfile,
                 sessionId: localSessionId,
                 text: _draftToRestore!,
                 isCurrent: canRestore,
@@ -3035,6 +3039,7 @@ class NormalGatewayChatOwner {
               : null;
           if (conversation == null ||
               !await _session.notifications.showConversationReply(
+                origin: _session.connection,
                 title: settledTitle,
                 body: publicFinal!,
                 turnId: settledTurnId,
@@ -3056,6 +3061,11 @@ class NormalGatewayChatOwner {
                 'sessionId': settledSessionId,
                 'connectionId': _session.connection.id,
                 'turnId': settledTurnId,
+                'profile': normalizeServerProfile(
+                  _session.connection.gatewayProfile,
+                ),
+                'profileScoped': true,
+                ..._session._approvalOrigin,
               }),
             );
           }
@@ -3108,6 +3118,11 @@ class NormalGatewayChatOwner {
             payload: jsonEncode({
               'sessionId': storedSessionId ?? localSessionId,
               'connectionId': _session.connection.id,
+              'profile': normalizeServerProfile(
+                _session.connection.gatewayProfile,
+              ),
+              'profileScoped': true,
+              ..._session._approvalOrigin,
             }),
           )
           .catchError((Object _) => false),
@@ -3178,6 +3193,10 @@ class NormalGatewayChatOwner {
             'sessionId': sessionId,
             'connectionId': _session.connection.id,
             'requestId': requestId,
+            'profile': normalizeServerProfile(
+              _session.connection.gatewayProfile,
+            ),
+            'profileScoped': true,
             ..._session._approvalOrigin,
           }),
           onlyAlertOnce: identity != null,
@@ -3248,6 +3267,7 @@ class NormalGatewayChatOwner {
               eventId: posted.eventId,
               sessionId: posted.sessionId,
               connectionId: _session.connection.id,
+              profile: _session.connection.gatewayProfile,
             ),
           )
           .catchError((Object _) {}),

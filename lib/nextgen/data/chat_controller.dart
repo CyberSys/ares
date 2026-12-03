@@ -710,7 +710,7 @@ class NgUsage {
   }
 }
 
-class NgChatController extends ChangeNotifier {
+class NgChatController extends ChangeNotifier implements NgTrackedChat {
   NgChatController(
     this.gateway, {
     String? sessionId,
@@ -736,6 +736,7 @@ class NgChatController extends ChangeNotifier {
     // Answered on another device, withdrawn, or no longer open per the server.
     _subs.add(gateway.withdrawnRequests.listen(forgetRequest));
     SystemSleepGate.instance.addListener(_onSleepGate);
+    gateway.registerChat(this);
   }
 
   /// The computer slept or the session locked with this turn running: the
@@ -749,6 +750,7 @@ class NgChatController extends ChangeNotifier {
   }
 
   final NextGenGateway gateway;
+  @override
   final String draftKey;
 
   /// One-shot composer prefill (used by validated `hermes://` deep links).
@@ -819,6 +821,7 @@ class NgChatController extends ChangeNotifier {
   final AttachmentDraftService attachmentService;
 
   /// The stored session id (`/api/sessions`), null until the first send.
+  @override
   String? storedId;
 
   /// The live session id on the current socket.
@@ -833,7 +836,17 @@ class NgChatController extends ChangeNotifier {
   /// rows in their original order.
   String? editingLocalKey;
   bool _drainScheduled = false;
-  bool running = false;
+  bool _running = false;
+  @override
+  bool get running => _running;
+  set running(bool value) {
+    if (_running == value) return;
+    _running = value;
+    gateway.noteChatActivityChanged();
+  }
+
+  @override
+  bool get hasOpenRequest => request != null;
   bool loadingHistory = false;
 
   /// Earlier rows remain on the gateway; [loadOlder] fetches the next page.
@@ -981,8 +994,8 @@ class NgChatController extends ChangeNotifier {
 
   bool _controlUnsupported = false;
 
-  final void Function(String storedId)? onCreated;
-  final void Function()? onTurnFinished;
+  void Function(String storedId)? onCreated;
+  void Function()? onTurnFinished;
 
   final List<StreamSubscription<dynamic>> _subs = [];
   int _seq = 0;
@@ -2490,6 +2503,7 @@ class NgChatController extends ChangeNotifier {
   void forgetRequest(String id) {
     if (request?.request.id != id) return;
     request = null;
+    gateway.noteChatActivityChanged();
     _changed();
   }
 
@@ -2500,6 +2514,7 @@ class NgChatController extends ChangeNotifier {
     final parsed = NgInputRequest.parse(req);
     if (parsed == null) return;
     request = parsed;
+    gateway.noteChatActivityChanged();
     _changedNow();
   }
 
@@ -3729,6 +3744,7 @@ class NgChatController extends ChangeNotifier {
     final ok = current.request.raw.respond(result);
     gateway.forgetRequest(current.request.id);
     request = null;
+    gateway.noteChatActivityChanged();
     _changed();
     return ok;
   }
@@ -3756,6 +3772,7 @@ class NgChatController extends ChangeNotifier {
     if (!current.request.raw.respond(result)) return SetupBeatSend.failed;
     gateway.forgetRequest(current.request.id);
     request = null;
+    gateway.noteChatActivityChanged();
     _changed();
     return SetupBeatSend.sent;
   }
@@ -4125,6 +4142,7 @@ class NgChatController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    gateway.unregisterChat(this);
     SystemSleepGate.instance.removeListener(_onSleepGate);
     SystemSleepGate.instance.releaseReconcile(this);
     for (final sub in _subs) {

@@ -21,6 +21,30 @@ Publication correction: tag v4.0.6 has no published APK assets; its release
 workflow failed the identity gate because the tag preceded the version bump.
 The paging change it names (#284) first ships in the published 4.0.7 APKs.
 
+## [5.0.4] - 2026-12-03
+
+Patch release `5.0.4+5004`, with release APK codes `50041`, `50042` and
+`50043`. Each split exceeds the 5.0.3 splits (`50033`). Installs over the
+existing app. See the [5.0.4 release notes](docs/releases/5.0.4.md).
+
+### Added
+
+- **Switch server profiles after sign-in (Classic and NextGen).** Pick between
+  Hermes profiles directly from the **Server profile** switcher using one saved
+  connection and login on Dashboard-backed single-login hosts that list
+  profiles, without creating duplicate saved connections or changing the
+  server's global CLI default (`POST /api/profiles/active`). Legacy
+  API-key-only servers continue working unchanged without exposing unsupported
+  profile queries.
+- The What's new screen includes 5.0.4 in every app language.
+
+### Fixed
+
+- **Per-profile state isolation and turn preservation.** Isolated local drafts,
+  pinned chats, projects caches/roots, unread/seen state, last-opened chat,
+  spaces, quick chats and turn recovery per profile while preserving running
+  server turns and notification origin routing across profile switches.
+
 ## [5.0.3] - 2026-12-03
 
 Patch release `5.0.3+5003`, with release APK codes `50031`, `50032` and

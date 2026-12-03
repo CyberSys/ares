@@ -16,6 +16,7 @@ import 'gateway_wake_word.dart';
 import 'gpt_live_conversation.dart';
 import 'projects_gateway_client.dart';
 import 'remote_workspace.dart';
+import 'server_profile_switcher.dart';
 import 'voice_live_mode.dart';
 import 'ws_client.dart';
 import 'system_sleep_gate.dart';
@@ -306,8 +307,11 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
     );
   }
 
-  static String _endpointDigest(String baseUrl) =>
-      sha256.convert(utf8.encode(baseUrl)).toString();
+  static String _endpointDigest(String baseUrl, {String? gatewayProfile}) {
+    final profile = normalizeServerProfile(gatewayProfile);
+    final scoped = profile == null ? baseUrl : '$baseUrl\u0000profile=$profile';
+    return sha256.convert(utf8.encode(scoped)).toString();
+  }
 
   /// The recovery-journal endpoint scope for [connection], or `null` when the
   /// connection names no usable Desktop Gateway.
@@ -321,7 +325,10 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
     final hasDashboardAuth = connection.hasDashboardAuth;
     if (!hasExplicitOverride && !hasDashboardAuth) return null;
     try {
-      return _endpointDigest(normalizedGatewayBaseUrl(connection));
+      return _endpointDigest(
+        normalizedGatewayBaseUrl(connection),
+        gatewayProfile: connection.gatewayProfile,
+      );
     } on ArgumentError {
       return null;
     }
@@ -1046,7 +1053,10 @@ class DesktopGatewayClient implements SlashCommandGateway, ComposerSessionRpc {
     return _turnCoordinatorRegistry ??=
         GatewayTurnCoordinatorRegistry(
             connectionId: _connectionId,
-            endpointDigest: _endpointDigest(_baseUrl),
+            endpointDigest: _endpointDigest(
+              _baseUrl,
+              gatewayProfile: _gatewayProfile,
+            ),
             journal: journal ?? GatewayTurnJournal(),
             freshSocketFactory: () async {
               _checkOpen();
