@@ -18,6 +18,7 @@ import 'provider_oauth_screen.dart';
 import '../services/config_backup_io.dart';
 import '../services/config_backup_service.dart';
 import '../services/connection_manager.dart';
+import '../services/server_profile_switcher.dart';
 import '../services/auto_speak_replies.dart';
 import '../services/barge_in_preference.dart';
 import '../services/desktop_gateway_client.dart';
@@ -274,7 +275,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(context.l10n.session_sources),
-              _SessionSourcesFilter(connectionId: widget.connection.id),
+              _SessionSourcesFilter(
+                connectionId: connectionProfileScopeKey(
+                  widget.connection.id,
+                  widget.connection.gatewayProfile,
+                ),
+              ),
             ],
           ),
         ),

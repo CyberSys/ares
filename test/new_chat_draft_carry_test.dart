@@ -416,7 +416,11 @@ void main() {
     next = await fresh();
     expect(await ComposerDraftStore.newChatDraftFor(next.draftHandle), isNull);
     expect(
-      await ComposerDraftStore.read(connectionId: 'same', sessionId: 'mob-1'),
+      await ComposerDraftStore.read(
+        connectionId: 'same',
+        profile: 'work',
+        sessionId: 'mob-1',
+      ),
       'a follow-up being typed',
     );
     await next.close();

@@ -14986,6 +14986,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_504_profiles =>
+      '在支持列出配置文件的 Dashboard 宿主机上，可通过单个登录在 Classic 和 NextGen 中直接切换服务器配置文件。草稿、置顶、项目、未读状态和回合恢复均按配置文件隔离，同时保留正在进行的回合与通知来源。';
+
+  @override
   String get whats_new_503_dictation =>
       '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
 
@@ -15019,6 +15023,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
+
+  @override
+  String get server_profile_label => '服务器配置文件';
+
+  @override
+  String get server_profile_switch => '切换服务器配置文件';
+
+  @override
+  String get server_profile_sheet_title => '服务器配置文件';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '使用服务器默认配置文件 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '使用服务器默认配置文件';
+
+  @override
+  String get server_profile_unavailable_current => '所选配置文件已不在此服务器的列表中';
+
+  @override
+  String get server_profile_load_failed => '无法加载服务器配置文件';
+
+  @override
+  String get server_profile_unsupported => '此服务器不支持切换配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_auth_failed => '加载服务器配置文件时身份验证被拒绝。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_malformed => '服务器返回了格式异常的配置文件列表。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_network_failed => '无法连接到服务器以加载配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_save_failed => '无法保存所选的服务器配置文件。';
+
+  @override
+  String get server_profile_switch_connection => '切换连接';
+
+  @override
+  String get server_profile_saved_connections => '已保存的连接';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30003,6 +30051,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_504_profiles =>
+      '在支持列出配置文件的 Dashboard 宿主机上，可通过单个登录在 Classic 和 NextGen 中直接切换服务器配置文件。草稿、置顶、项目、未读状态和回合恢复均按配置文件隔离，同时保留正在进行的回合与通知来源。';
+
+  @override
   String get whats_new_503_dictation =>
       '语音输入结束后，文字会保留在草稿中。选择“继续”来补充内容，准备好后再发送。语音服务仍可能在短暂停顿后停止。';
 
@@ -30036,6 +30088,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get dictation_paused_tap_to_continue => '听写已暂停 — 点按继续';
+
+  @override
+  String get server_profile_label => '服务器配置文件';
+
+  @override
+  String get server_profile_switch => '切换服务器配置文件';
+
+  @override
+  String get server_profile_sheet_title => '服务器配置文件';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '使用服务器默认配置文件 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '使用服务器默认配置文件';
+
+  @override
+  String get server_profile_unavailable_current => '所选配置文件已不在此服务器的列表中';
+
+  @override
+  String get server_profile_load_failed => '无法加载服务器配置文件';
+
+  @override
+  String get server_profile_unsupported => '此服务器不支持切换配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_auth_failed => '加载服务器配置文件时身份验证被拒绝。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_malformed => '服务器返回了格式异常的配置文件列表。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_network_failed => '无法连接到服务器以加载配置文件。您当前的连接保持有效。';
+
+  @override
+  String get server_profile_save_failed => '无法保存所选的服务器配置文件。';
+
+  @override
+  String get server_profile_switch_connection => '切换连接';
+
+  @override
+  String get server_profile_saved_connections => '已保存的连接';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -45028,6 +45124,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
 
   @override
+  String get whats_new_504_profiles =>
+      '在支援列出設定檔的 Dashboard 主機上，可透過單一登入在 Classic 與 NextGen 中直接切換伺服器設定檔。草稿、釘選、專案、未讀狀態與回合復原均依設定檔隔離，同時保留進行中的回合與通知來源。';
+
+  @override
   String get whats_new_503_dictation =>
       '語音輸入結束後，文字會保留在草稿中。選擇「繼續」來補充內容，準備好後再傳送。語音服務仍可能在短暫停頓後停止。';
 
@@ -45061,4 +45161,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dictation_paused_tap_to_continue => '聽寫已暫停 — 點一下繼續';
+
+  @override
+  String get server_profile_label => '伺服器設定檔';
+
+  @override
+  String get server_profile_switch => '切換伺服器設定檔';
+
+  @override
+  String get server_profile_sheet_title => '伺服器設定檔';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return '使用伺服器預設設定檔 ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint => '使用伺服器預設設定檔';
+
+  @override
+  String get server_profile_unavailable_current => '所選設定檔已不在此伺服器的清單中';
+
+  @override
+  String get server_profile_load_failed => '無法載入伺服器設定檔';
+
+  @override
+  String get server_profile_unsupported => '此伺服器不支援切換設定檔。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_auth_failed => '載入伺服器設定檔時驗證遭拒。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_malformed => '伺服器傳回了非預期的設定檔清單。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_network_failed => '無法連線至伺服器以載入設定檔。您目前的連線仍保持有效。';
+
+  @override
+  String get server_profile_save_failed => '無法儲存所選的伺服器設定檔。';
+
+  @override
+  String get server_profile_switch_connection => '切換連線';
+
+  @override
+  String get server_profile_saved_connections => '已儲存的連線';
 }

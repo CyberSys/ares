@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/notification_approval_authority.dart';
 import 'package:hermes_android/core/services/notification_prefs.dart';
 import 'package:hermes_android/core/services/turn_notification_service.dart';
 import 'package:hermes_android/core/services/ws_client.dart';
@@ -389,43 +390,76 @@ void main() {
     expect(sink.cancelled, contains(id));
   });
 
-  test('approval buttons route to NextGen only while it runs', () {
-    nextGenEnabled.value = false;
-    expect(
-      routeNotificationAnswerToNextGen(
-        connectionId: 'c1',
-        sessionId: 's1',
-        requestId: 'r1',
-        choice: 'once',
-      ),
-      isFalse,
-    );
-    nextGenEnabled.value = true;
-    addTearDown(() {
+  test(
+    'approval buttons route to NextGen only while it runs and with valid authority',
+    () {
+      final conn = SavedConnection(
+        id: 'c1',
+        label: 'c1',
+        host: 'example.test',
+        port: 443,
+        apiKey: '',
+      );
+      final origin = NotificationApprovalAuthority.origin(conn);
+      final authority = NotificationApprovalAuthority.capture(
+        connection: conn,
+        accountBinding: origin['approvalAccount'],
+        originMutation: origin['approvalMutation'],
+        owner: Object(),
+        ownerIsCurrent: () => true,
+        refresh: () async => true,
+      )!;
       nextGenEnabled.value = false;
-      nextGenNotificationAnswer.value = null;
-    });
-    expect(
-      routeNotificationAnswerToNextGen(
-        connectionId: 'c1',
-        sessionId: 's1',
-        requestId: 'r1',
-        choice: null,
-      ),
-      isFalse,
-      reason: 'a body tap only opens the chat',
-    );
-    expect(
-      routeNotificationAnswerToNextGen(
-        connectionId: 'c1',
-        sessionId: 's1',
-        requestId: 'r1',
-        choice: 'deny',
-      ),
-      isTrue,
-    );
-    expect(nextGenNotificationAnswer.value?.choice, 'deny');
-  });
+      expect(
+        routeNotificationAnswerToNextGen(
+          connectionId: 'c1',
+          sessionId: 's1',
+          requestId: 'r1',
+          choice: 'once',
+          authority: authority,
+        ),
+        isFalse,
+      );
+      nextGenEnabled.value = true;
+      addTearDown(() {
+        nextGenEnabled.value = false;
+        nextGenNotificationAnswer.value = null;
+      });
+      expect(
+        routeNotificationAnswerToNextGen(
+          connectionId: 'c1',
+          sessionId: 's1',
+          requestId: 'r1',
+          choice: null,
+          authority: authority,
+        ),
+        isFalse,
+        reason: 'a body tap only opens the chat',
+      );
+      expect(
+        routeNotificationAnswerToNextGen(
+          connectionId: 'c1',
+          sessionId: 's1',
+          requestId: 'r1',
+          choice: 'deny',
+          authority: null,
+        ),
+        isFalse,
+        reason: 'missing authority proof must be rejected',
+      );
+      expect(
+        routeNotificationAnswerToNextGen(
+          connectionId: 'c1',
+          sessionId: 's1',
+          requestId: 'r1',
+          choice: 'deny',
+          authority: authority,
+        ),
+        isTrue,
+      );
+      expect(nextGenNotificationAnswer.value?.choice, 'deny');
+    },
+  );
 
   testWidgets('notification settings switch kinds and fit a narrow phone', (
     tester,

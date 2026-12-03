@@ -15930,6 +15930,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Wechsle Serverprofile direkt in Classic und NextGen mit einem Login auf Dashboard-gestützten Hosts, die Profile auflisten. Entwürfe, angeheftete Chats, Projekte, Ungelesen-Status und Wiederherstellung bleiben pro Profil getrennt; laufende Antworten und Benachrichtigungsquellen bleiben erhalten.';
+
+  @override
   String get whats_new_503_dictation =>
       'Wenn das Diktieren endet, bleibt dein Text im Entwurf. Wähle „Fortsetzen“, um mehr hinzuzufügen, und sende erst, wenn du bereit bist. Dein Sprachdienst kann weiterhin nach einer kurzen Pause stoppen.';
 
@@ -15970,4 +15974,56 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'Diktat pausiert — zum Fortfahren tippen';
+
+  @override
+  String get server_profile_label => 'Serverprofil';
+
+  @override
+  String get server_profile_switch => 'Serverprofil wechseln';
+
+  @override
+  String get server_profile_sheet_title => 'Serverprofile';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'Standardprofil des Servers verwenden ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'Standardprofil des Servers verwenden';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'Das ausgewählte Profil ist auf diesem Server nicht mehr aufgeführt';
+
+  @override
+  String get server_profile_load_failed =>
+      'Serverprofile konnten nicht geladen werden';
+
+  @override
+  String get server_profile_unsupported =>
+      'Dieser Server unterstützt keinen Profilwechsel. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'Die Authentifizierung beim Laden der Serverprofile wurde abgelehnt. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_malformed =>
+      'Der Server hat eine unerwartete Profilliste zurückgegeben. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_network_failed =>
+      'Der Server konnte zum Laden der Profile nicht erreicht werden. Deine aktuelle Verbindung bleibt aktiv.';
+
+  @override
+  String get server_profile_save_failed =>
+      'Das ausgewählte Serverprofil konnte nicht gespeichert werden.';
+
+  @override
+  String get server_profile_switch_connection => 'Verbindung wechseln';
+
+  @override
+  String get server_profile_saved_connections => 'Gespeicherte Verbindungen';
 }

@@ -15719,6 +15719,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'After each update, Ares now shows you what changed.';
 
   @override
+  String get whats_new_504_profiles =>
+      'Switch server profiles directly in Classic and NextGen from one login on Dashboard-backed hosts that list profiles. Drafts, pins, projects, unread state and turn recovery stay separate per profile, and running turns and notification origins are preserved.';
+
+  @override
   String get whats_new_503_dictation =>
       'When dictation ends, your text stays in the draft. Choose Continue to add more, then send when you\'re ready. Your speech service may still stop after a short pause.';
 
@@ -15758,4 +15762,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dictation_paused_tap_to_continue =>
       'Dictation paused — tap to continue';
+
+  @override
+  String get server_profile_label => 'Server profile';
+
+  @override
+  String get server_profile_switch => 'Switch server profile';
+
+  @override
+  String get server_profile_sheet_title => 'Server profiles';
+
+  @override
+  String server_profile_server_default_subtitle(String profile) {
+    return 'Use the server\'s default profile ($profile)';
+  }
+
+  @override
+  String get server_profile_server_default_hint =>
+      'Use the server\'s default profile';
+
+  @override
+  String get server_profile_unavailable_current =>
+      'Selected profile is no longer listed on this server';
+
+  @override
+  String get server_profile_load_failed => 'Couldn\'t load server profiles';
+
+  @override
+  String get server_profile_unsupported =>
+      'This server doesn\'t support profile switching. Your current connection stays active.';
+
+  @override
+  String get server_profile_auth_failed =>
+      'Authentication was rejected while loading server profiles. Your current connection stays active.';
+
+  @override
+  String get server_profile_malformed =>
+      'The server returned an unexpected profile list. Your current connection stays active.';
+
+  @override
+  String get server_profile_network_failed =>
+      'Couldn\'t reach the server to load profiles. Your current connection stays active.';
+
+  @override
+  String get server_profile_save_failed =>
+      'Couldn\'t save the selected server profile.';
+
+  @override
+  String get server_profile_switch_connection => 'Switch connection';
+
+  @override
+  String get server_profile_saved_connections => 'Saved connections';
 }
