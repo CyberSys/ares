@@ -271,10 +271,15 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
             compressions: widget.usage.compressions,
           )
         : widget.usage;
+    final percent = contextUsagePercent(reading);
+    final warning = percent != null && percent >= 65;
+    final colorScheme = Theme.of(context).colorScheme;
+    final meterColor = warning
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? Colors.amber.shade300
+              : Colors.amber.shade800)
+        : colorScheme.primary;
     final chips = <Widget>[
-      if (widget.layout.visible('context-usage') &&
-          contextSummary(reading).isNotEmpty)
-        _chip(l10n.composer_status_context, contextSummary(reading)),
       if (widget.layout.visible('cache-hit-rate') &&
           cacheHitLabel(reading.cacheHitPct).isNotEmpty)
         _chip(l10n.composer_status_cache, cacheHitLabel(reading.cacheHitPct)),
@@ -297,24 +302,55 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
           formatDuration(_now - widget.sessionSinceMs!),
         ),
     ];
-    final showBreakdown = widget.layout.visible('context-usage');
-    if (!widget.showMenu && chips.isEmpty && !showBreakdown) {
-      return const SizedBox.shrink();
-    }
-    final expanded = _expanded ?? !widget.compact;
+    const showBreakdown = true;
+    final expanded =
+        _expanded ?? (widget.layout.visible('context-usage') && !widget.compact);
     final bar = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
       children: [
+        Tooltip(
+          message: l10n.composer_status_context,
+          child: InkWell(
+            key: const ValueKey('composer-context-breakdown-toggle'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => setState(() => _expanded = !expanded),
+            child: Container(
+              key: const ValueKey('composer-context-meter'),
+              constraints: const BoxConstraints(maxWidth: 240, minHeight: 34),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.composer_status_context),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 72,
+                    child: LinearProgressIndicator(
+                      value: percent == null ? 0 : percent / 100,
+                      minHeight: 5,
+                      color: meterColor,
+                      backgroundColor: colorScheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    percent == null
+                        ? '—'
+                        : '${reading.estimated ? '~' : ''}$percent%',
+                    style: TextStyle(color: meterColor),
+                  ),
+                  Icon(
+                    expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         ...chips,
         if (widget.showMenu) _menu(l10n),
-        if (showBreakdown)
-          TextButton.icon(
-            key: const ValueKey('composer-context-breakdown-toggle'),
-            onPressed: () => setState(() => _expanded = !expanded),
-            icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-            label: Text(l10n.composer_status_context),
-          ),
       ],
     );
     return ConstrainedBox(

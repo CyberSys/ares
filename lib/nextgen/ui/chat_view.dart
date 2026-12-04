@@ -645,7 +645,7 @@ class _NgChatViewState extends State<NgChatView>
       loadStatusLayout().then((layout) {
         if (!mounted) return;
         setState(() => _status = layout);
-        if (layout.visible('context-usage')) unawaited(_loadBreakdown());
+        unawaited(_loadBreakdown());
       }),
     );
     final gateway = chat.gateway;
@@ -1124,9 +1124,7 @@ class _NgChatViewState extends State<NgChatView>
     // Each finished turn changes the context: read the breakdown again.
     final ended = _wasRunning && !chat.running;
     _wasRunning = chat.running;
-    if (ended && _status.visible('context-usage')) {
-      unawaited(_loadBreakdown());
-    }
+    if (ended) unawaited(_loadBreakdown());
     setState(() {});
   }
 
@@ -1800,7 +1798,6 @@ class _NgChatViewState extends State<NgChatView>
   }
 
   Future<void> _loadBreakdown() async {
-    if (!_status.visible('context-usage')) return;
     final id = await chat.liveSessionId();
     if (!mounted) return;
     if (id == null) {

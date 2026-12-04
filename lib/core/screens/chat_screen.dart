@@ -1132,11 +1132,21 @@ class _ChatScreenState extends State<ChatScreen>
   bool _sending = false;
   bool _streamingNow = false;
   bool get _streaming => _streamingNow;
+  Timer? _statusPollTimer;
 
   /// Every end of a turn passes here, however the turn ended, even when it
   /// starts and ends between two frames.
   set _streaming(bool value) {
-    if (_streamingNow && !value) _statusAfterTurn();
+    if (!_streamingNow && value) {
+      _statusPollTimer?.cancel();
+      _statusPollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+        if (mounted && _streamingNow) unawaited(_loadStatusBreakdown());
+      });
+    } else if (_streamingNow && !value) {
+      _statusPollTimer?.cancel();
+      _statusPollTimer = null;
+      _statusAfterTurn();
+    }
     _streamingNow = value;
   }
 
@@ -2980,6 +2990,7 @@ class _ChatScreenState extends State<ChatScreen>
 
   @override
   void dispose() {
+    _statusPollTimer?.cancel();
     final mountKey = ChatScreen._mountKey(
       widget.connection.id,
       widget.session.id,
@@ -7279,13 +7290,12 @@ class _ChatScreenState extends State<ChatScreen>
       widget.testComposerRpc ?? _desktopGateway;
 
   bool _statusRefreshQueued = false;
+  bool _statusBreakdownInFlight = false;
 
   /// Reads the breakdown again once each turn ends, as NextGen does. Turns
   /// end inside setState, so the read waits for the frame.
   void _statusAfterTurn() {
-    if (_statusRefreshQueued || !_statusLayout.visible('context-usage')) {
-      return;
-    }
+    if (_statusRefreshQueued) return;
     _statusRefreshQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _statusRefreshQueued = false;
@@ -7295,12 +7305,13 @@ class _ChatScreenState extends State<ChatScreen>
   }
 
   Future<void> _loadStatusBreakdown() async {
-    if (!_statusLayout.visible('context-usage')) return;
+    if (_statusBreakdownInFlight) return;
     final gateway = _composerGateway;
     if (gateway == null || !gateway.hasLiveSession(widget.session.id)) {
       setState(() => _statusBreakdown = ContextReading.empty);
       return;
     }
+    _statusBreakdownInFlight = true;
     setState(() => _statusBreakdownLoading = true);
     try {
       final result = await gateway.requestSessionRpc(
@@ -7318,6 +7329,8 @@ class _ChatScreenState extends State<ChatScreen>
         _statusBreakdown = ContextReading.empty;
         _statusBreakdownLoading = false;
       });
+    } finally {
+      _statusBreakdownInFlight = false;
     }
   }
 
@@ -7377,9 +7390,7 @@ class _ChatScreenState extends State<ChatScreen>
         loadStatusLayout().then((layout) {
           if (!mounted) return;
           setState(() => _statusLayout = layout);
-          if (layout.visible('context-usage')) {
-            unawaited(_loadStatusBreakdown());
-          }
+          unawaited(_loadStatusBreakdown());
         }),
       );
     }
@@ -11452,18 +11463,16 @@ class _ChatScreenState extends State<ChatScreen>
                           ],
                         ),
                       ),
-                    if (!foldStatus)
-                      ComposerContextStatus(
-                        layout: _statusLayout,
-                        usage: const UsageReading(),
-                        breakdown: _statusBreakdown,
-                        breakdownLoading: _statusBreakdownLoading,
-                        showMenu: false,
-                        compact: MediaQuery.sizeOf(context).width < 480,
-                        maxHeight:
-                            availableHeight * (keyboardOpen ? 0.15 : 0.25),
-                        onLayout: _setStatusLayout,
-                      ),
+                    ComposerContextStatus(
+                      layout: _statusLayout,
+                      usage: const UsageReading(),
+                      breakdown: _statusBreakdown,
+                      breakdownLoading: _statusBreakdownLoading,
+                      showMenu: false,
+                      compact: MediaQuery.sizeOf(context).width < 480,
+                      maxHeight: availableHeight * (keyboardOpen ? 0.15 : 0.25),
+                      onLayout: _setStatusLayout,
+                    ),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                         maxHeight: availableHeight * (keyboardOpen ? 0.2 : 0.3),

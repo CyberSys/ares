@@ -73,6 +73,34 @@ void main() {
     );
   });
 
+  test('context meter uses reported percent or derives it from the window', () {
+    expect(
+      contextUsagePercent(
+        const UsageReading(contextPercent: 65, contextUsed: 10, contextMax: 10),
+      ),
+      65,
+    );
+    expect(
+      contextUsagePercent(
+        const UsageReading(contextUsed: 650, contextMax: 1000),
+      ),
+      65,
+    );
+    expect(
+      contextUsagePercent(
+        const UsageReading(contextPercent: 120, contextUsed: 1, contextMax: 2),
+      ),
+      100,
+    );
+    expect(contextUsagePercent(const UsageReading()), isNull);
+    expect(
+      contextUsagePercent(
+        const UsageReading(contextUsed: 1, contextMax: 0),
+      ),
+      isNull,
+    );
+  });
+
   test('failure actions follow the failure and drop account-only buttons', () {
     final now = DateTime.utc(2026, 1, 1).millisecondsSinceEpoch;
     final overflow = FailureSurface(

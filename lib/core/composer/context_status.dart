@@ -235,3 +235,12 @@ String contextSummary(UsageReading usage) {
   final mark = usage.estimated ? '~' : '';
   return '$mark$used/$max';
 }
+
+int? contextUsagePercent(UsageReading usage) {
+  final reported = usage.contextPercent;
+  if (reported != null) return reported.clamp(0, 100).toInt();
+  final used = usage.contextUsed;
+  final max = usage.contextMax;
+  if (used == null || max == null || max <= 0) return null;
+  return ((used / max) * 100).round().clamp(0, 100).toInt();
+}
