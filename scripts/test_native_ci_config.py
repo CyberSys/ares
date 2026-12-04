@@ -101,7 +101,9 @@ class NativeCiConfigurationTest(unittest.TestCase):
         self.assertIn("ARES_PLAY_BUILD: 'true'", step)
         self.assertIn(":app:testReleaseUnitTest", step)
         self.assertIn("--tests com.hermesagent.hermes_android.HermesAutoNotificationsTest", step)
-        define = re.search(r"-Pdart-defines=([A-Za-z0-9+/=]+)", step).group(1)
+        define_match = re.search(r"-Pdart-defines=([A-Za-z0-9+/=]+)", step)
+        assert define_match is not None, "Play native test needs the matching Dart define"
+        define = define_match.group(1)
         self.assertEqual(base64.b64decode(define).decode(), "ARES_PLAY_BUILD=true")
         self.assertIn("build/app/test-results/testReleaseUnitTest", workflow)
 
