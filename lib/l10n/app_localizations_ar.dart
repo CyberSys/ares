@@ -15704,6 +15704,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعد كل تحديث، يعرض Ares الآن ما الذي تغيّر.';
 
   @override
+  String get whats_new_506_play_packaging =>
+      'لم يعد إصدار الهاتف من Play يتضمن دعم Android Auto.';
+
+  @override
   String get whats_new_505_context_meter =>
       'مقياس مباشر ودائم للسياق قرب مربع الكتابة في Classic وNextGen. يعرض استخدام نافذة السياق المباشر كنسبة مئوية (أخضر أو كهرماني أو أحمر مع امتلاء النافذة، و~ للتقديرات، و— عند عدم التوفر) مع تفصيل للفئات عند النقر.';
 
