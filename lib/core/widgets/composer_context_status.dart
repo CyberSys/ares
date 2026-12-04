@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../composer/context_status.dart';
 
-/// Customisable live status. Hidden items stay off until chosen. A visible
-/// item with no reported figure says so in the menu and stays off the bar.
+/// Persistent live context meter and customisable status items. The context
+/// meter stays visible above the composer; optional diagnostic items stay off
+/// until chosen.
 ///
 /// It sits above the composer, so its height is bounded by [maxHeight]
 /// (the caller passes its keyboard-aware share) and it scrolls inside. With
 /// [showMenu] false the Status control lives in the composer's own menu
-/// ([showComposerStatusSheet]) and nothing shows until an item is on, so
-/// the composer is no taller by default. On a [compact] (narrow) pane the
-/// context breakdown starts folded.
+/// ([showComposerStatusSheet]). On a [compact] (narrow) pane the context
+/// breakdown starts folded.
 class ComposerContextStatus extends StatefulWidget {
   const ComposerContextStatus({
     super.key,
@@ -22,6 +22,7 @@ class ComposerContextStatus extends StatefulWidget {
     required this.onLayout,
     this.breakdown,
     this.breakdownLoading = false,
+    this.preferUsageContext = false,
     this.runningSinceMs,
     this.sessionSinceMs,
     this.nowMs,
@@ -34,6 +35,7 @@ class ComposerContextStatus extends StatefulWidget {
   final UsageReading usage;
   final ContextReading? breakdown;
   final bool breakdownLoading;
+  final bool preferUsageContext;
   final int? runningSinceMs;
   final int? sessionSinceMs;
   final int? nowMs;
@@ -191,7 +193,8 @@ List<_StatusItem> _statusItems(
     label: l10n.composer_status_context,
     reported:
         (breakdown != null && breakdown.usable) ||
-        contextSummary(usage).isNotEmpty,
+        contextSummary(usage).isNotEmpty ||
+        contextUsagePercent(usage) != null,
   ),
   (
     id: 'cache-hit-rate',
@@ -228,6 +231,10 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
   void didUpdateWidget(covariant ComposerContextStatus oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.nowMs != null) _now = widget.nowMs!;
+    if (oldWidget.layout.visible('context-usage') !=
+        widget.layout.visible('context-usage')) {
+      _expanded = null;
+    }
     _arm();
   }
 
@@ -258,19 +265,11 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.sharedL10n;
-    final reading = widget.breakdown != null && widget.breakdown!.usable
-        ? UsageReading(
-            cacheHitPct: widget.usage.cacheHitPct,
-            avgTps: widget.usage.avgTps,
-            contextUsed:
-                widget.breakdown!.contextUsed ?? widget.usage.contextUsed,
-            contextMax: widget.breakdown!.contextMax ?? widget.usage.contextMax,
-            contextPercent:
-                widget.breakdown!.contextPercent ?? widget.usage.contextPercent,
-            estimated: widget.breakdown!.estimated || widget.usage.estimated,
-            compressions: widget.usage.compressions,
-          )
-        : widget.usage;
+    final reading = resolveContextUsageReading(
+      usage: widget.usage,
+      breakdown: widget.breakdown,
+      preferUsageContext: widget.preferUsageContext,
+    );
     final percent = contextUsagePercent(reading);
     final warning = percent != null && percent >= 65;
     final colorScheme = Theme.of(context).colorScheme;
@@ -279,6 +278,13 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
               ? Colors.amber.shade300
               : Colors.amber.shade800)
         : colorScheme.primary;
+    final percentText = percent == null
+        ? '—'
+        : '${reading.estimated ? '~' : ''}$percent%';
+    final percentColor = percent == null
+        ? colorScheme.onSurfaceVariant
+        : meterColor;
+    final meterTooltip = '${l10n.composer_status_context} $percentText';
     final chips = <Widget>[
       if (widget.layout.visible('cache-hit-rate') &&
           cacheHitLabel(reading.cacheHitPct).isNotEmpty)
@@ -304,47 +310,76 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
     ];
     const showBreakdown = true;
     final expanded =
-        _expanded ?? (widget.layout.visible('context-usage') && !widget.compact);
+        _expanded ??
+        (widget.layout.visible('context-usage') && !widget.compact);
     final bar = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
       children: [
-        Tooltip(
-          message: l10n.composer_status_context,
-          child: InkWell(
-            key: const ValueKey('composer-context-breakdown-toggle'),
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => setState(() => _expanded = !expanded),
-            child: Container(
-              key: const ValueKey('composer-context-meter'),
-              constraints: const BoxConstraints(minHeight: 34),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(l10n.composer_status_context),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: widget.compact ? 48 : 72,
-                    child: LinearProgressIndicator(
-                      value: percent == null ? 0 : percent / 100,
-                      minHeight: 5,
-                      color: meterColor,
-                      backgroundColor: colorScheme.surfaceContainerHighest,
-                    ),
+        MergeSemantics(
+          child: Semantics(
+            button: true,
+            expanded: expanded,
+            child: Tooltip(
+              message: meterTooltip,
+              excludeFromSemantics: true,
+              child: InkWell(
+                key: const ValueKey('composer-context-breakdown-toggle'),
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => setState(() => _expanded = !expanded),
+                child: Container(
+                  key: const ValueKey('composer-context-meter'),
+                  color: Colors.transparent,
+                  constraints: const BoxConstraints(minHeight: 34),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    percent == null
-                        ? '—'
-                        : '${reading.estimated ? '~' : ''}$percent%',
-                    style: TextStyle(color: meterColor),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        flex: 2,
+                        child: Text(
+                          l10n.composer_status_context,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: widget.compact ? 40 : 72,
+                          ),
+                          child: ExcludeSemantics(
+                            child: LinearProgressIndicator(
+                              value: percent == null ? 0 : percent / 100,
+                              minHeight: 5,
+                              color: meterColor,
+                              backgroundColor:
+                                  colorScheme.surfaceContainerHighest,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        percentText,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(color: percentColor),
+                      ),
+                      ExcludeSemantics(
+                        child: Icon(
+                          expanded ? Icons.expand_less : Icons.expand_more,
+                          size: 16,
+                        ),
+                      ),
+                    ],
                   ),
-                  Icon(
-                    expanded ? Icons.expand_less : Icons.expand_more,
-                    size: 16,
-                  ),
-                ],
+                ),
               ),
             ),
           ),

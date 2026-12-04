@@ -1129,25 +1129,53 @@ class _ChatScreenState extends State<ChatScreen>
   bool _sessionModelOverride = false;
   bool _loadingModelOptions = false;
   bool _changingModel = false;
+  static const _statusPollInterval = Duration(seconds: 5);
+  static const _maxStatusPollErrors = 3;
+
   bool _sending = false;
   bool _streamingNow = false;
   bool get _streaming => _streamingNow;
   Timer? _statusPollTimer;
 
+  bool get _statusCanPoll {
+    final gateway = _composerGateway;
+    if (gateway == null) return false;
+    if (isContextBreakdownUnsupported(gateway)) return false;
+    if (_statusBreakdownConsecutiveErrors >= _maxStatusPollErrors) return false;
+    return true;
+  }
+
+  void _syncStatusPolling() {
+    if (!mounted || !_streamingNow || !_statusCanPoll) {
+      _statusPollTimer?.cancel();
+      _statusPollTimer = null;
+      return;
+    }
+    _statusPollTimer ??= Timer.periodic(_statusPollInterval, (_) {
+      final gateway = _composerGateway;
+      if (!mounted || !_streamingNow || !_statusCanPoll || gateway == null) {
+        _statusPollTimer?.cancel();
+        _statusPollTimer = null;
+        return;
+      }
+      if (!gateway.hasLiveSession(widget.session.id)) return;
+      unawaited(_loadStatusBreakdown(fromPoll: true));
+    });
+  }
+
   /// Every end of a turn passes here, however the turn ended, even when it
   /// starts and ends between two frames.
   set _streaming(bool value) {
-    if (!_streamingNow && value) {
-      _statusPollTimer?.cancel();
-      _statusPollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-        if (mounted && _streamingNow) unawaited(_loadStatusBreakdown());
-      });
-    } else if (_streamingNow && !value) {
+    final wasStreaming = _streamingNow;
+    _streamingNow = value;
+    if (!wasStreaming && value) {
+      _statusBreakdownConsecutiveErrors = 0;
+      _syncStatusPolling();
+    } else if (wasStreaming && !value) {
       _statusPollTimer?.cancel();
       _statusPollTimer = null;
       _statusAfterTurn();
     }
-    _streamingNow = value;
   }
 
   bool _companionLeftDuringTurn = false;
@@ -1530,6 +1558,13 @@ class _ChatScreenState extends State<ChatScreen>
     }
     _scrollController.addListener(_onScroll);
     if (_desktopGateway != null) unawaited(_ensureDesktopSession());
+    unawaited(
+      loadStatusLayout().then((layout) {
+        if (!mounted) return;
+        setState(() => _statusLayout = layout);
+        unawaited(_loadStatusBreakdown());
+      }),
+    );
     unawaited(_restoreHeldQueue());
   }
 
@@ -1663,6 +1698,9 @@ class _ChatScreenState extends State<ChatScreen>
     if (bindingChanged) {
       unawaited(_refreshProjectName());
       unawaited(_refreshArchiveState());
+      scheduleMicrotask(() {
+        if (mounted) unawaited(_loadStatusBreakdown());
+      });
     }
     final pendingIds = snapshot.pendingInput
         .map(
@@ -1725,10 +1763,20 @@ class _ChatScreenState extends State<ChatScreen>
       }
     }
     final wasSending = _sending;
-    // The socket came up: the Kanban strip may read the board now.
+    // The socket came up: the Kanban strip and context meter may read now.
     if (_desktopConnectionState != DesktopConnectionState.connected &&
         snapshot.connectionState == DesktopConnectionState.connected) {
-      scheduleMicrotask(() => unawaited(_kanbanDock.refresh()));
+      final gateway = _composerGateway;
+      if (gateway != null) clearContextBreakdownUnsupported(gateway);
+      _statusBreakdownConsecutiveErrors = 0;
+      scheduleMicrotask(() {
+        if (!mounted) return;
+        unawaited(_kanbanDock.refresh());
+        if (_composerGateway?.hasLiveSession(widget.session.id) == true) {
+          unawaited(_loadStatusBreakdown());
+        }
+        _syncStatusPolling();
+      });
     }
     setState(() {
       _desktopConnectionState = snapshot.connectionState;
@@ -2335,6 +2383,7 @@ class _ChatScreenState extends State<ChatScreen>
     _syncKanbanChat();
     unawaited(_refreshProjectName());
     unawaited(_refreshArchiveState());
+    unawaited(_loadStatusBreakdown());
   }
 
   Future<void> _restoreSessionModelOverride() async {
@@ -2919,6 +2968,28 @@ class _ChatScreenState extends State<ChatScreen>
       _kanbanSeedsSeen = -1;
       _syncKanbanChat();
     }
+    if (oldWidget.connection.id != widget.connection.id ||
+        oldWidget.connection.gatewayProfile !=
+            widget.connection.gatewayProfile ||
+        oldWidget.session.id != widget.session.id ||
+        !identical(oldWidget.testComposerRpc, widget.testComposerRpc)) {
+      _statusPollTimer?.cancel();
+      _statusPollTimer = null;
+      _statusBreakdownGeneration++;
+      _statusBreakdownActiveRequest++;
+      _statusBreakdownInFlight = false;
+      _statusBreakdownRefreshPending = false;
+      _statusBreakdownConsecutiveErrors = 0;
+      _statusBreakdown = null;
+      _statusBreakdownLoading = false;
+      unawaited(
+        Future<void>.microtask(() {
+          if (!mounted) return;
+          unawaited(_loadStatusBreakdown());
+          _syncStatusPolling();
+        }),
+      );
+    }
     if (_slashGateway case final gateway?) {
       _slashController.useRefusals(gateway.slashRefusals);
     }
@@ -3195,9 +3266,16 @@ class _ChatScreenState extends State<ChatScreen>
     // A new socket is a new profile catalogue.
     if (changed) _slashController.invalidate();
     if (changed && state == DesktopConnectionState.connected) {
+      final gateway = _composerGateway;
+      if (gateway != null) clearContextBreakdownUnsupported(gateway);
+      _statusBreakdownConsecutiveErrors = 0;
       unawaited(_refreshProjectName());
       _consumePendingNotificationApproval();
       unawaited(_kanbanDock.refresh());
+      if (gateway != null && gateway.hasLiveSession(widget.session.id)) {
+        unawaited(_loadStatusBreakdown());
+      }
+      _syncStatusPolling();
     }
   }
 
@@ -3229,6 +3307,7 @@ class _ChatScreenState extends State<ChatScreen>
       return;
     }
     unawaited(_refreshProjectName());
+    if (mounted) unawaited(_loadStatusBreakdown());
   }
 
   void _editAndResend(String text) {
@@ -7276,13 +7355,15 @@ class _ChatScreenState extends State<ChatScreen>
   StatusBarLayout _statusLayout = StatusBarLayout.defaults();
   ContextReading? _statusBreakdown;
   bool _statusBreakdownLoading = false;
-  bool _statusLayoutLoaded = false;
 
   /// Applies and keeps the status bar choice (shared with NextGen).
   void _setStatusLayout(StatusBarLayout layout) {
+    final turnedOn =
+        !_statusLayout.visible('context-usage') &&
+        layout.visible('context-usage');
     setState(() => _statusLayout = layout);
     unawaited(saveStatusLayout(layout));
-    if (layout.visible('context-usage')) unawaited(_loadStatusBreakdown());
+    if (turnedOn) unawaited(_loadStatusBreakdown());
   }
 
   /// Where the composer's gateway calls go: the Desktop gateway client.
@@ -7292,6 +7373,9 @@ class _ChatScreenState extends State<ChatScreen>
   bool _statusRefreshQueued = false;
   bool _statusBreakdownInFlight = false;
   bool _statusBreakdownRefreshPending = false;
+  int _statusBreakdownGeneration = 0;
+  int _statusBreakdownActiveRequest = 0;
+  int _statusBreakdownConsecutiveErrors = 0;
 
   /// Reads the breakdown again once each turn ends, as NextGen does. Turns
   /// end inside setState, so the read waits for the frame.
@@ -7307,39 +7391,94 @@ class _ChatScreenState extends State<ChatScreen>
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  Future<void> _loadStatusBreakdown({bool refreshAfterInFlight = false}) async {
+  Future<void> _loadStatusBreakdown({
+    bool refreshAfterInFlight = false,
+    bool fromPoll = false,
+  }) async {
+    final gateway = _composerGateway;
+    final sessionId = widget.session.id;
+    final connectionId = widget.connection.id;
+    final profile = widget.connection.gatewayProfile;
+    if (gateway == null || isContextBreakdownUnsupported(gateway)) {
+      _statusPollTimer?.cancel();
+      _statusPollTimer = null;
+      if (!fromPoll &&
+          (_statusBreakdown != ContextReading.empty ||
+              _statusBreakdownLoading)) {
+        setState(() {
+          _statusBreakdown = ContextReading.empty;
+          _statusBreakdownLoading = false;
+        });
+      }
+      return;
+    }
+    if (!gateway.hasLiveSession(sessionId)) {
+      if (!fromPoll && _statusBreakdown == null) {
+        setState(() => _statusBreakdown = ContextReading.empty);
+      }
+      return;
+    }
     if (_statusBreakdownInFlight) {
       if (refreshAfterInFlight) _statusBreakdownRefreshPending = true;
       return;
     }
-    final gateway = _composerGateway;
-    if (gateway == null || !gateway.hasLiveSession(widget.session.id)) {
-      setState(() => _statusBreakdown = ContextReading.empty);
-      return;
-    }
+    final generation = _statusBreakdownGeneration;
+    final requestId = ++_statusBreakdownActiveRequest;
     _statusBreakdownInFlight = true;
-    setState(() => _statusBreakdownLoading = true);
+    final showLoading = _statusBreakdown == null || !_statusBreakdown!.usable;
+    if (showLoading && !_statusBreakdownLoading) {
+      setState(() => _statusBreakdownLoading = true);
+    }
+    bool stillCurrent() =>
+        mounted &&
+        generation == _statusBreakdownGeneration &&
+        identical(gateway, _composerGateway) &&
+        widget.session.id == sessionId &&
+        widget.connection.id == connectionId &&
+        widget.connection.gatewayProfile == profile;
     try {
       final result = await gateway.requestSessionRpc(
         'session.context_breakdown',
-        {'session_id': widget.session.id},
+        {'session_id': sessionId},
       );
-      if (!mounted) return;
+      if (!stillCurrent()) return;
+      _statusBreakdownConsecutiveErrors = 0;
       setState(() {
         _statusBreakdown = parseContextBreakdown(result);
         _statusBreakdownLoading = false;
       });
-    } catch (_) {
-      if (!mounted) return;
+    } catch (error) {
+      if (!stillCurrent()) return;
+      if (missingRpcMethod(error)) {
+        markContextBreakdownUnsupported(gateway);
+        _statusPollTimer?.cancel();
+        _statusPollTimer = null;
+        setState(() {
+          _statusBreakdown = ContextReading.empty;
+          _statusBreakdownLoading = false;
+        });
+        return;
+      }
+      _statusBreakdownConsecutiveErrors++;
+      if (_statusBreakdownConsecutiveErrors >= _maxStatusPollErrors) {
+        _statusPollTimer?.cancel();
+        _statusPollTimer = null;
+      }
       setState(() {
-        _statusBreakdown = ContextReading.empty;
+        _statusBreakdown ??= ContextReading.empty;
         _statusBreakdownLoading = false;
       });
     } finally {
-      _statusBreakdownInFlight = false;
-      if (_statusBreakdownRefreshPending && mounted) {
-        _statusBreakdownRefreshPending = false;
-        unawaited(_loadStatusBreakdown());
+      if (requestId == _statusBreakdownActiveRequest) {
+        _statusBreakdownInFlight = false;
+        if (_statusBreakdownRefreshPending &&
+            stillCurrent() &&
+            !isContextBreakdownUnsupported(gateway)) {
+          _statusBreakdownRefreshPending = false;
+          unawaited(_loadStatusBreakdown());
+        } else if (!stillCurrent()) {
+          _statusBreakdownRefreshPending = false;
+        }
       }
     }
   }
@@ -7384,7 +7523,7 @@ class _ChatScreenState extends State<ChatScreen>
         _recoverySurface = null;
       });
       _appendSlashCommandNotice('/compress', shared.composer_compress_done);
-      unawaited(_loadStatusBreakdown());
+      unawaited(_loadStatusBreakdown(refreshAfterInFlight: true));
     } catch (error) {
       if (!mounted) return;
       _showRetryNotice(
@@ -7394,16 +7533,6 @@ class _ChatScreenState extends State<ChatScreen>
   }
 
   Widget _modelRowButton(BuildContext context) {
-    if (!_statusLayoutLoaded) {
-      _statusLayoutLoaded = true;
-      unawaited(
-        loadStatusLayout().then((layout) {
-          if (!mounted) return;
-          setState(() => _statusLayout = layout);
-          unawaited(_loadStatusBreakdown());
-        }),
-      );
-    }
     final busy =
         _sending ||
         _streaming ||
@@ -11473,15 +11602,24 @@ class _ChatScreenState extends State<ChatScreen>
                           ],
                         ),
                       ),
-                    ComposerContextStatus(
-                      layout: _statusLayout,
-                      usage: const UsageReading(),
-                      breakdown: _statusBreakdown,
-                      breakdownLoading: _statusBreakdownLoading,
-                      showMenu: false,
-                      compact: MediaQuery.sizeOf(context).width < 480,
-                      maxHeight: availableHeight * (keyboardOpen ? 0.15 : 0.25),
-                      onLayout: _setStatusLayout,
+                    LayoutBuilder(
+                      builder: (context, box) => ComposerContextStatus(
+                        key: ValueKey((
+                          'classic-context-status',
+                          widget.connection.id,
+                          widget.connection.gatewayProfile,
+                          widget.session.id,
+                        )),
+                        layout: _statusLayout,
+                        usage: const UsageReading(),
+                        breakdown: _statusBreakdown,
+                        breakdownLoading: _statusBreakdownLoading,
+                        showMenu: false,
+                        compact: box.maxWidth < 480,
+                        maxHeight:
+                            availableHeight * (keyboardOpen ? 0.15 : 0.25),
+                        onLayout: _setStatusLayout,
+                      ),
                     ),
                     ConstrainedBox(
                       constraints: BoxConstraints(
