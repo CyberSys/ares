@@ -7291,6 +7291,7 @@ class _ChatScreenState extends State<ChatScreen>
 
   bool _statusRefreshQueued = false;
   bool _statusBreakdownInFlight = false;
+  bool _statusBreakdownRefreshPending = false;
 
   /// Reads the breakdown again once each turn ends, as NextGen does. Turns
   /// end inside setState, so the read waits for the frame.
@@ -7299,13 +7300,18 @@ class _ChatScreenState extends State<ChatScreen>
     _statusRefreshQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _statusRefreshQueued = false;
-      if (mounted) unawaited(_loadStatusBreakdown());
+      if (mounted) {
+        unawaited(_loadStatusBreakdown(refreshAfterInFlight: true));
+      }
     });
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  Future<void> _loadStatusBreakdown() async {
-    if (_statusBreakdownInFlight) return;
+  Future<void> _loadStatusBreakdown({bool refreshAfterInFlight = false}) async {
+    if (_statusBreakdownInFlight) {
+      if (refreshAfterInFlight) _statusBreakdownRefreshPending = true;
+      return;
+    }
     final gateway = _composerGateway;
     if (gateway == null || !gateway.hasLiveSession(widget.session.id)) {
       setState(() => _statusBreakdown = ContextReading.empty);
@@ -7331,6 +7337,10 @@ class _ChatScreenState extends State<ChatScreen>
       });
     } finally {
       _statusBreakdownInFlight = false;
+      if (_statusBreakdownRefreshPending && mounted) {
+        _statusBreakdownRefreshPending = false;
+        unawaited(_loadStatusBreakdown());
+      }
     }
   }
 
