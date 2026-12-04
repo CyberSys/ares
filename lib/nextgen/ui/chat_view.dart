@@ -1925,6 +1925,7 @@ class _NgChatViewState extends State<NgChatView>
     }
     final generation = _breakdownGeneration;
     final requestId = ++_breakdownActiveRequest;
+    Object? requestScope;
     _breakdownInFlight = true;
     bool stillCurrent() =>
         mounted && generation == _breakdownGeneration && identical(chat, owner);
@@ -1954,11 +1955,13 @@ class _NgChatViewState extends State<NgChatView>
       if (showLoading && !_breakdownLoading) {
         setState(() => _breakdownLoading = true);
       }
+      requestScope = scope;
       final result = await owner.gateway.call('session.context_breakdown', {
         'session_id': id,
       });
       if (!stillCurrent()) return;
-      if (owner.runtimeId != null && owner.runtimeId != id) {
+      if (!identical(scope, _breakdownScope(owner)) ||
+          (owner.runtimeId != null && owner.runtimeId != id)) {
         // The session re-attached or compressed to a newer runtime id while
         // this read was in flight: discard the stale breakdown and re-read.
         _breakdownRefreshPending = true;
@@ -1975,8 +1978,15 @@ class _NgChatViewState extends State<NgChatView>
       });
     } catch (error) {
       if (!stillCurrent()) return;
+      if (requestScope != null &&
+          !identical(requestScope, _breakdownScope(owner))) {
+        // A response belongs to the socket that issued its request. In
+        // particular, an old method-not-found cannot disable a new host.
+        _breakdownRefreshPending = true;
+        return;
+      }
       if (missingRpcMethod(error)) {
-        markContextBreakdownUnsupported(_breakdownScope(owner));
+        markContextBreakdownUnsupported(requestScope ?? initialScope);
         _breakdownPollTimer?.cancel();
         _breakdownPollTimer = null;
         setState(() {

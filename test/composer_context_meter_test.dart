@@ -335,7 +335,7 @@ void main() {
         final progress = tester.widget<LinearProgressIndicator>(
           find.byType(LinearProgressIndicator),
         );
-        expect(progress.color, Colors.amber.shade300);
+        expect(progress.color, Colors.red.shade300);
 
         final toggle = find.byKey(
           const ValueKey('composer-context-breakdown-toggle'),
@@ -958,6 +958,98 @@ void main() {
         callsBeforeUnsupported + 2,
       );
       expect(find.text('66%'), findsOneWidget);
+    },
+  );
+
+  testWidgets('meter uses green, amber and red context bands', (tester) async {
+    for (final (percent, color) in [
+      (20, Colors.green.shade800),
+      (65, Colors.amber.shade800),
+      (95, Colors.red.shade800),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          theme: ThemeData.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ComposerContextStatus(
+              layout: StatusBarLayout.defaults(),
+              usage: UsageReading(contextPercent: percent),
+              showMenu: false,
+              maxHeight: 200,
+              onLayout: (_) {},
+            ),
+          ),
+        ),
+      );
+      final progress = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(progress.color, color, reason: '$percent% context band');
+    }
+  });
+
+  testWidgets(
+    'late unsupported result from old socket cannot disable replacement',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(900, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final prefs = await SharedPreferences.getInstance();
+      final manager = ConnectionManager(prefs);
+      final connection = SavedConnection(
+        id: 'socket-race',
+        label: 'Fixture',
+        host: '10.0.0.5',
+        port: 9119,
+        apiKey: '',
+        desktopGatewayUrl: 'http://10.0.0.5:9119',
+        singleLogin: true,
+        signInMethod: 'none',
+        dashboardProxied: true,
+      );
+      final gateway = _NgGateway(connection, _emptyDashboard());
+      final held = Completer<Map<String, dynamic>>();
+      var reads = 0;
+      gateway.onCall = (method, _) async {
+        if (method != 'session.context_breakdown') return const {};
+        reads++;
+        if (reads == 1) return held.future;
+        return _breakdownPayload(31);
+      };
+      final chat = NgChatController(gateway, sessionId: 'stored-race')
+        ..runtimeId = 'rt-race';
+      addTearDown(() {
+        chat.dispose();
+        gateway.dispose();
+      });
+      await tester.pumpWidget(_ngApp(gateway, manager, NgChatView(chat: chat)));
+      await _drainNg(tester);
+      expect(reads, 1);
+      gateway.current = WsClient('http://10.0.0.5:9119');
+      gateway.debugEmit(
+        StreamEvent(type: 'message.start', sessionId: 'rt-race', data: {}),
+      );
+      gateway.debugEmit(
+        StreamEvent(
+          type: 'message.complete',
+          sessionId: 'rt-race',
+          data: {'text': 'done'},
+        ),
+      );
+      await _drainNg(tester);
+      held.completeError(
+        JsonRpcError(
+          'session.context_breakdown',
+          'Method not found',
+          code: -32601,
+        ),
+      );
+      await _drainNg(tester);
+      expect(isContextBreakdownUnsupported(gateway.current), isFalse);
+      expect(reads, 2);
+      expect(find.text('31%'), findsOneWidget);
     },
   );
 }

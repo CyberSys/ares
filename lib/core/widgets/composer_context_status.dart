@@ -273,11 +273,16 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
     final percent = contextUsagePercent(reading);
     final warning = percent != null && percent >= 65;
     final colorScheme = Theme.of(context).colorScheme;
-    final meterColor = warning
-        ? (Theme.of(context).brightness == Brightness.dark
-              ? Colors.amber.shade300
-              : Colors.amber.shade800)
-        : colorScheme.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // Quiet green below compression's 65% warning, amber at the threshold,
+    // and red near exhaustion. Unknown usage is deliberately neutral.
+    final meterColor = percent == null
+        ? colorScheme.onSurfaceVariant
+        : percent >= 90
+        ? (dark ? Colors.red.shade300 : Colors.red.shade800)
+        : warning
+        ? (dark ? Colors.amber.shade300 : Colors.amber.shade800)
+        : (dark ? Colors.green.shade300 : Colors.green.shade800);
     final percentText = percent == null
         ? '—'
         : '${reading.estimated ? '~' : ''}$percent%';
