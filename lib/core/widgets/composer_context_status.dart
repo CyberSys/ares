@@ -317,7 +317,7 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
             onTap: () => setState(() => _expanded = !expanded),
             child: Container(
               key: const ValueKey('composer-context-meter'),
-              constraints: const BoxConstraints(maxWidth: 240, minHeight: 34),
+              constraints: const BoxConstraints(minHeight: 34),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -325,7 +325,7 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
                   Text(l10n.composer_status_context),
                   const SizedBox(width: 8),
                   SizedBox(
-                    width: 72,
+                    width: widget.compact ? 48 : 72,
                     child: LinearProgressIndicator(
                       value: percent == null ? 0 : percent / 100,
                       minHeight: 5,
