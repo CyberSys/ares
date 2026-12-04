@@ -239,11 +239,14 @@ void main() {
     );
     expect(find.text('65%'), findsOneWidget);
     expect(find.text('System prompt'), findsNothing);
-    final progress = tester.widget<LinearProgressIndicator>(
-      find.byType(LinearProgressIndicator),
+    final progress = tester.widget<ContextUsageBar>(
+      find.byType(ContextUsageBar),
     );
     expect(progress.value, 0.65);
-    expect(progress.color, Colors.amber.shade800);
+    expect(
+      progress.color,
+      HermesTokens.of(tester.element(find.byType(ContextUsageBar))).warning,
+    );
 
     await tester.tap(find.byKey(const ValueKey('composer-context-meter')));
     await tester.pump();
@@ -332,10 +335,13 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('~100%'), findsOneWidget);
-        final progress = tester.widget<LinearProgressIndicator>(
-          find.byType(LinearProgressIndicator),
+        final progress = tester.widget<ContextUsageBar>(
+          find.byType(ContextUsageBar),
         );
-        expect(progress.color, Colors.red.shade300);
+        expect(
+          progress.color,
+          HermesTokens.of(tester.element(find.byType(ContextUsageBar))).danger,
+        );
 
         final toggle = find.byKey(
           const ValueKey('composer-context-breakdown-toggle'),
@@ -783,10 +789,13 @@ void main() {
       );
       await _drainNg(tester);
       expect(find.text('72%'), findsOneWidget);
-      final progress = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
+      final progress = tester.widget<ContextUsageBar>(
+        find.byType(ContextUsageBar),
       );
-      expect(progress.color, Colors.amber.shade300);
+      expect(
+        progress.color,
+        HermesTokens.of(tester.element(find.byType(ContextUsageBar))).warning,
+      );
 
       // Turn finishes (e.g. after compression): fresh breakdown 20% supersedes
       // older 72% session.usage.
@@ -962,11 +971,7 @@ void main() {
   );
 
   testWidgets('meter uses green, amber and red context bands', (tester) async {
-    for (final (percent, color) in [
-      (20, Colors.green.shade800),
-      (65, Colors.amber.shade800),
-      (95, Colors.red.shade800),
-    ]) {
+    for (final percent in [20, 65, 95]) {
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('en'),
@@ -984,9 +989,17 @@ void main() {
           ),
         ),
       );
-      final progress = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
+      final progress = tester.widget<ContextUsageBar>(
+        find.byType(ContextUsageBar),
       );
+      final tokens = HermesTokens.of(
+        tester.element(find.byType(ContextUsageBar)),
+      );
+      final color = percent >= 90
+          ? tokens.danger
+          : percent >= 65
+          ? tokens.warning
+          : tokens.success;
       expect(progress.color, color, reason: '$percent% context band');
     }
   });

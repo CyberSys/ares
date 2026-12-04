@@ -3,7 +3,43 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../theme/hermes_theme.dart';
 import '../composer/context_status.dart';
+
+/// A static context gauge, not a task/loading indicator. No animation timer
+/// runs for unknown usage or after its owner is disposed.
+class ContextUsageBar extends StatelessWidget {
+  const ContextUsageBar({
+    super.key,
+    required this.value,
+    required this.color,
+    required this.backgroundColor,
+  });
+
+  final double value;
+  final Color color;
+  final Color backgroundColor;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 5,
+    width: double.infinity,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: ColoredBox(
+        color: backgroundColor,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: value.clamp(0, 1),
+            heightFactor: 1,
+            child: ColoredBox(color: color),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 /// Persistent live context meter and customisable status items. The context
 /// meter stays visible above the composer; optional diagnostic items stay off
@@ -273,16 +309,16 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
     final percent = contextUsagePercent(reading);
     final warning = percent != null && percent >= 65;
     final colorScheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = HermesTokens.of(context);
     // Quiet green below compression's 65% warning, amber at the threshold,
     // and red near exhaustion. Unknown usage is deliberately neutral.
     final meterColor = percent == null
         ? colorScheme.onSurfaceVariant
         : percent >= 90
-        ? (dark ? Colors.red.shade300 : Colors.red.shade800)
+        ? tokens.danger
         : warning
-        ? (dark ? Colors.amber.shade300 : Colors.amber.shade800)
-        : (dark ? Colors.green.shade300 : Colors.green.shade800);
+        ? tokens.warning
+        : tokens.success;
     final percentText = percent == null
         ? '—'
         : '${reading.estimated ? '~' : ''}$percent%';
@@ -359,9 +395,8 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
                             maxWidth: widget.compact ? 40 : 72,
                           ),
                           child: ExcludeSemantics(
-                            child: LinearProgressIndicator(
+                            child: ContextUsageBar(
                               value: percent == null ? 0 : percent / 100,
-                              minHeight: 5,
                               color: meterColor,
                               backgroundColor:
                                   colorScheme.surfaceContainerHighest,

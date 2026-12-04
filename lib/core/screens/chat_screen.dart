@@ -11438,6 +11438,9 @@ class _ChatScreenState extends State<ChatScreen>
           children: [
             Flexible(
               child: SingleChildScrollView(
+                // Voice controls are last, nearest the editor. At large text
+                // scales the new meter must not clip their continuation target.
+                reverse: _voiceComposer.listening || _voiceComposer.paused,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

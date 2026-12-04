@@ -1918,7 +1918,9 @@ class _NgChatViewState extends State<NgChatView>
       }
       return;
     }
-    if (fromPoll && owner.runtimeId == null) return;
+    // Diagnostics observe an attached session; they must never create/resume
+    // one or dial a gateway merely because the composer was mounted.
+    if (owner.runtimeId == null) return;
     if (_breakdownInFlight) {
       if (refreshAfterInFlight) _breakdownRefreshPending = true;
       return;
@@ -1930,7 +1932,7 @@ class _NgChatViewState extends State<NgChatView>
     bool stillCurrent() =>
         mounted && generation == _breakdownGeneration && identical(chat, owner);
     try {
-      final id = fromPoll ? owner.runtimeId : await owner.liveSessionId();
+      final id = owner.runtimeId;
       if (!stillCurrent()) return;
       if (id == null) {
         if (!fromPoll && _breakdown == null) {
