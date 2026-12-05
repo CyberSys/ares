@@ -25716,6 +25716,12 @@ abstract class AppLocalizations {
   /// **'After each update, Ares now shows you what changed.'**
   String get whats_new_501_popup;
 
+  /// No description provided for @whats_new_506_play_packaging.
+  ///
+  /// In en, this message translates to:
+  /// **'The Play phone build no longer includes Android Auto support.'**
+  String get whats_new_506_play_packaging;
+
   /// No description provided for @whats_new_505_context_meter.
   ///
   /// In en, this message translates to:

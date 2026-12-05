@@ -15930,6 +15930,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach jedem Update zeigt Ares jetzt, was sich geändert hat.';
 
   @override
+  String get whats_new_506_play_packaging =>
+      'Die Play-Version für Smartphones enthält keine Android Auto-Unterstützung mehr.';
+
+  @override
   String get whats_new_505_context_meter =>
       'Ständig sichtbare Live-Kontextanzeige direkt am Eingabefeld in Classic und NextGen. Zeigt die aktuelle Auslastung des Kontextfensters in Prozent (Grün, Gelb oder Rot je nach Füllstand, ~ für Schätzungen und — wenn nicht verfügbar) und öffnet per Tipp eine Kategorienaufschlüsselung.';
 

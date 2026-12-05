@@ -14986,6 +14986,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
 
   @override
+  String get whats_new_506_play_packaging => 'Play 手机版不再包含 Android Auto 支持。';
+
+  @override
   String get whats_new_505_context_meter =>
       'Classic 和 NextGen 输入框旁新增常驻实时上下文用量条。以百分比显示当前上下文窗口占用（随占用升高依次显示绿、琥珀、红，估算值带 ~，不可用时显示 —），点按可展开分类明细。';
 
@@ -30053,6 +30056,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新后，Ares 现在会显示更新内容。';
+
+  @override
+  String get whats_new_506_play_packaging => 'Play 手机版不再包含 Android Auto 支持。';
 
   @override
   String get whats_new_505_context_meter =>
@@ -45130,6 +45136,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get whats_new_501_popup => '每次更新後，Ares 現在會顯示更新內容。';
+
+  @override
+  String get whats_new_506_play_packaging => 'Play 手機版不再包含 Android Auto 支援。';
 
   @override
   String get whats_new_505_context_meter =>
